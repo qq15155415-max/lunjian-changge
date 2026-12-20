@@ -378,6 +378,8 @@ h2, h3 { margin: 0 0 8px; }
 .portrait-pick { border: 1px solid var(--line); padding: 0; background: #000; border-radius: 8px; overflow: hidden; }
 .portrait-pick.on, .looks button.on { outline: 2px solid var(--gold); }
 .portrait-pick img { width: 100%; aspect-ratio: 3/4; object-fit: cover; }
+.portrait-pick span { display: block; padding: 3px 4px 5px; font-size: 10px; line-height: 1.25; color: #f6ead2; }
+.story-intro { font-size: 13px; line-height: 1.55; color: #f3e2c0; }
 .chapter-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
 .chapter-banner { height: 92px; border-radius: 12px; background: center/cover no-repeat; border: 1px solid var(--line); margin-bottom: 8px; }
 .panel label { display: block; margin: 8px 0; }

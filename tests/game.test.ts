@@ -12,14 +12,18 @@ import {
 } from '../src/data';
 import { oddsFor, simulateCombat } from '../src/combat';
 import { createInitialState } from '../src/state';
+import { CHAPTERS } from '../src/data';
+import { PORTRAIT_CHOICES, STORY_CHAPTERS } from '../src/story';
 
 describe('論劍長歌 core rules', () => {
-  it('creates 48 masters with all six appearances used evenly', () => {
+  it('creates 50 story masters with unique p01-p50 portraits', () => {
     const masters = createMasters();
-    expect(masters).toHaveLength(48);
-    const counts = spriteCountByAppearance(masters);
-    expect(Object.values(counts)).toEqual([8, 8, 8, 8, 8, 8]);
-    expect(new Set(masters.map((m) => m.portrait)).size).toBe(48);
+    expect(masters).toHaveLength(50);
+    expect(new Set(masters.map((m) => m.portrait)).size).toBe(50);
+    expect(masters.map((m) => m.portraitId).sort()).toEqual(
+      Array.from({ length: 50 }, (_, i) => `p${String(i + 1).padStart(2, '0')}`),
+    );
+    expect(spriteCountByAppearance(masters).monk).toBeGreaterThan(0);
     expect(appearanceForMaster(0, 0)).toBe('sword');
     expect(appearanceForMaster(2, 0)).toBe('monk');
   });
@@ -54,5 +58,21 @@ describe('論劍長歌 core rules', () => {
     expect(result.leftDamage.length).toBe(9);
     const odds = oddsFor({ ...masters[0], power: 400 }, { ...masters[1], power: 1600 });
     expect(odds.oddsLeft).toBe(50);
+  });
+
+  it('wires six story chapters, difficulty tiers, and the 50-portrait manifest', () => {
+    expect(STORY_CHAPTERS).toHaveLength(6);
+    expect(CHAPTERS.map((c) => c.map)).toEqual([
+      './assets/bg_jiangnan_inn.jpg',
+      './assets/bg_main_city.jpg',
+      './assets/bg_shaolin_temple.jpg',
+      './assets/bg_wudang_peak.jpg',
+      './assets/bg_tangmen_bamboo.jpg',
+      './assets/bg_huashan_arena.jpg',
+    ]);
+    expect(CHAPTERS.map((c) => c.difficulty)).toEqual(['簡單', '簡單～精英', '精英', '困難', '噩夢', '噩夢・終章']);
+    expect(PORTRAIT_CHOICES).toHaveLength(50);
+    expect(PORTRAIT_CHOICES[0].src).toBe('./assets/portraits/p01.jpg');
+    expect(PORTRAIT_CHOICES[49].label.length).toBeGreaterThan(0);
   });
 });

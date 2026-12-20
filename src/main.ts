@@ -13,6 +13,7 @@ import {
   shouldFlipSprite,
   skillIcon,
 } from './data';
+import { PORTRAIT_CHOICES } from './story';
 import { counterBanner, oddsFor, simulateCombat } from './combat';
 import { MASTERS, loadState, saveState } from './state';
 import { mountFighterCanvases } from './fighterMount';
@@ -47,11 +48,7 @@ const wanderPos = [
   { x: 80, y: 68 },
   { x: 58, y: 62 },
 ];
-const PORTRAIT_POOL = [
-  './assets/hero_player_sword.jpg',
-  './assets/hero_rival_blade.jpg',
-  ...Array.from({ length: 50 }, (_, i) => `./assets/portraits/p${String(i + 1).padStart(2, '0')}.jpg`),
-];
+const PORTRAIT_POOL = PORTRAIT_CHOICES;
 const HUES: Array<[HueId, string]> = [
   ['origin', '原色'], ['ink', '墨夜'], ['azure', '玄青'], ['flame', '赤焰'],
   ['frost', '霜雪'], ['violet', '琉璃紫'], ['gold', '鎏金'], ['jade', '碧翠'],
@@ -277,8 +274,10 @@ function combatView(): string {
   const leftHp = result ? result.leftHp : left.stats.hp;
   const rightHp = result ? result.rightHp : right.stats.hp;
   const tray = state.build.slice(0, 6);
-  const foeIndex = masters.findIndex((m) => m.id === right.id);
-  const chapter = CHAPTERS.find((c) => foeIndex >= c.start && foeIndex < c.start + c.count) ?? CHAPTERS[5];
+  const chapter = CHAPTERS.find((c) => c.id === right.chapterId) ?? CHAPTERS.find((c) => {
+    const foeIndex = masters.findIndex((m) => m.id === right.id);
+    return foeIndex >= c.start && foeIndex < c.start + c.count;
+  }) ?? CHAPTERS[5];
   return `
     <section class="panel" data-view="combat" style="background-image:linear-gradient(180deg, ${chapter.tint}, rgba(16,10,8,0.92)), url('${chapter.map}')">
       <h2>${chapter.title}</h2>
@@ -287,6 +286,7 @@ function combatView(): string {
         ${fighterBlock(right, 'right', rightHp, right.stats.hp)}
       </div>
       <div class="timeline">
+        ${right.preBattle ? `<p>${right.preBattle}</p>` : ''}
         ${(result?.rounds ?? []).slice(0, Math.max(liveRound, result ? result.rounds.length : 0)).slice(-4).map((r) => `<p>${r.text}</p>`).join('') || '<p class="muted">雙方抱拳，論劍開始。</p>'}
       </div>
       <div class="tray">
@@ -378,9 +378,9 @@ function studioView(): string {
         <select id="studio-title">${TITLES.map((t) => `<option ${t === studioDraft.title ? 'selected' : ''}>${t}</option>`).join('')}</select>
       </label>
       <input id="studio-title-custom" maxlength="10" placeholder="或自訂稱號" />
-      <h3>頭像庫</h3>
+      <h3>頭像庫 · ${PORTRAIT_POOL.length} 張</h3>
       <div class="portrait-grid">
-        ${PORTRAIT_POOL.map((src) => `<button class="portrait-pick ${studioDraft.portrait === src ? 'on' : ''}" data-portrait="${src}"><img src="${src}" alt="頭像" onerror="this.parentElement.style.display='none'" /></button>`).join('')}
+        ${PORTRAIT_POOL.map((item) => `<button class="portrait-pick ${studioDraft.portrait === item.src ? 'on' : ''}" data-portrait="${item.src}" title="${item.label}"><img src="${item.src}" alt="${item.label}" /><span>${item.label}</span></button>`).join('')}
       </div>
       <h3>全身戰鬥體型</h3>
       <div class="looks">
@@ -408,13 +408,15 @@ function campaignView(): string {
       </div>
       <div class="chapter-banner" style="background-image:url('${chapter.map}')"></div>
       <h3>${chapter.title}</h3>
-      <p class="muted">${chapter.story}</p>
+      <p class="muted">${chapter.subtitle} · ${chapter.region} · 難度 ${chapter.difficulty}</p>
+      <p class="story-intro">${chapter.story}</p>
       <div class="skill-grid">
         ${foes.map((m) => `
           <button class="ghost" data-campaign-fight="${m.id}" style="border-radius:12px;padding:8px">
             <span class="mini-face" style="width:72px;height:72px;margin:0 auto 6px"><img src="${m.portrait}" alt="${m.name}" /></span>
             <div>${m.name}</div>
             <div class="muted">${state.campaignCleared.includes(m.id) ? '已勝' : `${m.sect} · ${m.title}`}</div>
+            <div class="muted">${m.preBattle ?? ''}</div>
           </button>
         `).join('')}
       </div>

@@ -50,6 +50,10 @@ export interface Fighter {
   aura: string;
   slash: string;
   filter: string;
+  chapterId?: number;
+  preBattle?: string;
+  postBattle?: string;
+  portraitId?: string;
 }
 
 export interface CombatRound {

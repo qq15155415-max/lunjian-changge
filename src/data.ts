@@ -1,4 +1,5 @@
 import type { AppearanceId, Fighter, OwnedSkill, Rarity, SkillDef, SkillKind, Stats } from './types';
+import { STORY_CHAPTERS, appearanceForOpponent, chapterBackground, paletteForChapter } from './story';
 
 export const APPEARANCE_ORDER: AppearanceId[] = ['sword', 'blade', 'monk', 'poison', 'daoist', 'flute'];
 
@@ -183,29 +184,35 @@ function buildForMaster(seed: number, library: OwnedSkill[]): OwnedSkill[] {
 
 export function createMasters(library: OwnedSkill[] = defaultLibrary()): Fighter[] {
   const masters: Fighter[] = [];
-  SECTS.forEach((sect, sectIndex) => {
-    MASTER_NAMES[sectIndex].forEach((name, masterIndex) => {
-      const appearance = appearanceForMaster(sectIndex, masterIndex);
-      const power = 860 + sectIndex * 40 + masterIndex * 28 + (masterIndex % 3) * 15;
+  STORY_CHAPTERS.forEach((chapter) => {
+    const palette = paletteForChapter(chapter.index);
+    chapter.opponents.forEach((opponent, masterIndex) => {
+      const appearance = appearanceForOpponent(opponent);
+      const roleBoost = opponent.role === 'finalBoss' ? 520 : opponent.role === 'boss' ? 360 : opponent.role === 'elite' ? 180 : 0;
+      const power = 820 + chapter.index * 70 + masterIndex * 18 + roleBoost;
       const look = APPEARANCES[appearance];
       masters.push({
-        id: `m-${sectIndex}-${masterIndex}`,
-        name,
-        title: TITLES[masterIndex],
-        sect: sect.name,
-        sectIndex,
+        id: `m-${chapter.id}-${opponent.portraitId}`,
+        name: opponent.name,
+        title: opponent.title,
+        sect: opponent.sect,
+        sectIndex: chapter.index - 1,
         appearance,
-        portrait: `./assets/portraits/p${String(sectIndex * 8 + masterIndex + 1).padStart(2, '0')}.jpg`,
-        hue: 'origin',
-        auraStyle: (['jianqi', 'maple', 'lotus', 'violet', 'taiji', 'frost'] as const)[sectIndex],
+        portrait: `./assets/portraits/${opponent.portraitId}.jpg`,
+        portraitId: opponent.portraitId,
+        hue: palette.hue,
+        auraStyle: palette.auraStyle,
+        chapterId: chapter.index,
+        preBattle: opponent.preBattle,
+        postBattle: opponent.postBattle,
         power,
-        stats: statsFor(power, sectIndex),
-        build: buildForMaster(sectIndex * 8 + masterIndex, library),
+        stats: statsFor(power, chapter.index - 1),
+        build: buildForMaster(chapter.index * 10 + masterIndex, library),
         friendship: 0,
-        highTier: masterIndex >= 5,
+        highTier: opponent.role !== 'normal',
         aura: look.aura,
         slash: look.slash,
-        filter: FILTERS[masterIndex],
+        filter: FILTERS[masterIndex % FILTERS.length],
       });
     });
   });
@@ -223,14 +230,22 @@ export const HUE_FILTERS: Record<string, string> = {
   jade: 'hue-rotate(78deg) saturate(1.2)',
 };
 
-export const CHAPTERS = [
-  { id: 1, title: '第一章：江南煙雨・客棧初逢', map: './assets/bg_jiangnan.jpg', tint: 'rgba(40,70,90,0.28)', start: 0, count: 8, story: '煙雨江南，客棧燈火未歇。你初入江湖，先在此試劍。' },
-  { id: 2, title: '第二章：洛陽風雲・演武揚名', map: './assets/bg_luoyang.jpg', tint: 'rgba(120,70,20,0.22)', start: 8, count: 8, story: '洛陽演武場鼓聲震天，揚名立萬正在今日。' },
-  { id: 3, title: '第三章：嵩山古寺・少林問禪', map: './assets/bg_shaolin.jpg', tint: 'rgba(90,60,20,0.24)', start: 16, count: 8, story: '嵩山古寺鐘聲悠遠，少林以武問禪。' },
-  { id: 4, title: '第四章：武當金頂・太極論劍', map: './assets/bg_wudang.jpg', tint: 'rgba(30,80,60,0.22)', start: 24, count: 8, story: '武當金頂雲海翻湧，太極以柔克剛。' },
-  { id: 5, title: '第五章：巴蜀暗影・唐門迷局', map: './assets/bg_bashu.jpg', tint: 'rgba(20,50,30,0.32)', start: 32, count: 8, story: '巴蜀竹影深深，唐門暗器無聲。' },
-  { id: 6, title: '第六章：華山絕頂・五絕爭鋒', map: './assets/bg_huashan_arena.jpg', tint: 'rgba(90,20,20,0.26)', start: 40, count: 8, story: '華山絕頂風急，五絕爭鋒，長歌未央。' },
-] as const;
+export const CHAPTERS = STORY_CHAPTERS.map((chapter) => {
+  const palette = paletteForChapter(chapter.index);
+  const start = STORY_CHAPTERS.filter((item) => item.index < chapter.index).reduce((sum, item) => sum + item.opponents.length, 0);
+  return {
+    id: chapter.index,
+    title: chapter.title,
+    subtitle: chapter.subtitle,
+    region: chapter.region,
+    difficulty: chapter.difficultyTier,
+    map: chapterBackground(chapter.background),
+    tint: palette.tint,
+    start,
+    count: chapter.opponents.length,
+    story: chapter.intro,
+  };
+});
 
 export function playerFighter(state: { playerName: string; playerTitle?: string; playerSect: string; appearance: AppearanceId; portrait?: string; hue?: Fighter['hue']; auraStyle?: Fighter['auraStyle']; build: OwnedSkill[] }): Fighter {
   const look = APPEARANCES[state.appearance];
