@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   APPEARANCES,
-  SKILL_ICON,
+  SKILL_CATALOG,
   appearanceForMaster,
   createMasters,
   defaultBuild,
   defaultLibrary,
   isAnimatedSkill,
   shouldFlipSprite,
+  uniqueIconBuild,
   spriteCountByAppearance,
 } from '../src/data';
 import { oddsFor, simulateCombat } from '../src/combat';
@@ -28,8 +29,10 @@ describe('論劍長歌 core rules', () => {
     expect(appearanceForMaster(2, 0)).toBe('monk');
   });
 
-  it('maps every skill kind to a painted icon and flags Lv.150 animation', () => {
-    expect(Object.keys(SKILL_ICON)).toHaveLength(8);
+  it('maps all 40 martial arts to unique ink icons and flags Lv.150 animation', () => {
+    expect(SKILL_CATALOG).toHaveLength(40);
+    expect(new Set(SKILL_CATALOG.map((skill) => skill.icon)).size).toBe(40);
+    expect(SKILL_CATALOG.every((skill) => skill.icon.startsWith('./assets/skills/skill_'))).toBe(true);
     expect(isAnimatedSkill({ level: 150, rarity: 'gold' })).toBe(true);
     expect(isAnimatedSkill({ level: 90, rarity: 'mythic' })).toBe(true);
     expect(isAnimatedSkill({ level: 90, rarity: 'gold' })).toBe(false);
@@ -49,6 +52,8 @@ describe('論劍長歌 core rules', () => {
     expect(state.build.some((s) => s.rarity === 'gold' || s.rarity === 'red')).toBe(true);
     expect(state.build.some((s) => s.level >= 150 || s.rarity === 'mythic')).toBe(true);
     expect(defaultBuild(defaultLibrary())).toHaveLength(9);
+    expect(uniqueIconBuild(state.build)).toBe(true);
+    expect(createMasters().every((master) => uniqueIconBuild(master.build))).toBe(true);
   });
 
   it('simulates combat and caps underdog odds at 50', () => {

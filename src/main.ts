@@ -3,7 +3,6 @@ import {
   APPEARANCE_ORDER,
   APPEARANCES,
   CHAPTERS,
-  HUE_FILTERS,
   RARITY_META,
   SECTS,
   TOWN_LINES,
@@ -17,7 +16,7 @@ import { PORTRAIT_CHOICES } from './story';
 import { counterBanner, oddsFor, simulateCombat } from './combat';
 import { MASTERS, loadState, saveState } from './state';
 import { mountFighterCanvases } from './fighterMount';
-import type { AppearanceId, AuraStyleId, BetMatch, Fighter, FrameId, GameState, HueId, OwnedSkill, Screen } from './types';
+import type { AppearanceId, AuraStyleId, BetMatch, Fighter, FrameId, GameState, OwnedSkill, Screen } from './types';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('missing #app');
@@ -35,24 +34,20 @@ let speechTick = 0;
 
 const townHeroes = [masters[0], masters[9], masters[18], masters[27], masters[40]];
 const landmarkPos = [
-  { id: 'tavern', label: '醉仙客棧', x: 16, y: 30 },
-  { id: 'arena', label: '演武擂台', x: 50, y: 40 },
-  { id: 'library', label: '藏經武館', x: 84, y: 28 },
-  { id: 'huashan', label: '華山石碑', x: 50, y: 18 },
-  { id: 'bounty', label: '每日懸賞', x: 18, y: 78 },
+  { id: 'tavern', label: '醉仙客棧', x: 18, y: 24 },
+  { id: 'arena', label: '演武擂台', x: 50, y: 34 },
+  { id: 'library', label: '藏經武館', x: 82, y: 24 },
+  { id: 'huashan', label: '華山石碑', x: 50, y: 20 },
+  { id: 'bounty', label: '每日懸賞', x: 14, y: 78 },
 ];
 const wanderPos = [
-  { x: 28, y: 52 },
-  { x: 72, y: 50 },
-  { x: 38, y: 70 },
-  { x: 80, y: 68 },
-  { x: 58, y: 62 },
+  { x: 34, y: 50 },
+  { x: 70, y: 48 },
+  { x: 32, y: 64 },
+  { x: 76, y: 62 },
+  { x: 54, y: 60 },
 ];
 const PORTRAIT_POOL = PORTRAIT_CHOICES;
-const HUES: Array<[HueId, string]> = [
-  ['origin', '原色'], ['ink', '墨夜'], ['azure', '玄青'], ['flame', '赤焰'],
-  ['frost', '霜雪'], ['violet', '琉璃紫'], ['gold', '鎏金'], ['jade', '碧翠'],
-];
 const AURAS: Array<[AuraStyleId, string]> = [
   ['jianqi', '劍氣流雲'], ['lotus', '金蓮梵光'], ['violet', '紫霧幽蘭'],
   ['taiji', '太極清風'], ['maple', '赤紅楓葉'], ['frost', '霜雪寒芒'],
@@ -98,6 +93,10 @@ function player(): Fighter {
   return playerFighter(state);
 }
 
+function panelHead(title: string, seal: string): string {
+  return `<div class="panel-head"><h2>${title}</h2><span class="zhu">${seal}</span></div>`;
+}
+
 function skillHtml(skill: OwnedSkill, compact = false): string {
   const animated = isAnimatedSkill(skill);
   const sparks = animated
@@ -106,7 +105,8 @@ function skillHtml(skill: OwnedSkill, compact = false): string {
   return `
     <div class="skill-card rarity-${skill.rarity} ${animated ? 'animated' : ''}" data-skill="${skill.id}">
       <div class="skill-frame">
-        <img src="${skillIcon(skill.kind)}" alt="${skill.name}" />
+        <img src="${skillIcon(skill)}" alt="${skill.name}" />
+        ${animated && !compact ? '<span class="lv-badge">Lv.150</span>' : ''}
         ${sparks}
       </div>
       ${compact ? '' : `<div class="skill-meta">${skill.name}<div class="lv">Lv.${skill.level} · ${RARITY_META[skill.rarity].label}</div></div>`}
@@ -129,6 +129,7 @@ function topbar(): string {
         <strong>${p.name} · ${state.playerTitle}</strong>
         <span>${p.sect} · 戰力 ${p.power}</span>
       </div>
+      <button class="dress-pill" data-act="studio">易容</button>
       <div class="res">銀兩 ${state.silver}<br/>聲望 ${state.fame}</div>
     </header>
   `;
@@ -152,14 +153,16 @@ function townView(): string {
     <section class="town" style="background-image:url('./assets/bg_main_city.jpg')" data-view="town">
       <div class="town-shade"></div>
       ${landmarkPos.map((lm) => `<button class="landmark" style="left:${lm.x}%;top:${lm.y}%" data-land="${lm.id}"><span class="plaque">${lm.label}</span></button>`).join('')}
-      ${townHeroes.map((hero, i) => `
+      ${townHeroes.map((hero, i) => {
+        const showBubble = i === speechTick % townHeroes.length;
+        return `
         <button class="wanderer" style="left:${wanderPos[i].x}%;top:${wanderPos[i].y}%;animation-delay:${i * 0.25}s" data-hero="${hero.id}">
-          <span class="bubble">${TOWN_LINES[(speechTick + i) % TOWN_LINES.length]}</span>
+          ${showBubble ? `<span class="bubble">${TOWN_LINES[(speechTick + i) % TOWN_LINES.length]}</span>` : ''}
           <span class="hero-face"><img src="${hero.portrait}" alt="${hero.name}" /></span>
           <div class="nm">${hero.name}</div>
           <div class="tt">${hero.sect} · ${hero.title}</div>
-        </button>
-      `).join('')}
+        </button>`;
+      }).join('')}
       <div class="teahouse">
         <div class="feed">${state.feed.slice(-4).map((m) => `<div><b>${m.author}</b>：${m.text}</div>`).join('')}</div>
         <div class="emotes">
@@ -180,7 +183,7 @@ function townView(): string {
 function libraryView(): string {
   return `
     <section class="panel cityish" data-view="library" style="background-image:linear-gradient(180deg, rgba(16,10,8,0.74), rgba(16,10,8,0.92)), url('./assets/bg_main_city.jpg')">
-      <h2>九宮配招 · 武庫</h2>
+      ${panelHead('九宮配招 · 武庫', '武')}
       <p class="muted">點選九宮格可輪換武學。白綠紫金紅與神級皆以彩繪方印呈現。</p>
       <div class="actions">
         <button class="primary" data-act="break150">突破至 150 級</button>
@@ -201,11 +204,11 @@ function libraryView(): string {
 function tournamentView(): string {
   return `
     <section class="panel" data-view="tournament" style="background-image:linear-gradient(180deg, rgba(16,10,8,0.78), rgba(16,10,8,0.92)), url('./assets/bg_huashan_arena.jpg')">
-      <h2>華山論劍</h2>
+      ${panelHead('華山論劍', '論')}
       <p class="muted">四十八位高手各有形貌，點選即可約戰。</p>
       <div class="skill-grid">
         ${masters.slice(0, 12).map((m) => `
-          <button class="ghost" data-fight="${m.id}" style="border-radius:12px;padding:8px">
+          <button class="foe-card" data-fight="${m.id}">
             <span class="mini-face" style="width:64px;height:64px;margin:0 auto 6px"><img src="${m.portrait}" alt="${m.name}" /></span>
             <div>${m.name}</div>
             <div class="muted">${m.sect} · ${m.power}</div>
@@ -220,7 +223,7 @@ function bettingView(): string {
   const m = betMatch;
   return `
     <section class="panel" data-view="betting" style="background-image:linear-gradient(180deg, rgba(16,10,8,0.78), rgba(16,10,8,0.92)), url('./assets/bg_huashan_arena.jpg')">
-      <h2>助威押注</h2>
+      ${panelHead('助威押注', '賭')}
       <div class="vs">
         <div>
           <div class="mini-face"><img src="${m.left.portrait}" alt="${m.left.name}" /></div>
@@ -260,9 +263,14 @@ function fighterBlock(fighter: Fighter, side: 'left' | 'right', hp: number, maxH
   const trigger = side === 'left' ? combatTrigger : combatTrigger === 'dash' ? 'hit' : combatTrigger;
   return `
     <div class="fighter ${side}" data-side="${side}" data-appearance="${fighter.appearance}">
-      <div class="fighter-canvas-host" data-fighter-canvas data-src="${APPEARANCES[fighter.appearance].sprite}" data-facing="${facing}" data-aura="${fighter.auraStyle}" data-hue="${HUE_FILTERS[fighter.hue] || fighter.filter}" data-trigger="${trigger}" data-high="${fighter.highTier ? '1' : '0'}" data-w="200" data-h="250"></div>
-      <div>${fighter.name}</div>
-      <div class="hp"><i style="width:${Math.max(0, (hp / maxHp) * 100)}%"></i></div>
+      <div class="fighter-canvas-host" data-fighter-canvas data-src="${APPEARANCES[fighter.appearance].sprite}" data-facing="${facing}" data-aura="${fighter.auraStyle}" data-hue="none" data-ring="${fighter.aura}" data-slash="${fighter.slash}" data-trigger="${trigger}" data-high="${fighter.highTier ? '1' : '0'}" data-w="200" data-h="250"></div>
+      <div class="fighter-name">${fighter.name}</div>
+      <div class="gauge-label">生命</div>
+      <div class="gauge hp" title="生命"><i style="width:${Math.max(0, (hp / maxHp) * 100)}%"></i></div>
+      <div class="gauge-label">內力</div>
+      <div class="gauge qi" title="內力"><i style="width:${Math.min(100, fighter.stats.mp / 8)}%"></i></div>
+      <div class="gauge-label">聚氣</div>
+      <div class="gauge act" title="聚氣"><i style="width:${Math.min(100, fighter.stats.qi)}%"></i></div>
     </div>
   `;
 }
@@ -280,10 +288,11 @@ function combatView(): string {
   }) ?? CHAPTERS[5];
   return `
     <section class="panel" data-view="combat" style="background-image:linear-gradient(180deg, ${chapter.tint}, rgba(16,10,8,0.92)), url('${chapter.map}')">
-      <h2>${chapter.title}</h2>
+      ${panelHead(chapter.title, '戰')}
       <div class="arena" style="background-image:url('${chapter.map}')">
         ${fighterBlock(left, 'left', leftHp, left.stats.hp)}
         ${fighterBlock(right, 'right', rightHp, right.stats.hp)}
+        ${result?.rounds.filter((r) => r.damage > 0).slice(-1).map((r) => `<div class="move-banner">『${r.skillName}』</div>`).join('') ?? ''}
       </div>
       <div class="timeline">
         ${right.preBattle ? `<p>${right.preBattle}</p>` : ''}
@@ -303,7 +312,7 @@ function combatView(): string {
 function analyticsView(): string {
   const result = state.lastCombat;
   if (!result) {
-    return `<section class="panel" data-view="analytics" style="background-image:linear-gradient(180deg, rgba(16,10,8,0.82), rgba(16,10,8,0.94)), url('./assets/bg_huashan_arena.jpg')"><p>尚無戰報。</p><button class="primary" data-screen="town">返回主城</button></section>`;
+    return `<section class="panel" data-view="analytics" style="background-image:linear-gradient(180deg, rgba(16,10,8,0.82), rgba(16,10,8,0.94)), url('./assets/bg_huashan_arena.jpg')">${panelHead('戰鬥解析', '析')}<p>尚無戰報。</p><button class="primary" data-screen="town">返回主城</button></section>`;
   }
   const win = result.winner === 'left';
   const stats: Array<[string, number, number]> = [
@@ -319,6 +328,7 @@ function analyticsView(): string {
   ];
   return `
     <section class="panel" data-view="analytics" style="background-image:linear-gradient(180deg, rgba(16,10,8,0.82), rgba(16,10,8,0.94)), url('./assets/bg_huashan_arena.jpg')">
+      ${panelHead('戰鬥解析', '析')}
       <div class="seal">
         <div class="stamp">${win ? '勝' : '敗'}</div>
         <div class="vs" style="margin-top:10px">
@@ -343,7 +353,7 @@ function analyticsView(): string {
       <h3>武學傷害佔比</h3>
       ${result.leftDamage.filter((r) => r.damage > 0).map((row) => `
         <div class="dmg-row">
-          ${skillHtml({ id: row.skillId, name: row.name, kind: row.kind, rarity: row.rarity, power: 0, desc: '', level: row.level }, true)}
+          ${skillHtml({ id: row.skillId, name: row.name, kind: row.kind, rarity: row.rarity, power: 0, desc: '', icon: state.library.find((s) => s.id === row.skillId)?.icon || './assets/skills/skill_01.jpg', level: row.level }, true)}
           <div>
             <div>${row.name} · ${row.share}% ${row.crits ? `<span class="badge">暴擊 ${row.crits}</span>` : ''} ${row.combos ? `<span class="badge">連擊 ${row.combos}</span>` : ''}</div>
             <div class="dmg-bar"><i style="width:${row.share}%"></i></div>
@@ -367,10 +377,10 @@ function studioView(): string {
   const facing = APPEARANCES[studioDraft.appearance].facesRight ? 'right' : 'left';
   return `
     <section class="panel cityish" data-view="studio" style="background-image:linear-gradient(180deg, rgba(16,10,8,0.78), rgba(16,10,8,0.94)), url('./assets/bg_main_city.jpg')">
-      <h2>易容創角</h2>
+      ${panelHead('易容創角', '易')}
       <p class="muted">每位玩家都能創出獨一無二的江湖人物，設定會存於本機。</p>
       <div class="studio-preview">
-        <div class="fighter-canvas-host" data-fighter-canvas data-src="${APPEARANCES[studioDraft.appearance].sprite}" data-facing="${facing}" data-aura="${studioDraft.auraStyle}" data-hue="${HUE_FILTERS[studioDraft.hue]}" data-trigger="idle" data-high="1" data-w="220" data-h="280"></div>
+        <div class="fighter-canvas-host" data-fighter-canvas data-src="${APPEARANCES[studioDraft.appearance].sprite}" data-facing="${facing}" data-aura="${studioDraft.auraStyle}" data-hue="none" data-ring="${APPEARANCES[studioDraft.appearance].aura}" data-slash="${APPEARANCES[studioDraft.appearance].slash}" data-trigger="idle" data-high="1" data-w="220" data-h="280"></div>
         <div class="mini-face frame-${studioDraft.frame}" style="width:72px;height:72px"><img src="${studioDraft.portrait}" alt="頭像預覽" onerror="this.style.display='none'" /></div>
       </div>
       <label>俠名 <input id="studio-name" maxlength="8" value="${studioDraft.name}" /></label>
@@ -386,8 +396,6 @@ function studioView(): string {
       <div class="looks">
         ${APPEARANCE_ORDER.map((id) => `<button class="${studioDraft.appearance === id ? 'on' : ''}" data-body="${id}"><img src="${APPEARANCES[id].portrait}" alt="${APPEARANCES[id].label}" /><div>${APPEARANCES[id].label}</div></button>`).join('')}
       </div>
-      <h3>服飾配色</h3>
-      <div class="emotes">${HUES.map(([id, label]) => `<button class="${studioDraft.hue === id ? 'primary' : ''}" data-hue="${id}">${label}</button>`).join('')}</div>
       <h3>周身真氣與飄帶</h3>
       <div class="emotes">${AURAS.map(([id, label]) => `<button class="${studioDraft.auraStyle === id ? 'primary' : ''}" data-aura="${id}">${label}</button>`).join('')}</div>
       <h3>頭像框</h3>
@@ -402,7 +410,7 @@ function campaignView(): string {
   const foes = masters.slice(chapter.start, chapter.start + chapter.count);
   return `
     <section class="panel" data-view="campaign" style="background-image:linear-gradient(180deg, ${chapter.tint}, rgba(16,10,8,0.9)), url('${chapter.map}')">
-      <h2>江湖歷練・主線</h2>
+      ${panelHead('江湖歷練・主線', '歷')}
       <div class="chapter-tabs">
         ${CHAPTERS.map((c) => `<button class="${c.id === chapter.id ? 'primary' : 'ghost'}" data-chapter="${c.id}">${c.id}</button>`).join('')}
       </div>
@@ -412,7 +420,7 @@ function campaignView(): string {
       <p class="story-intro">${chapter.story}</p>
       <div class="skill-grid">
         ${foes.map((m) => `
-          <button class="ghost" data-campaign-fight="${m.id}" style="border-radius:12px;padding:8px">
+          <button class="foe-card" data-campaign-fight="${m.id}">
             <span class="mini-face" style="width:72px;height:72px;margin:0 auto 6px"><img src="${m.portrait}" alt="${m.name}" /></span>
             <div>${m.name}</div>
             <div class="muted">${state.campaignCleared.includes(m.id) ? '已勝' : `${m.sect} · ${m.title}`}</div>
@@ -427,7 +435,7 @@ function campaignView(): string {
 function arenaLobby(): string {
   return `
     <section class="panel" data-view="arena" style="background-image:linear-gradient(180deg, rgba(16,10,8,0.78), rgba(16,10,8,0.92)), url('./assets/bg_huashan_arena.jpg')">
-      <h2>演武擂台</h2>
+      ${panelHead('演武擂台', '演')}
       <p class="muted">選擇對手，立即以不同形貌開戰。</p>
       <div class="actions">
         <button class="primary" data-fight="${(masters.find((m) => m.appearance === 'monk') ?? masters[16]).id}">挑戰少林武僧</button>
@@ -552,6 +560,7 @@ function bind(): void {
   });
   app!.querySelectorAll<HTMLElement>('[data-hero]').forEach((el) => {
     el.addEventListener('click', () => {
+      speechTick = (speechTick + 1) % townHeroes.length;
       selectedHero = masters.find((m) => m.id === el.dataset.hero) ?? null;
       render();
     });
@@ -640,7 +649,15 @@ function bind(): void {
       const index = Number(el.dataset.slot);
       const current = state.build[index];
       const at = state.library.findIndex((s) => s.id === current.id);
-      const next = state.library[(at + 1) % state.library.length];
+      const used = new Set(state.build.filter((_, i) => i !== index).map((s) => s.icon));
+      let next = state.library[(at + 1) % state.library.length];
+      for (let step = 1; step <= state.library.length; step += 1) {
+        const candidate = state.library[(at + step) % state.library.length];
+        if (!used.has(candidate.icon)) {
+          next = candidate;
+          break;
+        }
+      }
       state.build[index] = { ...next };
       persist();
       render();
@@ -655,6 +672,8 @@ function bind(): void {
   app!.querySelector('[data-act="custom"]')?.addEventListener('click', () => {
     const name = window.prompt('為自創功法命名', '長歌自創劍');
     if (!name) return;
+    const used = new Set(state.build.slice(0, 8).map((skill) => skill.icon));
+    const icon = ['./assets/skills/skill_40.jpg', ...state.library.map((skill) => skill.icon)].find((src) => !used.has(src)) || './assets/skills/skill_40.jpg';
     const custom: OwnedSkill = {
       id: `custom-${Date.now()}`,
       name,
@@ -662,6 +681,7 @@ function bind(): void {
       rarity: 'mythic',
       power: 58,
       desc: '玩家自創的神級功法。',
+      icon,
       level: 150,
       custom: true,
     };
@@ -727,12 +747,6 @@ function bind(): void {
       render();
     });
   });
-  app!.querySelectorAll<HTMLElement>('[data-hue]').forEach((el) => {
-    el.addEventListener('click', () => {
-      studioDraft.hue = el.dataset.hue as HueId;
-      render();
-    });
-  });
   app!.querySelectorAll<HTMLElement>('[data-aura]').forEach((el) => {
     el.addEventListener('click', () => {
       studioDraft.auraStyle = el.dataset.aura as AuraStyleId;
@@ -756,7 +770,7 @@ function bind(): void {
       playerTitle: title,
       portrait: studioDraft.portrait,
       appearance: studioDraft.appearance,
-      hue: studioDraft.hue,
+      hue: 'origin',
       auraStyle: studioDraft.auraStyle,
       frame: studioDraft.frame,
       screen: 'town',
@@ -785,7 +799,15 @@ function bind(): void {
   });
   app!.querySelector('[data-act="rebuild"]')?.addEventListener('click', () => {
     const ranked = [...state.library].sort((a, b) => b.power + b.level - (a.power + a.level));
-    state.build = ranked.slice(0, 9);
+    const picked: OwnedSkill[] = [];
+    const used = new Set<string>();
+    for (const skill of ranked) {
+      if (used.has(skill.icon)) continue;
+      used.add(skill.icon);
+      picked.push(skill);
+      if (picked.length === 9) break;
+    }
+    state.build = picked;
     persist();
     setScreen('library');
   });

@@ -1,5 +1,6 @@
 import type { AppearanceId, Fighter, OwnedSkill, Rarity, SkillDef, SkillKind, Stats } from './types';
 import { STORY_CHAPTERS, appearanceForOpponent, chapterBackground, paletteForChapter } from './story';
+import skillManifest from './data/skill-manifest.json';
 
 export const APPEARANCE_ORDER: AppearanceId[] = ['sword', 'blade', 'monk', 'poison', 'daoist', 'flute'];
 
@@ -79,37 +80,25 @@ export const RARITY_META: Record<Rarity, { label: string; color: string }> = {
   mythic: { label: '神級 / 自創功法', color: '#f9a8d4' },
 };
 
-export const SKILL_ICON: Record<SkillKind, string> = {
-  fist: './assets/skill_fist.jpg',
-  sword: './assets/skill_sword.jpg',
-  blade: './assets/skill_blade.jpg',
-  qimen: './assets/skill_qimen.jpg',
-  neigong: './assets/skill_neigong.jpg',
-  qinggong: './assets/skill_qinggong.jpg',
-  guard: './assets/skill_guard.jpg',
-  ultimate: './assets/skill_ultimate.jpg',
-};
-
-export const SKILL_CATALOG: SkillDef[] = [
-  { id: 'sk-fist-1', name: '開山掌', kind: 'fist', rarity: 'white', power: 18, desc: '剛猛直進的入門掌法。' },
-  { id: 'sk-sword-1', name: '清風十三式', kind: 'sword', rarity: 'green', power: 24, desc: '華山輕靈劍路。' },
-  { id: 'sk-blade-1', name: '破甲刀', kind: 'blade', rarity: 'green', power: 26, desc: '專破護體的沉刀。' },
-  { id: 'sk-qimen-1', name: '含沙射影', kind: 'qimen', rarity: 'purple', power: 28, desc: '奇門暗器，防不勝防。' },
-  { id: 'sk-nei-1', name: '混元一氣', kind: 'neigong', rarity: 'purple', power: 22, desc: '內息綿長，後勁十足。' },
-  { id: 'sk-qing-1', name: '梯雲縱', kind: 'qinggong', rarity: 'green', power: 20, desc: '身法輕靈，先手搶攻。' },
-  { id: 'sk-guard-1', name: '金鐘罩', kind: 'guard', rarity: 'purple', power: 16, desc: '硬功護體，化去重擊。' },
-  { id: 'sk-ult-1', name: '獨孤九劍', kind: 'ultimate', rarity: 'gold', power: 40, desc: '無招勝有招的絕學。' },
-  { id: 'sk-fist-2', name: '大力金剛掌', kind: 'fist', rarity: 'gold', power: 36, desc: '少林鎮山掌力。' },
-  { id: 'sk-sword-2', name: '太乙玄門劍', kind: 'sword', rarity: 'red', power: 44, desc: '武當鎮派劍意。' },
-  { id: 'sk-blade-2', name: '血戰八方', kind: 'blade', rarity: 'red', power: 46, desc: '血刀門鎮派刀法。' },
-  { id: 'sk-qimen-2', name: '幽冥毒砂', kind: 'qimen', rarity: 'red', power: 42, desc: '毒功與暗器合一。' },
-  { id: 'sk-nei-2', name: '紫霞神功', kind: 'neigong', rarity: 'gold', power: 34, desc: '華山內功心法。' },
-  { id: 'sk-qing-2', name: '凌波微步', kind: 'qinggong', rarity: 'gold', power: 30, desc: '步法如煙，難測難防。' },
-  { id: 'sk-guard-2', name: '金剛不壞', kind: 'guard', rarity: 'red', power: 28, desc: '少林護體神功。' },
-  { id: 'sk-ult-2', name: '長歌一劍', kind: 'ultimate', rarity: 'mythic', power: 56, desc: '論劍長歌的神級劍意。' },
-  { id: 'sk-fist-3', name: '綿掌', kind: 'fist', rarity: 'white', power: 14, desc: '柔中帶剛。' },
-  { id: 'sk-sword-3', name: '玉女素心劍', kind: 'sword', rarity: 'purple', power: 32, desc: '百花宮輕靈劍舞。' },
+const SKILL_RARITY: Rarity[] = [
+  'white', 'green', 'green', 'purple', 'purple', 'green', 'purple', 'gold',
+  'gold', 'purple', 'green', 'white', 'gold', 'red', 'red', 'purple',
+  'gold', 'red', 'gold', 'purple', 'green', 'purple', 'gold', 'red',
+  'red', 'gold', 'gold', 'red', 'gold', 'red', 'purple', 'gold',
+  'green', 'purple', 'red', 'purple', 'gold', 'mythic', 'red', 'mythic',
 ];
+
+export const SKILL_CATALOG: SkillDef[] = skillManifest.icons.map((icon, index) => ({
+  id: `sk-${String(index + 1).padStart(2, '0')}`,
+  name: icon.label,
+  kind: icon.category as SkillKind,
+  rarity: SKILL_RARITY[index] ?? 'white',
+  power: 14 + index,
+  desc: `${icon.label}，傳統水墨武學。`,
+  icon: `./assets/skills/${icon.file}`,
+}));
+
+export const SKILL_ICON = Object.fromEntries(SKILL_CATALOG.map((skill) => [skill.id, skill.icon]));
 
 const MASTER_NAMES = [
   ['岳清寒', '風無痕', '林驚鴻', '沈孤鴻', '白鹿原', '江上雪', '謝長歌', '裴照夜'],
@@ -121,7 +110,7 @@ const MASTER_NAMES = [
 ];
 
 const TITLES = ['新銳', '名宿', '護法', '長老', '供奉', '宗師', '隱俠', '論劍客'];
-const FILTERS = ['none', 'saturate(1.08)', 'contrast(1.06)', 'hue-rotate(8deg)', 'brightness(1.05)', 'saturate(1.12) hue-rotate(-6deg)', 'contrast(1.1)', 'brightness(0.96) saturate(1.1)'];
+const FILTERS = ['none', 'none', 'none', 'none', 'none', 'none', 'none', 'none'];
 
 export function appearanceForMaster(sectIndex: number, masterIndex: number): AppearanceId {
   return APPEARANCE_ORDER[(sectIndex + masterIndex) % APPEARANCE_ORDER.length];
@@ -132,8 +121,12 @@ export function shouldFlipSprite(appearance: AppearanceId, side: 'left' | 'right
   return side === 'left' ? !facesRight : facesRight;
 }
 
-export function skillIcon(kind: SkillKind): string {
-  return SKILL_ICON[kind];
+export function skillIcon(skill: Pick<SkillDef, 'icon' | 'kind'>): string {
+  return skill.icon || SKILL_CATALOG.find((item) => item.kind === skill.kind)?.icon || './assets/skills/skill_01.jpg';
+}
+
+export function uniqueIconBuild(build: OwnedSkill[]): boolean {
+  return new Set(build.map((skill) => skill.icon)).size === build.length;
 }
 
 export function isAnimatedSkill(skill: Pick<OwnedSkill, 'level' | 'rarity'>): boolean {
@@ -145,12 +138,12 @@ export function cloneSkill(def: SkillDef, level: number, custom = false): OwnedS
 }
 
 export function defaultLibrary(): OwnedSkill[] {
-  const levels = [72, 88, 96, 110, 124, 80, 102, 150, 118, 136, 142, 128, 150, 90, 108, 150, 64, 99];
+  const levels = [72, 88, 96, 110, 124, 80, 102, 150, 118, 136, 142, 64, 150, 128, 140, 99, 132, 144, 120, 108, 90, 116, 134, 150, 126, 112, 138, 148, 150, 130, 104, 122, 86, 98, 136, 110, 128, 150, 142, 150];
   return SKILL_CATALOG.map((skill, i) => cloneSkill(skill, levels[i] ?? 80));
 }
 
 export function defaultBuild(library: OwnedSkill[]): OwnedSkill[] {
-  const ids = ['sk-sword-1', 'sk-qing-1', 'sk-nei-2', 'sk-ult-1', 'sk-guard-1', 'sk-fist-1', 'sk-sword-2', 'sk-ult-2', 'sk-blade-1'];
+  const ids = ['sk-13', 'sk-32', 'sk-29', 'sk-23', 'sk-36', 'sk-09', 'sk-14', 'sk-38', 'sk-18'];
   return ids.map((id) => {
     const found = library.find((s) => s.id === id);
     if (!found) throw new Error(`missing skill ${id}`);
@@ -175,9 +168,14 @@ function statsFor(power: number, sectIndex: number): Stats {
 
 function buildForMaster(seed: number, library: OwnedSkill[]): OwnedSkill[] {
   const picked: OwnedSkill[] = [];
-  for (let i = 0; i < 9; i += 1) {
-    const skill = library[(seed + i * 3) % library.length];
-    picked.push({ ...skill, level: Math.min(160, 70 + ((seed * 7 + i * 11) % 90)) });
+  const used = new Set<string>();
+  let cursor = seed % library.length;
+  while (picked.length < 9 && used.size < library.length) {
+    const skill = library[cursor % library.length];
+    cursor += 1;
+    if (used.has(skill.icon)) continue;
+    used.add(skill.icon);
+    picked.push({ ...skill, level: Math.min(160, 70 + ((seed * 7 + picked.length * 11) % 90)) });
   }
   return picked;
 }
@@ -200,7 +198,7 @@ export function createMasters(library: OwnedSkill[] = defaultLibrary()): Fighter
         appearance,
         portrait: `./assets/portraits/${opponent.portraitId}.jpg`,
         portraitId: opponent.portraitId,
-        hue: palette.hue,
+        hue: 'origin',
         auraStyle: palette.auraStyle,
         chapterId: chapter.index,
         preBattle: opponent.preBattle,
@@ -221,13 +219,13 @@ export function createMasters(library: OwnedSkill[] = defaultLibrary()): Fighter
 
 export const HUE_FILTERS: Record<string, string> = {
   origin: 'none',
-  ink: 'hue-rotate(200deg) saturate(0.7) brightness(0.82)',
-  azure: 'hue-rotate(165deg) saturate(1.05)',
-  flame: 'hue-rotate(-18deg) saturate(1.35)',
-  frost: 'saturate(0.35) brightness(1.18)',
-  violet: 'hue-rotate(255deg) saturate(1.15)',
-  gold: 'sepia(0.45) saturate(1.45) hue-rotate(-8deg)',
-  jade: 'hue-rotate(78deg) saturate(1.2)',
+  ink: 'none',
+  azure: 'none',
+  flame: 'none',
+  frost: 'none',
+  violet: 'none',
+  gold: 'none',
+  jade: 'none',
 };
 
 export const CHAPTERS = STORY_CHAPTERS.map((chapter) => {

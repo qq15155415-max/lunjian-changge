@@ -8,6 +8,8 @@ export interface AnimatedFighterCanvasProps {
   facing: 'left' | 'right';
   auraStyle?: AuraStyleId;
   hueFilter?: string;
+  ringColor?: string;
+  slashColor?: string;
   trigger?: CombatTrigger;
   highTier?: boolean;
   width?: number;
@@ -28,6 +30,8 @@ export function AnimatedFighterCanvas({
   facing,
   auraStyle = 'jianqi',
   hueFilter = 'none',
+  ringColor,
+  slashColor,
   trigger = 'idle',
   highTier = false,
   width = 220,
@@ -59,7 +63,12 @@ export function AnimatedFighterCanvas({
       const w = canvas.width;
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
-      const colors = AURA_COLORS[auraStyle];
+      const colors = {
+        ...AURA_COLORS[auraStyle],
+        ring: ringColor || AURA_COLORS[auraStyle].ring,
+        ribbon: slashColor || AURA_COLORS[auraStyle].ribbon,
+        particle: ringColor || AURA_COLORS[auraStyle].particle,
+      };
       const live = triggerRef.current;
       const dash = live === 'dash' ? Math.sin(Math.min(1, (t % 1.2) / 0.35) * Math.PI) : 0;
       const hit = live === 'hit' ? Math.max(0, 1 - ((t * 3) % 1)) : 0;
@@ -98,7 +107,7 @@ export function AnimatedFighterCanvas({
             ctx.translate(w, 0);
             ctx.scale(-1, 1);
           }
-          ctx.filter = hit > 0.2 ? `${hueFilter} brightness(1.6)` : hueFilter;
+          ctx.filter = hit > 0.2 ? 'brightness(1.6)' : 'none';
           for (let i = 0; i < strips; i += 1) {
             const fromBottom = (strips - i) / strips;
             const upper = 1 - i / strips;
@@ -146,6 +155,19 @@ export function AnimatedFighterCanvas({
       }
       ctx.restore();
 
+      if (dash > 0.08 || ultimate > 0) {
+        ctx.save();
+        ctx.strokeStyle = slashColor || colors.ribbon;
+        ctx.globalAlpha = 0.35 + dash * 0.5 + ultimate * 0.3;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        const slashX = facing === 'right' ? w * 0.58 : w * 0.42;
+        ctx.moveTo(slashX, h * 0.28);
+        ctx.quadraticCurveTo(facing === 'right' ? w * 0.86 : w * 0.14, h * 0.46, slashX, h * 0.68);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       particles.forEach((p) => {
         const px = ((p.x + Math.sin(t * p.s + p.p) * 0.08) % 1) * w;
         const py = ((p.y - t * 0.04 * p.s) % 1 + 1) % 1 * h;
@@ -179,7 +201,7 @@ export function AnimatedFighterCanvas({
     else image.onload = onLoad;
 
     return () => cancelAnimationFrame(raf);
-  }, [src, facing, auraStyle, hueFilter, highTier, width, height]);
+  }, [src, facing, auraStyle, hueFilter, ringColor, slashColor, highTier, width, height]);
 
   return <canvas ref={canvasRef} className="fighter-canvas" width={width} height={height} aria-hidden="true" />;
 }

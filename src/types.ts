@@ -13,6 +13,7 @@ export interface SkillDef {
   rarity: Rarity;
   power: number;
   desc: string;
+  icon: string;
 }
 
 export interface OwnedSkill extends SkillDef {

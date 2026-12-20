@@ -39,11 +39,32 @@ export function loadState(): GameState {
     if (!raw) return { ...createInitialState(), screen: 'studio' };
     const parsed = JSON.parse(raw) as GameState;
     const fresh = createInitialState();
+    const customs = (parsed.library ?? []).filter((skill) => skill.custom);
+    const library = [
+      ...customs,
+      ...fresh.library.map((skill) => {
+        const old = parsed.library?.find((item) => item.id === skill.id);
+        return old ? { ...skill, level: old.level ?? skill.level } : skill;
+      }),
+    ];
+    const sourceBuild = parsed.build?.length === 9 ? parsed.build : fresh.build;
+    const used = new Set<string>();
+    const build = sourceBuild.map((skill) => {
+      const found = library.find((item) => item.id === skill.id) ?? library.find((item) => !used.has(item.icon)) ?? fresh.build[0];
+      if (used.has(found.icon)) {
+        const replacement = library.find((item) => !used.has(item.icon)) ?? found;
+        used.add(replacement.icon);
+        return { ...replacement };
+      }
+      used.add(found.icon);
+      return { ...found, level: skill.level ?? found.level };
+    });
     return {
       ...fresh,
       ...parsed,
-      library: parsed.library?.length ? parsed.library : fresh.library,
-      build: parsed.build?.length === 9 ? parsed.build : fresh.build,
+      hue: 'origin',
+      library,
+      build: build.length === 9 ? build : fresh.build,
       campaignCleared: parsed.campaignCleared ?? [],
       screen: parsed.created ? 'town' : 'studio',
       lastCombat: parsed.lastCombat ?? null,
