@@ -13,7 +13,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; background: #120c09; color: var(--paper); }
 button, input { font: inherit; }
-button { cursor: pointer; }
+button { cursor: pointer; background: transparent; border: 0; color: inherit; padding: 0; }
 img { display: block; max-width: 100%; }
 
 #app { min-height: 100vh; }
@@ -300,20 +300,50 @@ h2, h3 { margin: 0 0 8px; color: #f6ead2; }
   border-color: #f9a8d4;
   box-shadow: 0 0 14px rgba(244,63,94,0.55), 0 0 18px rgba(45,212,191,0.4);
 }
-.skill-meta { font-size: 12px; margin-top: 4px; text-align: center; color: #fff6df; text-shadow: 0 1px 2px #000; }
+.skill-meta { font-size: 12px; margin-top: 4px; text-align: center; font-weight: 700; text-shadow: 0 1px 2px #000; }
 .lv { color: #f6d98a; }
 .lv-badge {
   position: absolute;
-  right: 4px;
-  bottom: 4px;
-  padding: 1px 5px;
+  right: 3px;
+  bottom: 3px;
+  min-width: 18px;
+  padding: 0 4px;
   border-radius: 2px;
-  background: rgba(127, 29, 29, 0.9);
+  background: rgba(20, 12, 8, 0.88);
+  color: #fde68a;
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+  border: 1px solid #f0d089;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.55);
+}
+.kind-badge {
+  position: absolute;
+  left: 3px;
+  bottom: 3px;
+  min-width: 16px;
+  padding: 0 3px;
+  border-radius: 2px;
+  background: rgba(20, 12, 8, 0.88);
+  color: #f6ead2;
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+  border: 1px solid #c9a15b;
+}
+.assist-badge {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  padding: 0 4px;
+  border-radius: 2px;
+  background: #7f1d1d;
   color: #fde68a;
   font-size: 10px;
   border: 1px solid #f0d089;
-  box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
-  animation: shimmer 1.8s ease-in-out infinite;
+}
+.casting .skill-frame {
+  box-shadow: 0 0 0 2px #facc15, 0 0 16px rgba(250, 204, 21, 0.85);
 }
 
 .animated .skill-frame::before {
@@ -413,6 +443,18 @@ h2, h3 { margin: 0 0 8px; color: #f6ead2; }
 }
 .gauge > i { display: block; height: 100%; }
 .gauge > span { display: none; }
+.vs-hud .gauge { height: 14px; }
+.vs-hud .gauge > span {
+  display: block;
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  font-size: 10px;
+  line-height: 12px;
+  color: #fff8e8;
+  text-shadow: 0 1px 2px #000;
+  font-weight: 700;
+}
 .gauge.hp > i { background: linear-gradient(90deg, #ef4444, #fbbf24); }
 .gauge.qi > i { background: linear-gradient(90deg, #1d4ed8, #67e8f9); }
 .gauge.act > i { background: linear-gradient(90deg, #a16207, #fde68a); }
@@ -530,8 +572,261 @@ h2, h3 { margin: 0 0 8px; color: #f6ead2; }
   padding: 6px 8px;
 }
 
+.eaves {
+  height: 28px;
+  margin: -16px -14px 10px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 28'%3E%3Cpath d='M0 20 Q10 4 20 20 Q30 4 40 20 Q50 4 60 20 Q70 4 80 20 Q90 4 100 20 Q110 4 120 20 Q130 4 140 20 Q150 4 160 20 V28 H0 Z' fill='%2334454c'/%3E%3Cpath d='M0 20 Q10 6 20 20 Q30 6 40 20 Q50 6 60 20 Q70 6 80 20 Q90 6 100 20 Q110 6 120 20 Q130 6 140 20 Q150 6 160 20' fill='none' stroke='%23c9a15b' stroke-width='1.4'/%3E%3Cpath d='M0 24 H160' stroke='%238a6230' stroke-width='2'/%3E%3C/svg%3E") center / 80px 28px repeat-x,
+    linear-gradient(180deg, #2a3338, #1a2226);
+  border-bottom: 2px solid #c9a15b;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+}
+.town .eaves {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  margin: 0;
+  z-index: 6;
+}
+
+.library-panel {
+  background: #140f0c !important;
+}
+.power-board {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  background: #1b1410;
+  border: 1px solid #8a6230;
+}
+.power-main small { display: block; color: #e8c27a; font-size: 11px; }
+.power-main strong { display: block; color: #facc15; font-size: 28px; line-height: 1; letter-spacing: 1px; }
+.core-attrs, .mastery-layers, .sub-attrs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  color: #f6ead2;
+  font-size: 12px;
+}
+.core-attrs b, .mastery-layers span { color: #facc15; }
+.mastery-layers { grid-column: 1 / -1; }
+.sub-attrs {
+  margin: 10px 0 4px;
+  padding: 6px 8px;
+  background: #1b1410;
+  border: 1px solid #5a3a1c;
+}
+.slot-btn { display: block; width: 100%; background: transparent; }
+.nine-grid { gap: 6px; }
+.nine-grid .skill-frame { background: #1a120e; }
+
+.combat-panel {
+  padding: 8px 8px 72px;
+  overflow: hidden;
+}
+.vs-hud {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.hud-side {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.hud-side.right { flex-direction: row-reverse; text-align: right; }
+.hud-face {
+  width: 46px;
+  height: 46px;
+  border: 2px solid #e8c27a;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #000;
+  flex: 0 0 auto;
+}
+.hud-face img { width: 100%; height: 100%; object-fit: cover; }
+.hud-bars { flex: 1; min-width: 0; }
+.hud-name { font-size: 11px; color: #f6ead2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.round-diamond {
+  width: 68px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #facc15;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  background: #1b100c;
+  border: 2px solid #e8c27a;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  padding: 12px 8px;
+  box-shadow: 0 0 10px rgba(232, 194, 122, 0.35);
+}
+
+.combat-arena {
+  height: 58vh;
+  min-height: 280px;
+  margin-bottom: 6px;
+}
+.silk-banner {
+  position: absolute;
+  top: 0;
+  width: 28px;
+  height: 78px;
+  background: linear-gradient(180deg, #9f1d16, #5c120e);
+  color: #f6d98a;
+  text-align: center;
+  font-size: 18px;
+  padding-top: 10px;
+  z-index: 4;
+  box-shadow: 0 6px 10px rgba(0,0,0,0.35);
+  clip-path: polygon(0 0, 100% 0, 100% 86%, 50% 100%, 0 86%);
+}
+.silk-banner.left { left: 8px; }
+.silk-banner.right { right: 8px; }
+.buff-col {
+  position: absolute;
+  top: 88px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 4;
+}
+.buff-col.left { left: 6px; }
+.buff-col.right { right: 6px; }
+.buff-badge {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1b100c;
+  border: 1px solid #e8c27a;
+  color: #f6ead2;
+  font-size: 12px;
+}
+.buff-badge i {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  min-width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #7f1d1d;
+  color: #fde68a;
+  font-size: 9px;
+  font-style: normal;
+  line-height: 12px;
+  text-align: center;
+}
+.martial-platform {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  width: 78%;
+  height: 54px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 3px solid #e8c27a;
+  background:
+    radial-gradient(ellipse at center, rgba(232,194,122,0.18), rgba(20,12,8,0.15) 62%, transparent 70%);
+  box-shadow: inset 0 0 0 6px rgba(138, 98, 48, 0.45), 0 0 16px rgba(232, 194, 122, 0.25);
+  z-index: 1;
+}
+.combat-arena .fighter { bottom: 36px; z-index: 2; }
+.combat-arena .fighter-canvas { height: min(34vh, 250px); }
+.dmg-pop {
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  transform: translateX(-50%);
+  color: #fff4d6;
+  font-size: 22px;
+  font-weight: 800;
+  text-shadow: 0 2px 0 #7f1d1d, 0 0 8px #000;
+  z-index: 5;
+  white-space: nowrap;
+}
+.dmg-pop.crit { color: #facc15; font-size: 26px; }
+.dmg-pop em { display: block; font-style: normal; font-size: 13px; color: #f87171; }
+.status-pop {
+  position: absolute;
+  right: 8px;
+  top: 48px;
+  writing-mode: vertical-rl;
+  color: #f6ead2;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-shadow: 0 1px 3px #000;
+  z-index: 5;
+}
+.move-banner {
+  top: auto;
+  bottom: 10px;
+  background: linear-gradient(90deg, transparent, rgba(127, 29, 29, 0.92) 12%, rgba(127, 29, 29, 0.92) 88%, transparent);
+  color: #fff4d6;
+  border: 0;
+  border-top: 1px solid #e8c27a;
+  border-bottom: 1px solid #e8c27a;
+  font-size: 18px;
+}
+.skip-btn {
+  position: absolute;
+  right: 10px;
+  bottom: 12px;
+  z-index: 6;
+  padding: 4px 10px;
+  color: #fff4d6;
+  background: rgba(20, 12, 8, 0.72);
+  border: 1px solid #e8c27a;
+  font-size: 13px;
+}
+.log-toggle {
+  position: absolute;
+  left: 10px;
+  bottom: 12px;
+  z-index: 6;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #f6ead2;
+  background: #1b100c;
+  border: 1px solid #e8c27a;
+}
+.log-drawer {
+  max-height: 88px;
+  overflow: auto;
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  background: rgba(20, 12, 8, 0.88);
+  border: 1px solid #8a6230;
+  padding-bottom: 6px;
+}
+.tray-6 {
+  grid-template-columns: repeat(3, minmax(0, 92px));
+  justify-content: center;
+  gap: 6px 10px;
+  padding: 6px 8px 4px;
+  background: linear-gradient(180deg, rgba(28, 20, 16, 0.92), rgba(12, 8, 6, 0.96));
+  border: 1px solid #8a6230;
+}
+.tray-6 .skill-meta { font-size: 11px; margin-top: 2px; }
+.tray-6 .skill-frame { max-height: 72px; }
+
 @media (min-width: 900px) {
   .town, .panel { min-height: calc(100vh - 118px); }
   .fighter img.sprite { max-height: 320px; }
   .skill-grid { grid-template-columns: repeat(3, minmax(0, 140px)); }
+  .combat-arena { height: 48vh; }
+  .nine-grid { grid-template-columns: repeat(3, minmax(0, 120px)); }
+  .tray-6 { grid-template-columns: repeat(3, minmax(0, 108px)); }
+  .tray-6 .skill-frame { max-height: 84px; }
 }

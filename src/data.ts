@@ -72,12 +72,23 @@ export const SECTS = [
 ] as const;
 
 export const RARITY_META: Record<Rarity, { label: string; color: string }> = {
-  white: { label: '白·凡品', color: '#d6d2c8' },
+  white: { label: '白·凡品', color: '#f5f5f4' },
   green: { label: '綠·精妙', color: '#4ade80' },
   purple: { label: '紫·上乘', color: '#c084fc' },
-  gold: { label: '金·絕學', color: '#fbbf24' },
-  red: { label: '紅·鎮派', color: '#ef4444' },
-  mythic: { label: '神級 / 自創功法', color: '#f9a8d4' },
+  gold: { label: '金·絕學', color: '#facc15' },
+  red: { label: '紅·鎮派', color: '#f87171' },
+  mythic: { label: '神級 / 自創功法', color: '#f472b6' },
+};
+
+export const KIND_BADGE: Record<string, string> = {
+  fist: '拳',
+  sword: '劍',
+  blade: '刀',
+  qimen: '奇',
+  neigong: '內',
+  qinggong: '輕',
+  guard: '護',
+  ultimate: '絕',
 };
 
 const SKILL_RARITY: Rarity[] = [

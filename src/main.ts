@@ -3,6 +3,7 @@ import {
   APPEARANCE_ORDER,
   APPEARANCES,
   CHAPTERS,
+  KIND_BADGE,
   RARITY_META,
   SECTS,
   TOWN_LINES,
@@ -31,6 +32,7 @@ let liveRound = 0;
 let currentFoe: Fighter = masters.find((m) => m.appearance === 'monk') ?? masters[16];
 let betMatch: BetMatch = makeMatch(masters[2], masters[19]);
 let speechTick = 0;
+let combatLogOpen = false;
 
 const townHeroes = [masters[0], masters[9], masters[18], masters[27], masters[40]];
 const landmarkPos = [
@@ -97,21 +99,43 @@ function panelHead(title: string, seal: string): string {
   return `<div class="panel-head"><h2>${title}</h2><span class="zhu">${seal}</span></div>`;
 }
 
-function skillHtml(skill: OwnedSkill, compact = false): string {
+function eavesHtml(): string {
+  return `<div class="eaves" aria-hidden="true"></div>`;
+}
+
+function skillHtml(skill: OwnedSkill, compact = false, extras: { assist?: boolean; casting?: boolean } = {}): string {
   const animated = isAnimatedSkill(skill);
   const sparks = animated
     ? '<span class="sparks"><i style="left:8%;top:12%"></i><i style="left:82%;top:18%;animation-delay:.3s"></i><i style="left:18%;top:78%;animation-delay:.6s"></i><i style="left:76%;top:72%;animation-delay:.9s"></i></span>'
     : '';
   return `
-    <div class="skill-card rarity-${skill.rarity} ${animated ? 'animated' : ''}" data-skill="${skill.id}">
+    <div class="skill-card rarity-${skill.rarity} ${animated ? 'animated' : ''} ${extras.casting ? 'casting' : ''} ${extras.assist ? 'assist' : ''}" data-skill="${skill.id}">
       <div class="skill-frame">
         <img src="${skillIcon(skill)}" alt="${skill.name}" />
-        ${animated && !compact ? '<span class="lv-badge">Lv.150</span>' : ''}
+        <span class="kind-badge">${KIND_BADGE[skill.kind] ?? '武'}</span>
+        <span class="lv-badge">${skill.level}</span>
+        ${extras.assist ? '<span class="assist-badge">助</span>' : ''}
         ${sparks}
       </div>
-      ${compact ? '' : `<div class="skill-meta">${skill.name}<div class="lv">Lv.${skill.level} · ${RARITY_META[skill.rarity].label}</div></div>`}
+      ${compact ? '' : `<div class="skill-meta" style="color:${RARITY_META[skill.rarity].color}">${skill.name}</div>`}
     </div>
   `;
+}
+
+function combatHp(side: 'left' | 'right'): number {
+  const result = state.lastCombat;
+  if (!result) return side === 'left' ? player().stats.hp : currentFoe.stats.hp;
+  let hp = side === 'left' ? result.left.stats.hp : result.right.stats.hp;
+  result.rounds.forEach((round) => {
+    if (round.damage <= 0) return;
+    if (side === 'left' && round.actor === 'right') hp -= round.damage;
+    if (side === 'right' && round.actor === 'left') hp -= round.damage;
+  });
+  return Math.max(0, hp);
+}
+
+function masteryLayer(kind: string): number {
+  return Math.max(0, ...state.library.filter((skill) => skill.kind === kind).map((skill) => skill.level));
 }
 
 function miniBuild(fighter: Fighter): string {
@@ -151,6 +175,7 @@ function townView(): string {
   speechTick += 0;
   return `
     <section class="town" style="background-image:url('./assets/bg_main_city.jpg')" data-view="town">
+      ${eavesHtml()}
       <div class="town-shade"></div>
       ${landmarkPos.map((lm) => `<button class="landmark" style="left:${lm.x}%;top:${lm.y}%" data-land="${lm.id}"><span class="plaque">${lm.label}</span></button>`).join('')}
       ${townHeroes.map((hero, i) => {
@@ -181,19 +206,45 @@ function townView(): string {
 }
 
 function libraryView(): string {
+  const p = player();
   return `
-    <section class="panel cityish" data-view="library" style="background-image:linear-gradient(180deg, rgba(16,10,8,0.74), rgba(16,10,8,0.92)), url('./assets/bg_main_city.jpg')">
+    <section class="panel library-panel" data-view="library">
+      ${eavesHtml()}
       ${panelHead('九宮配招 · 武庫', '武')}
-      <p class="muted">點選九宮格可輪換武學。白綠紫金紅與神級皆以彩繪方印呈現。</p>
+      <div class="power-board">
+        <div class="power-main">
+          <small>當前戰力</small>
+          <strong>${p.power}</strong>
+        </div>
+        <div class="core-attrs">
+          <span>攻擊 <b>${p.stats.atk}</b></span>
+          <span>防禦 <b>${p.stats.def}</b></span>
+          <span>生命 <b>${p.stats.hp}</b></span>
+          <span>內力 <b>${p.stats.mp}</b></span>
+        </div>
+        <div class="mastery-layers">
+          <span>拳 ${masteryLayer('fist')}層</span>
+          <span>刀 ${masteryLayer('blade')}層</span>
+          <span>劍 ${masteryLayer('sword')}層</span>
+          <span>奇 ${masteryLayer('qimen')}層</span>
+        </div>
+      </div>
+      <div class="skill-grid nine-grid">
+        ${state.build.map((skill, i) => `<button class="slot-btn" data-slot="${i}">${skillHtml(skill, false, { assist: i >= 6 })}</button>`).join('')}
+      </div>
+      <div class="sub-attrs">
+        <span>命中 ${p.stats.hit}</span>
+        <span>閃避 ${p.stats.dodge}</span>
+        <span>連擊 ${p.stats.combo}</span>
+        <span>暴擊 ${p.stats.crit}</span>
+        <span>聚氣 ${p.stats.qi}</span>
+        <span>調息 ${Math.round(p.stats.mp / 36)}</span>
+      </div>
       <div class="actions">
         <button class="primary" data-act="break150">突破至 150 級</button>
         <button class="primary" data-act="custom">自創功法</button>
       </div>
-      <h3>九宮</h3>
-      <div class="skill-grid">
-        ${state.build.map((skill, i) => `<button data-slot="${i}">${skillHtml(skill)}</button>`).join('')}
-      </div>
-      <h3 style="margin-top:14px">武學庫</h3>
+      <h3>武學庫</h3>
       <div class="skill-grid">
         ${state.library.map((skill) => skillHtml(skill)).join('')}
       </div>
@@ -223,6 +274,7 @@ function bettingView(): string {
   const m = betMatch;
   return `
     <section class="panel" data-view="betting" style="background-image:linear-gradient(180deg, rgba(16,10,8,0.78), rgba(16,10,8,0.92)), url('./assets/bg_huashan_arena.jpg')">
+      ${eavesHtml()}
       ${panelHead('助威押注', '賭')}
       <div class="vs">
         <div>
@@ -258,19 +310,34 @@ function bettingView(): string {
   `;
 }
 
-function fighterBlock(fighter: Fighter, side: 'left' | 'right', hp: number, maxHp: number): string {
+function fighterBlock(fighter: Fighter, side: 'left' | 'right'): string {
   const facing = side === 'left' ? 'right' : 'left';
   const trigger = side === 'left' ? combatTrigger : combatTrigger === 'dash' ? 'hit' : combatTrigger;
+  const last = state.lastCombat?.rounds.filter((round) => round.damage > 0).slice(-1)[0];
+  const hit = last && ((side === 'left' && last.actor === 'right') || (side === 'right' && last.actor === 'left'));
+  const status = last?.crit ? '暴擊' : fighter.auraStyle === 'frost' ? '冰封' : fighter.auraStyle === 'lotus' ? '提氣' : '破招';
   return `
     <div class="fighter ${side}" data-side="${side}" data-appearance="${fighter.appearance}">
+      ${hit && last ? `<div class="dmg-pop ${last.crit ? 'crit' : ''}">-${last.damage}${last.crit ? '<em>暴擊!</em>' : ''}</div>` : ''}
+      <div class="status-pop">${status}</div>
       <div class="fighter-canvas-host" data-fighter-canvas data-src="${APPEARANCES[fighter.appearance].sprite}" data-facing="${facing}" data-aura="${fighter.auraStyle}" data-hue="none" data-ring="${fighter.aura}" data-slash="${fighter.slash}" data-trigger="${trigger}" data-high="${fighter.highTier ? '1' : '0'}" data-w="200" data-h="250"></div>
       <div class="fighter-name">${fighter.name}</div>
-      <div class="gauge-label">生命</div>
-      <div class="gauge hp" title="生命"><i style="width:${Math.max(0, (hp / maxHp) * 100)}%"></i></div>
-      <div class="gauge-label">內力</div>
-      <div class="gauge qi" title="內力"><i style="width:${Math.min(100, fighter.stats.mp / 8)}%"></i></div>
-      <div class="gauge-label">聚氣</div>
-      <div class="gauge act" title="聚氣"><i style="width:${Math.min(100, fighter.stats.qi)}%"></i></div>
+    </div>
+  `;
+}
+
+function hudSide(fighter: Fighter, side: 'left' | 'right'): string {
+  const hp = combatHp(side);
+  const maxHp = fighter.stats.hp;
+  const qi = fighter.stats.mp;
+  return `
+    <div class="hud-side ${side}">
+      <div class="hud-face"><img src="${fighter.portrait}" alt="${fighter.name}" /></div>
+      <div class="hud-bars">
+        <div class="hud-name">${fighter.name}</div>
+        <div class="gauge hp" title="生命"><i style="width:${Math.max(0, (hp / maxHp) * 100)}%"></i><span>${hp}/${maxHp}</span></div>
+        <div class="gauge qi" title="內力"><i style="width:100%"></i><span>${qi}/${qi}</span></div>
+      </div>
     </div>
   `;
 }
@@ -279,31 +346,48 @@ function combatView(): string {
   const result = state.lastCombat;
   const left = result?.left ?? player();
   const right = result?.right ?? currentFoe;
-  const leftHp = result ? result.leftHp : left.stats.hp;
-  const rightHp = result ? result.rightHp : right.stats.hp;
   const tray = state.build.slice(0, 6);
+  const last = result?.rounds.filter((round) => round.damage > 0).slice(-1)[0];
+  const roundNo = last?.round ?? result?.rounds.slice(-1)[0]?.round ?? 1;
   const chapter = CHAPTERS.find((c) => c.id === right.chapterId) ?? CHAPTERS.find((c) => {
     const foeIndex = masters.findIndex((m) => m.id === right.id);
     return foeIndex >= c.start && foeIndex < c.start + c.count;
   }) ?? CHAPTERS[5];
+  const leftBuffs = [
+    ['提', Math.max(1, Math.round(left.stats.qi / 20))],
+    ['破', result?.rounds.filter((round) => round.actor === 'left' && round.crit).length ?? 0],
+    ['傷', result?.rounds.filter((round) => round.actor === 'right' && round.damage > 0).length ?? 0],
+  ];
+  const rightBuffs = [
+    ['盲', right.stats.dodge > 20 ? 1 : 0],
+    ['封', result?.rounds.filter((round) => round.damage === 0).length ?? 0],
+    ['流', Math.max(1, Math.round(right.stats.combo / 8))],
+  ];
   return `
-    <section class="panel" data-view="combat" style="background-image:linear-gradient(180deg, ${chapter.tint}, rgba(16,10,8,0.92)), url('${chapter.map}')">
-      ${panelHead(chapter.title, '戰')}
-      <div class="arena" style="background-image:url('${chapter.map}')">
-        ${fighterBlock(left, 'left', leftHp, left.stats.hp)}
-        ${fighterBlock(right, 'right', rightHp, right.stats.hp)}
-        ${result?.rounds.filter((r) => r.damage > 0).slice(-1).map((r) => `<div class="move-banner">『${r.skillName}』</div>`).join('') ?? ''}
+    <section class="panel combat-panel" data-view="combat" style="background-image:linear-gradient(180deg, ${chapter.tint}, rgba(16,10,8,0.94)), url('${chapter.map}')">
+      <div class="vs-hud">
+        ${hudSide(left, 'left')}
+        <div class="round-diamond">第 ${roundNo} 回合</div>
+        ${hudSide(right, 'right')}
       </div>
-      <div class="timeline">
+      <div class="arena combat-arena" style="background-image:url('${chapter.map}')">
+        <div class="silk-banner left">武</div>
+        <div class="silk-banner right">武</div>
+        <div class="buff-col left">${leftBuffs.map(([label, count]) => `<span class="buff-badge">${label}<i>${count}</i></span>`).join('')}</div>
+        <div class="buff-col right">${rightBuffs.map(([label, count]) => `<span class="buff-badge">${label}<i>${count}</i></span>`).join('')}</div>
+        <div class="martial-platform" aria-hidden="true"></div>
+        ${fighterBlock(left, 'left')}
+        ${fighterBlock(right, 'right')}
+        ${last ? `<div class="move-banner">『${last.skillName}』</div>` : ''}
+        <button class="skip-btn" data-act="to-analytics">跳過</button>
+        <button class="log-toggle" data-act="toggle-log" aria-label="戰鬥紀錄">卷</button>
+      </div>
+      ${combatLogOpen ? `<div class="timeline log-drawer">
         ${right.preBattle ? `<p>${right.preBattle}</p>` : ''}
-        ${(result?.rounds ?? []).slice(0, Math.max(liveRound, result ? result.rounds.length : 0)).slice(-4).map((r) => `<p>${r.text}</p>`).join('') || '<p class="muted">雙方抱拳，論劍開始。</p>'}
-      </div>
-      <div class="tray">
-        ${tray.map((s) => skillHtml(s)).join('')}
-      </div>
-      <div class="actions">
-        <button class="primary" data-act="to-analytics">查看戰鬥解析</button>
-        <button class="ghost" data-screen="town">返回主城</button>
+        ${(result?.rounds ?? []).map((r) => `<p>${r.text}</p>`).join('') || '<p class="muted">雙方抱拳，論劍開始。</p>'}
+      </div>` : ''}
+      <div class="tray tray-6">
+        ${tray.map((s) => skillHtml(s, false, { casting: last?.skillId === s.id })).join('')}
       </div>
     </section>
   `;
@@ -410,6 +494,7 @@ function campaignView(): string {
   const foes = masters.slice(chapter.start, chapter.start + chapter.count);
   return `
     <section class="panel" data-view="campaign" style="background-image:linear-gradient(180deg, ${chapter.tint}, rgba(16,10,8,0.9)), url('${chapter.map}')">
+      ${eavesHtml()}
       ${panelHead('江湖歷練・主線', '歷')}
       <div class="chapter-tabs">
         ${CHAPTERS.map((c) => `<button class="${c.id === chapter.id ? 'primary' : 'ghost'}" data-chapter="${c.id}">${c.id}</button>`).join('')}
@@ -515,7 +600,7 @@ function render(): void {
   if (state.screen === 'analytics') body = analyticsView();
   if (state.screen === 'studio') body = studioView();
   if (state.screen === 'campaign') body = campaignView();
-  app!.innerHTML = `<div class="shell">${topbar()}${body}${nav()}${modalHtml()}</div>`;
+  app!.innerHTML = `<div class="shell">${state.screen === 'combat' ? '' : topbar()}${body}${nav()}${modalHtml()}</div>`;
   bind();
   mountFighterCanvases(app!);
   window.scrollTo(0, 0);
@@ -735,6 +820,10 @@ function bind(): void {
     render();
   });
   app!.querySelector('[data-act="to-analytics"]')?.addEventListener('click', () => setScreen('analytics'));
+  app!.querySelector('[data-act="toggle-log"]')?.addEventListener('click', () => {
+    combatLogOpen = !combatLogOpen;
+    render();
+  });
   app!.querySelectorAll<HTMLElement>('[data-portrait]').forEach((el) => {
     el.addEventListener('click', () => {
       studioDraft.portrait = el.dataset.portrait || studioDraft.portrait;
