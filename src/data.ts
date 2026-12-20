@@ -1,8 +1,20 @@
-import type { AppearanceId, Fighter, GearItem, GearSlot, OwnedSkill, Rarity, SkillDef, SkillKind, Stats } from './types';
-import { STORY_CHAPTERS, appearanceForOpponent, chapterBackground, paletteForChapter } from './story';
+import type { AppearanceId, Fighter, GearItem, GearSlot, MeridianId, OwnedSkill, Rarity, SkillDef, SkillKind, Stats } from './types';
+import { APPEARANCE_ORDER, STORY_CHAPTERS, appearanceForOpponent, chapterBackground, diversifyAppearance, paletteForChapter, visualForStage } from './story';
+import { meridianBonus, sectBonus } from './systems';
 import skillManifest from './data/skill-manifest.json';
 
-export const APPEARANCE_ORDER: AppearanceId[] = ['sword', 'blade', 'monk', 'poison', 'daoist', 'flute'];
+export { APPEARANCE_ORDER };
+
+function look(label: string, file: string, aura: string, slash: string, portrait: string) {
+  return {
+    label,
+    portrait,
+    sprite: `./assets/fighters/${file}`,
+    facesRight: true,
+    aura,
+    slash,
+  };
+}
 
 export const APPEARANCES: Record<AppearanceId, {
   label: string;
@@ -12,54 +24,24 @@ export const APPEARANCES: Record<AppearanceId, {
   aura: string;
   slash: string;
 }> = {
-  sword: {
-    label: '華山劍俠',
-    portrait: './assets/hero_player_sword.jpg',
-    sprite: './assets/fighters_v6/fighter_sword.png',
-    facesRight: true,
-    aura: '#7dd3fc',
-    slash: '#93c5fd',
-  },
-  blade: {
-    label: '血刀狂客',
-    portrait: './assets/hero_rival_blade.jpg',
-    sprite: './assets/fighters_v6/fighter_blade.png',
-    facesRight: true,
-    aura: '#f87171',
-    slash: '#fb7185',
-  },
-  monk: {
-    label: '少林武僧',
-    portrait: './assets/master_monk.jpg',
-    sprite: './assets/fighters_v6/fighter_monk.png',
-    facesRight: true,
-    aura: '#fbbf24',
-    slash: '#fde68a',
-  },
-  poison: {
-    label: '江湖女俠',
-    portrait: './assets/master_flute_heroine.jpg',
-    sprite: './assets/fighters_v6/fighter_heroine.png',
-    facesRight: true,
-    aura: '#fb7185',
-    slash: '#fda4af',
-  },
-  daoist: {
-    label: '武當宗師',
-    portrait: './assets/master_daoist_elder.jpg',
-    sprite: './assets/fighters_v6/fighter_daoist.png',
-    facesRight: true,
-    aura: '#86efac',
-    slash: '#6ee7b7',
-  },
-  flute: {
-    label: '丐幫弟子',
-    portrait: './assets/master_poison_lady.jpg',
-    sprite: './assets/fighters_v6/fighter_beggar.png',
-    facesRight: true,
-    aura: '#fbbf24',
-    slash: '#fde68a',
-  },
+  sword: look('華山劍俠', 'fighter_sword.png', '#d6c7a1', '#efe2c6', './assets/hero_player_sword.jpg'),
+  blade: look('血刀狂客', 'fighter_blade.png', '#c47a62', '#e8b4a0', './assets/hero_rival_blade.jpg'),
+  monk: look('少林武僧', 'fighter_monk.png', '#d6b885', '#efe2c6', './assets/master_monk.jpg'),
+  heroine: look('江湖女俠', 'fighter_heroine.png', '#c9a0a0', '#e8c8c8', './assets/master_flute_heroine.jpg'),
+  daoist: look('武當道長', 'fighter_daoist.png', '#b7c4a4', '#dce6cc', './assets/master_daoist_elder.jpg'),
+  beggar: look('丐幫弟子', 'fighter_beggar.png', '#c4a46a', '#e6d3a4', './assets/master_poison_lady.jpg'),
+  tang_assassin: look('唐門刺客', 'fighter_tang_assassin.png', '#8aa090', '#c5d4c8', './assets/portraits/p17.jpg'),
+  xiaoyao_scholar: look('逍遙書生', 'fighter_xiaoyao_scholar.png', '#c9b48a', '#efe2c6', './assets/portraits/p48.jpg'),
+  blood_monk: look('血刀僧', 'fighter_blood_monk.png', '#b56a58', '#e0b0a0', './assets/portraits/p42.jpg'),
+  jinyiwei: look('錦衣衛', 'fighter_jinyiwei.png', '#c4a46a', '#ead7a8', './assets/portraits/p23.jpg'),
+  wudu_maiden: look('五毒聖女', 'fighter_wudu_maiden.png', '#9aaa78', '#d0d8b4', './assets/portraits/p36.jpg'),
+  gumu_fairy: look('古墓仙子', 'fighter_gumu_fairy.png', '#d8d0c4', '#f3eee4', './assets/portraits/p06.jpg'),
+  sect_grandmaster: look('門派宗師', 'fighter_sect_grandmaster.png', '#c9b48a', '#efe2c6', './assets/portraits/p50.jpg'),
+  beggar_elder: look('丐幫長老', 'fighter_beggar_elder.png', '#c4a46a', '#e6d3a4', './assets/portraits/p32.jpg'),
+  iron_palm: look('鐵掌門人', 'fighter_iron_palm.png', '#b08968', '#e0c4a8', './assets/portraits/p45.jpg'),
+  shadow_killer: look('影堂殺手', 'fighter_shadow_killer.png', '#8a8478', '#c8c0b4', './assets/portraits/p10.jpg'),
+  kunlun_hooks: look('崑崙鉤客', 'fighter_kunlun_hooks.png', '#a89878', '#ddd0b4', './assets/portraits/p41.jpg'),
+  arhat_monk: look('羅漢武僧', 'fighter_arhat_monk.png', '#d6b885', '#efe2c6', './assets/portraits/p29.jpg'),
 };
 
 export const ARENA_BY_CHAPTER: Record<number, string> = {
@@ -87,6 +69,10 @@ export const SECTS = [
   { name: '武當派', crest: '武' },
   { name: '百花宮', crest: '花' },
 ] as const;
+
+export function sectCrest(sectIndex: number, sectName: string): string {
+  return SECTS[sectIndex]?.crest ?? sectName.slice(0, 1);
+}
 
 export const RARITY_META: Record<Rarity, { label: string; color: string }> = {
   white: { label: '白·凡品', color: '#f5f5f4' },
@@ -138,7 +124,6 @@ const MASTER_NAMES = [
 ];
 
 const TITLES = ['新銳', '名宿', '護法', '長老', '供奉', '宗師', '隱俠', '論劍客'];
-const FILTERS = ['none', 'none', 'none', 'none', 'none', 'none', 'none', 'none'];
 
 export function appearanceForMaster(sectIndex: number, masterIndex: number): AppearanceId {
   return APPEARANCE_ORDER[(sectIndex + masterIndex) % APPEARANCE_ORDER.length];
@@ -210,13 +195,17 @@ function buildForMaster(seed: number, library: OwnedSkill[]): OwnedSkill[] {
 
 export function createMasters(library: OwnedSkill[] = defaultLibrary()): Fighter[] {
   const masters: Fighter[] = [];
+  const recent: AppearanceId[] = [];
   STORY_CHAPTERS.forEach((chapter) => {
     const palette = paletteForChapter(chapter.index);
     chapter.opponents.forEach((opponent, masterIndex) => {
-      const appearance = appearanceForOpponent(opponent);
+      const preferred = appearanceForOpponent(opponent);
+      const appearance = diversifyAppearance(preferred, recent.slice(-2));
+      recent.push(appearance);
       const roleBoost = opponent.role === 'finalBoss' ? 520 : opponent.role === 'boss' ? 360 : opponent.role === 'elite' ? 180 : 0;
       const power = 820 + chapter.index * 70 + masterIndex * 18 + roleBoost;
       const look = APPEARANCES[appearance];
+      const visual = visualForStage(masters.length);
       masters.push({
         id: `m-${chapter.id}-${opponent.portraitId}`,
         name: opponent.name,
@@ -238,7 +227,8 @@ export function createMasters(library: OwnedSkill[] = defaultLibrary()): Fighter
         highTier: opponent.role !== 'normal',
         aura: look.aura,
         slash: look.slash,
-        filter: FILTERS[masterIndex % FILTERS.length],
+        filter: visual.filter,
+        spriteScale: visual.scale,
       });
     });
   });
@@ -307,22 +297,44 @@ export function realmFor(exp: number): { name: string; need: number; next: numbe
 
 export function gearBonus(gear: Partial<Record<import('./types').GearSlot, import('./types').GearItem>> | undefined): { atk: number; def: number; hp: number; mp: number; power: number } {
   const items = Object.values(gear ?? {}).filter(Boolean) as import('./types').GearItem[];
-  const atk = items.reduce((sum, item) => sum + item.atk + item.level * 2, 0);
-  const def = items.reduce((sum, item) => sum + item.def + item.level, 0);
-  const hp = items.reduce((sum, item) => sum + item.hp + item.level * 8, 0);
-  const mp = items.reduce((sum, item) => sum + item.mp + item.level * 3, 0);
+  const atk = items.reduce((sum, item) => sum + item.atk + item.level * 2 + (item.enhance ?? 0) * 3, 0);
+  const def = items.reduce((sum, item) => sum + item.def + item.level + (item.enhance ?? 0) * 2, 0);
+  const hp = items.reduce((sum, item) => sum + item.hp + item.level * 8 + (item.enhance ?? 0) * 10, 0);
+  const mp = items.reduce((sum, item) => sum + item.mp + item.level * 3 + (item.enhance ?? 0) * 4, 0);
   return { atk, def, hp, mp, power: atk * 4 + def * 3 + Math.round(hp / 8) };
 }
 
 export function starterGear(seed: string): import('./types').GearItem {
-  return { id: `gear-${seed}`, slot: 'weapon', name: '青鋒劍', level: 1, atk: 12, def: 0, hp: 20, mp: 0 };
+  return { id: `gear-${seed}`, slot: 'weapon', name: '青鋒劍', level: 1, enhance: 0, atk: 12, def: 0, hp: 20, mp: 0 };
 }
 
-export function playerFighter(state: { playerName: string; playerTitle?: string; playerSect: string; appearance: AppearanceId; portrait?: string; hue?: Fighter['hue']; auraStyle?: Fighter['auraStyle']; build: OwnedSkill[]; atkBonus?: number; powerBonus?: number; skillPowerBonus?: number; gear?: Partial<Record<import('./types').GearSlot, import('./types').GearItem>> }): Fighter {
+export function playerFighter(state: {
+  playerName: string;
+  playerTitle?: string;
+  playerSect: string;
+  appearance: AppearanceId;
+  portrait?: string;
+  hue?: Fighter['hue'];
+  auraStyle?: Fighter['auraStyle'];
+  build: OwnedSkill[];
+  atkBonus?: number;
+  powerBonus?: number;
+  skillPowerBonus?: number;
+  gear?: Partial<Record<import('./types').GearSlot, import('./types').GearItem>>;
+  meridians?: Record<MeridianId, number>;
+  sectJoined?: boolean;
+}): Fighter {
   const look = APPEARANCES[state.appearance];
   const skillBonus = 1 + (state.skillPowerBonus ?? 0);
   const gear = gearBonus(state.gear);
-  const power = 980 + (state.powerBonus ?? 0) + gear.power + state.build.reduce((sum, s) => sum + Math.round((s.power + Math.round(s.level / 8)) * skillBonus), 0);
+  const meridians = meridianBonus(state.meridians);
+  const sect = sectBonus(state.playerSect, state.sectJoined ?? true);
+  const power = 980
+    + (state.powerBonus ?? 0)
+    + gear.power
+    + meridians.power
+    + sect.power
+    + state.build.reduce((sum, s) => sum + Math.round((s.power + Math.round(s.level / 8)) * skillBonus), 0);
   const base = statsFor(power, 0);
   return {
     id: 'player',
@@ -335,22 +347,43 @@ export function playerFighter(state: { playerName: string; playerTitle?: string;
     hue: state.hue || 'origin',
     auraStyle: state.auraStyle || 'jianqi',
     power,
-    stats: { ...base, atk: base.atk + (state.atkBonus ?? 0) + gear.atk, def: base.def + gear.def, hp: base.hp + gear.hp, mp: base.mp + gear.mp },
+    stats: {
+      ...base,
+      atk: base.atk + (state.atkBonus ?? 0) + gear.atk + (meridians.atk ?? 0) + (sect.atk ?? 0),
+      def: base.def + gear.def + (meridians.def ?? 0) + (sect.def ?? 0),
+      hp: base.hp + gear.hp + (meridians.hp ?? 0) + (sect.hp ?? 0),
+      mp: base.mp + gear.mp + (meridians.mp ?? 0) + (sect.mp ?? 0),
+      qi: base.qi + (meridians.qi ?? 0) + (sect.qi ?? 0),
+      crit: base.crit + (meridians.crit ?? 0) + (sect.crit ?? 0),
+    },
     build: state.build,
     friendship: 0,
     highTier: true,
     aura: look.aura,
     slash: look.slash,
-    filter: 'none',
+    filter: 'sepia(0.1) saturate(0.9)',
+    spriteScale: 1,
   };
 }
 
 export function spriteCountByAppearance(masters: Fighter[]): Record<AppearanceId, number> {
-  const counts = { sword: 0, blade: 0, monk: 0, poison: 0, daoist: 0, flute: 0 };
+  const counts = Object.fromEntries(APPEARANCE_ORDER.map((id) => [id, 0])) as Record<AppearanceId, number>;
   masters.forEach((m) => {
     counts[m.appearance] += 1;
   });
   return counts;
+}
+
+export function pickTownHeroes(masters: Fighter[], count = 6): Fighter[] {
+  const picked: Fighter[] = [];
+  const used = new Set<AppearanceId>();
+  for (const master of masters) {
+    if (used.has(master.appearance)) continue;
+    used.add(master.appearance);
+    picked.push(master);
+    if (picked.length >= count) break;
+  }
+  return picked;
 }
 
 export const TOWN_LINES = [

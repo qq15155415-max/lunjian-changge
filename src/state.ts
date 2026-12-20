@@ -1,7 +1,13 @@
 import { createMasters, defaultBuild, defaultLibrary } from './data';
-import type { AppearanceId, GameState, OwnedSkill } from './types';
+import { emptyMeridians, starterPack, todayKey } from './systems';
+import { migrateAppearance } from './story';
+import type { AppearanceId, GameState, GearItem, OwnedSkill } from './types';
 
 const KEY = 'lunjian-changge-v3';
+
+function migrateGear(item: GearItem): GearItem {
+  return { ...item, enhance: item.enhance ?? 0 };
+}
 
 export function createInitialState(): GameState {
   const library = defaultLibrary();
@@ -29,6 +35,13 @@ export function createInitialState(): GameState {
     realmExp: 40,
     gear: {},
     bag: [],
+    pack: starterPack(),
+    meridians: emptyMeridians(),
+    sectContribution: 24,
+    sectJoined: true,
+    sectQuestDay: todayKey(),
+    sectQuestsDone: [],
+    idleAt: Date.now() - 45000,
     library,
     build: defaultBuild(library),
     friendship: {},
@@ -68,9 +81,13 @@ export function loadState(): GameState {
       used.add(found.icon);
       return { ...found, level: skill.level ?? found.level };
     });
+    const gear = Object.fromEntries(
+      Object.entries(parsed.gear ?? {}).map(([slot, item]) => [slot, item ? migrateGear(item) : item]),
+    ) as GameState['gear'];
     return {
       ...fresh,
       ...parsed,
+      appearance: migrateAppearance(parsed.appearance),
       hue: 'origin',
       library,
       build: build.length === 9 ? build : fresh.build,
@@ -81,8 +98,15 @@ export function loadState(): GameState {
       powerBonus: parsed.powerBonus ?? 0,
       skillPowerBonus: parsed.skillPowerBonus ?? 0,
       realmExp: parsed.realmExp ?? fresh.realmExp,
-      gear: parsed.gear ?? {},
-      bag: parsed.bag ?? [],
+      gear,
+      bag: (parsed.bag ?? []).map(migrateGear),
+      pack: parsed.pack?.length ? parsed.pack : fresh.pack,
+      meridians: { ...emptyMeridians(), ...(parsed.meridians ?? {}) },
+      sectContribution: parsed.sectContribution ?? fresh.sectContribution,
+      sectJoined: parsed.sectJoined ?? true,
+      sectQuestDay: parsed.sectQuestDay ?? fresh.sectQuestDay,
+      sectQuestsDone: parsed.sectQuestsDone ?? [],
+      idleAt: parsed.idleAt ?? Date.now(),
       campaignCleared: parsed.campaignCleared ?? [],
       screen: parsed.created ? 'town' : 'studio',
       lastCombat: parsed.lastCombat ?? null,

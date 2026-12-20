@@ -22,6 +22,7 @@ export function AnimatedFighterCanvas({
   facing,
   slashColor = '#fde68a',
   trigger = 'idle',
+  hueFilter = 'none',
   width = 220,
   height = 280,
 }: AnimatedFighterCanvasProps) {
@@ -52,6 +53,8 @@ export function AnimatedFighterCanvas({
           walking: live === 'dash',
           attacking: live === 'dash' || live === 'ultimate' || live === 'hit',
           hit,
+          leap: live === 'dash' || live === 'ultimate' ? 0.7 : 0,
+          vx: facing === 'right' ? 1 : -1,
         });
       }
       drawImpactFlash(ctx, canvas.width, canvas.height, facing, Math.max(dash, hit), slashColor);
@@ -67,5 +70,5 @@ export function AnimatedFighterCanvas({
     return () => cancelAnimationFrame(raf);
   }, [src, facing, slashColor, width, height]);
 
-  return <canvas ref={canvasRef} className="fighter-canvas" width={width} height={height} aria-hidden="true" data-living-sprite="1" />;
+  return <canvas ref={canvasRef} className="fighter-canvas" width={width} height={height} aria-hidden="true" data-living-sprite="1" style={{ filter: hueFilter && hueFilter !== 'none' ? hueFilter : undefined }} />;
 }

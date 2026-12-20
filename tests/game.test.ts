@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  APPEARANCE_ORDER,
   APPEARANCES,
   SKILL_CATALOG,
   appearanceForMaster,
@@ -7,6 +8,8 @@ import {
   defaultBuild,
   defaultLibrary,
   isAnimatedSkill,
+  pickTownHeroes,
+  playerFighter,
   shouldFlipSprite,
   uniqueIconBuild,
   spriteCountByAppearance,
@@ -15,6 +18,24 @@ import { oddsFor, simulateCombat } from '../src/combat';
 import { createInitialState } from '../src/state';
 import { CHAPTERS } from '../src/data';
 import { PORTRAIT_CHOICES, STORY_CHAPTERS } from '../src/story';
+import { MIN_SEPARATION, depthScale, spawnActors } from '../src/town25d';
+import { currencyBadge, ingotIcon, silverIcon } from '../src/currency';
+import { resolveSkillCue } from '../src/combatVfx';
+import { MERIDIAN_POS, PACK_ICON, gearIcon } from '../src/systems';
+import {
+  CLASSIC_SECTS,
+  MERIDIANS,
+  autoSortInventory,
+  canSmeltGear,
+  claimIdle,
+  completeSectQuest,
+  enhanceGear,
+  meridianBonus,
+  openChest,
+  pendingIdle,
+  smeltIdleGear,
+  upgradeMeridian,
+} from '../src/systems';
 
 describe('論劍長歌 core rules', () => {
   it('creates 50 story masters with unique p01-p50 portraits', () => {
@@ -29,24 +50,45 @@ describe('論劍長歌 core rules', () => {
     expect(appearanceForMaster(2, 0)).toBe('monk');
   });
 
-  it('maps all 40 martial arts to unique ink icons and flags Lv.150 animation', () => {
+  it('maps all 40 martial arts to unique V8 icons and flags Lv.150 animation', () => {
     expect(SKILL_CATALOG).toHaveLength(40);
     expect(new Set(SKILL_CATALOG.map((skill) => skill.icon)).size).toBe(40);
     expect(SKILL_CATALOG.every((skill) => skill.icon.startsWith('./assets/skills/skill_'))).toBe(true);
+    expect(SKILL_CATALOG.find((skill) => skill.name === '降龍十八掌')?.icon).toContain('skill_09.jpg');
+    expect(SKILL_CATALOG.find((skill) => skill.name === '獨孤九劍')?.icon).toContain('skill_13.jpg');
     expect(isAnimatedSkill({ level: 150, rarity: 'gold' })).toBe(true);
     expect(isAnimatedSkill({ level: 90, rarity: 'mythic' })).toBe(true);
     expect(isAnimatedSkill({ level: 90, rarity: 'gold' })).toBe(false);
   });
 
-  it('faces left fighters right and right fighters left', () => {
+  it('wires 18 V8 hand-painted fighters and keeps nearby campaign looks distinct', () => {
+    expect(APPEARANCE_ORDER).toHaveLength(18);
     expect(shouldFlipSprite('sword', 'left')).toBe(false);
     expect(shouldFlipSprite('sword', 'right')).toBe(true);
-    expect(shouldFlipSprite('blade', 'left')).toBe(false);
-    expect(shouldFlipSprite('blade', 'right')).toBe(true);
     expect(APPEARANCES.monk.facesRight).toBe(true);
-    expect(APPEARANCES.sword.sprite).toContain('fighters_v6/fighter_sword.png');
-    expect(APPEARANCES.poison.sprite).toContain('fighters_v6/fighter_heroine.png');
-    expect(APPEARANCES.flute.sprite).toContain('fighters_v6/fighter_beggar.png');
+    expect(APPEARANCES.sword.sprite).toContain('fighters/fighter_sword.png');
+    expect(APPEARANCES.heroine.sprite).toContain('fighters/fighter_heroine.png');
+    expect(APPEARANCES.beggar.sprite).toContain('fighters/fighter_beggar.png');
+    expect(APPEARANCES.arhat_monk.sprite).toContain('fighters/fighter_arhat_monk.png');
+    const masters = createMasters();
+    for (let i = 1; i < masters.length; i += 1) {
+      expect(masters[i].appearance).not.toBe(masters[i - 1].appearance);
+      if (i > 1) expect(masters[i].appearance).not.toBe(masters[i - 2].appearance);
+    }
+    expect(new Set(masters.map((m) => m.appearance)).size).toBeGreaterThanOrEqual(12);
+    expect(pickTownHeroes(masters).map((hero) => hero.appearance)).toHaveLength(6);
+    expect(new Set(pickTownHeroes(masters).map((hero) => hero.appearance)).size).toBe(6);
+    expect(depthScale(38)).toBeLessThan(depthScale(86));
+    expect(depthScale(36)).toBeCloseTo(0.76, 2);
+    const actors = spawnActors(
+      { name: '沈長歌', sprite: './assets/fighters/fighter_sword.png' },
+      pickTownHeroes(masters).map((hero) => ({ id: hero.id, name: hero.name, sprite: './assets/fighters/fighter_monk.png' })),
+    );
+    for (let i = 0; i < actors.length; i += 1) {
+      for (let j = i + 1; j < actors.length; j += 1) {
+        expect(Math.hypot(actors[i].x - actors[j].x, actors[i].y - actors[j].y)).toBeGreaterThanOrEqual(MIN_SEPARATION - 0.2);
+      }
+    }
   });
 
   it('starts with a mixed-tier nine-slot build including gold and red skills', () => {
@@ -85,5 +127,153 @@ describe('論劍長歌 core rules', () => {
     expect(PORTRAIT_CHOICES).toHaveLength(50);
     expect(PORTRAIT_CHOICES[0].src).toBe('./assets/portraits/p01.jpg');
     expect(PORTRAIT_CHOICES[49].label.length).toBeGreaterThan(0);
+  });
+
+  it('upgrades meridians into permanent combat stats and power', () => {
+    expect(MERIDIANS.map((node) => node.name)).toEqual(['百會', '膻中', '氣海', '命門', '湧泉', '衝脈', '任脈', '督脈']);
+    expect(MERIDIAN_POS.baihui).toEqual([50, 14]);
+    expect(MERIDIAN_POS.yongquan).toEqual([50, 85]);
+    expect(PACK_ICON.chest_copper).toContain('chest_bronze.jpg');
+    expect(gearIcon('armor')).toContain('gear_armor.jpg');
+    let state = createInitialState();
+    const before = playerFighter(state);
+    state = { ...state, realmExp: 80, silver: 400 };
+    state = upgradeMeridian(state, 'chongmai');
+    const after = playerFighter(state);
+    expect(state.meridians.chongmai).toBe(1);
+    expect(after.stats.atk).toBeGreaterThan(before.stats.atk);
+    expect(after.power).toBeGreaterThan(before.power);
+    expect(meridianBonus(state.meridians).atk).toBe(5);
+  });
+
+  it('includes 12 classic sects, daily quests, chests, enhance, and idle rewards', () => {
+    expect(CLASSIC_SECTS.map((sect) => sect.name)).toEqual(['少林', '武當', '峨眉', '全真', '丐幫', '華山', '銅人', '古墓', '血刀', '明教', '大理', '逍遙']);
+    let state = createInitialState();
+    const contribution = state.sectContribution;
+    state = completeSectQuest(state, 'drill');
+    expect(state.sectContribution).toBeGreaterThan(contribution);
+    const opened = openChest(state, 'chest_copper', 42);
+    expect(opened.reward?.lines.length).toBeGreaterThan(0);
+    state = opened.state;
+    state = {
+      ...state,
+      silver: 800,
+      gear: { weapon: { id: 'g1', slot: 'weapon', name: '青鋒劍', level: 1, enhance: 0, atk: 12, def: 0, hp: 20, mp: 0 } },
+    };
+    const enhanced = enhanceGear(state, 'weapon');
+    expect(enhanced.gear.weapon?.enhance).toBe(1);
+    const idleState = { ...createInitialState(), idleAt: Date.now() - 20000, campaignCleared: ['a', 'b', 'c'] };
+    const pending = pendingIdle(idleState, Date.now());
+    expect(pending.silver).toBeGreaterThan(0);
+    const claimed = claimIdle(idleState, Date.now());
+    expect(claimed.silver).toBeGreaterThan(idleState.silver);
+  });
+
+  it('auto-sorts backpack stacks and mixed-rarity unequipped gear', () => {
+    const state = {
+      ...createInitialState(),
+      pack: [
+        { id: 'iron-a', kind: 'iron' as const, name: '玄鐵', count: 2 },
+        { id: 'copper-a', kind: 'chest_copper' as const, name: '銅寶箱', count: 1 },
+        { id: 'scroll-a', kind: 'scroll' as const, name: '武學殘卷', count: 1 },
+        { id: 'gold-a', kind: 'chest_gold' as const, name: '金寶箱', count: 1 },
+        { id: 'iron-b', kind: 'iron' as const, name: '玄鐵', count: 3 },
+        { id: 'break-a', kind: 'pill_break' as const, name: '150級突破丹', count: 1 },
+        { id: 'copper-b', kind: 'chest_copper' as const, name: '銅寶箱', count: 2 },
+        { id: 'empty', kind: 'pill_exp' as const, name: '閱歷丹', count: 0 },
+        { id: 'silver-a', kind: 'chest_silver' as const, name: '銀寶箱', count: 4 },
+      ],
+      bag: [
+        { id: 'ring-1', slot: 'ring' as const, name: '粗鐵戒指', level: 1, enhance: 0, rarity: 'white' as const, atk: 1, def: 1, hp: 4, mp: 0 },
+        { id: 'sword-1', slot: 'weapon' as const, name: '赤霄劍', level: 3, enhance: 6, rarity: 'gold' as const, atk: 20, def: 0, hp: 10, mp: 0 },
+        { id: 'armor-1', slot: 'armor' as const, name: '玄鐵甲', level: 2, enhance: 2, rarity: 'purple' as const, atk: 0, def: 12, hp: 40, mp: 0 },
+        { id: 'sword-2', slot: 'weapon' as const, name: '青鋒劍', level: 1, enhance: 1, rarity: 'green' as const, atk: 12, def: 0, hp: 20, mp: 0 },
+        { id: 'blade-1', slot: 'weapon' as const, name: '血飲刀', level: 4, enhance: 8, rarity: 'red' as const, atk: 24, def: 0, hp: 8, mp: 0 },
+      ],
+    };
+    const sorted = autoSortInventory(state);
+    expect(sorted.pack.map((item) => item.kind)).toEqual([
+      'pill_break',
+      'chest_gold',
+      'chest_silver',
+      'scroll',
+      'chest_copper',
+      'iron',
+    ]);
+    expect(sorted.pack.find((item) => item.kind === 'iron')?.count).toBe(5);
+    expect(sorted.pack.find((item) => item.kind === 'chest_copper')?.count).toBe(3);
+    expect(sorted.pack.some((item) => item.count <= 0)).toBe(false);
+    expect(sorted.bag.map((item) => item.id)).toEqual(['blade-1', 'sword-1', 'armor-1', 'sword-2', 'ring-1']);
+  });
+
+  it('smelts eligible idle low-tier gear into iron and silver without touching protected gear', () => {
+    const equipped = { id: 'eq-1', slot: 'weapon' as const, name: '佩劍', level: 1, enhance: 0, rarity: 'white' as const, atk: 12, def: 0, hp: 20, mp: 0 };
+    const white = { id: 'idle-white', slot: 'ring' as const, name: '粗鐵戒指', level: 1, enhance: 0, rarity: 'white' as const, atk: 1, def: 1, hp: 4, mp: 0 };
+    const green = { id: 'idle-green', slot: 'boots' as const, name: '青布靴', level: 1, enhance: 1, rarity: 'green' as const, atk: 2, def: 2, hp: 8, mp: 0 };
+    const purple = { id: 'idle-purple', slot: 'armor' as const, name: '紫紋甲', level: 2, enhance: 2, rarity: 'purple' as const, atk: 0, def: 10, hp: 30, mp: 0 };
+    const gold = { id: 'idle-gold', slot: 'weapon' as const, name: '赤霄劍', level: 3, enhance: 1, rarity: 'gold' as const, atk: 20, def: 0, hp: 10, mp: 0 };
+    const highEnhance = { id: 'idle-plus3', slot: 'belt' as const, name: '精鋼帶', level: 2, enhance: 3, rarity: 'green' as const, atk: 1, def: 4, hp: 10, mp: 0 };
+    const state = {
+      ...createInitialState(),
+      silver: 100,
+      pack: [{ id: 'pack-iron', kind: 'iron' as const, name: '玄鐵', count: 1 }],
+      gear: { weapon: equipped },
+      bag: [white, green, purple, gold, highEnhance],
+    };
+    expect(canSmeltGear(white)).toBe(true);
+    expect(canSmeltGear(gold)).toBe(false);
+    expect(canSmeltGear(highEnhance)).toBe(false);
+    const result = smeltIdleGear(state);
+    expect(result.count).toBe(3);
+    expect(result.iron).toBe(1 + (2 + 1) + (3 + 2));
+    expect(result.silver).toBe(25 + (55 + 25) + (95 + 75));
+    expect(result.state.bag.map((item) => item.id).sort()).toEqual(['idle-gold', 'idle-plus3']);
+    expect(result.state.gear.weapon?.id).toBe('eq-1');
+    expect(result.state.silver).toBe(100 + result.silver);
+    expect(result.state.pack.find((item) => item.kind === 'iron')?.count).toBe(1 + result.iron);
+  });
+
+  it('renders silver and ingot currency badges without the currency words', () => {
+    const silver = currencyBadge('silver', 1280);
+    const ingot = currencyBadge('ingot', 36);
+    expect(silver).toContain('data-currency="silver"');
+    expect(silver).toContain('title="銀兩"');
+    expect(silver).toContain('aria-label="銀兩"');
+    expect(silver).toContain('>1280<');
+    expect(silver.replace(/title="銀兩"|aria-label="銀兩"/g, '')).not.toContain('銀兩');
+    expect(ingot).toContain('data-currency="ingot"');
+    expect(ingot).toContain('title="元寶"');
+    expect(ingot).toContain('aria-label="元寶"');
+    expect(ingot).toContain('>36<');
+    expect(ingot.replace(/title="元寶"|aria-label="元寶"/g, '')).not.toContain('元寶');
+    expect(silverIcon()).toContain('silver-icon');
+    expect(ingotIcon()).toContain('ingot-icon');
+  });
+
+  it('maps all 40 skills to a VFX motif and a Mandarin battle callout', () => {
+    expect(SKILL_CATALOG).toHaveLength(40);
+    const motifs = SKILL_CATALOG.map((skill) => resolveSkillCue(skill));
+    expect(motifs.every((cue) => cue.motif && cue.voice && cue.sfx)).toBe(true);
+    expect(new Set(motifs.map((cue) => cue.motif)).size).toBeGreaterThanOrEqual(36);
+    expect(resolveSkillCue({ id: 'sk-09', name: '降龍十八掌', kind: 'fist' })).toMatchObject({
+      motif: 'dragon_palm',
+      voice: '亢龍有悔，降龍十八掌！',
+      signature: true,
+    });
+    expect(resolveSkillCue({ id: 'sk-13', name: '獨孤九劍', kind: 'sword' }).voice).toBe('獨孤九劍，破！');
+    expect(resolveSkillCue({ id: 'sk-25', name: '六脈神劍', kind: 'qimen' }).voice).toBe('六脈神劍，劍氣縱橫！');
+    expect(resolveSkillCue({ name: '如來神掌', kind: 'fist' }).motif).toBe('buddha_palm');
+    expect(resolveSkillCue({ id: 'sk-31', name: '吸星大法', kind: 'neigong' }).voice).toBe('吸星大法，納為己用！');
+    expect(resolveSkillCue({ id: 'sk-14', name: '太極劍法', kind: 'sword' }).motif).toBe('taiji_array');
+    expect(resolveSkillCue({ id: 'sk-23', name: '暴雨梨花針', kind: 'qimen' }).motif).toBe('needle_rain');
+    expect(resolveSkillCue({ id: 'sk-18', name: '血刀大法', kind: 'blade' }).motif).toBe('crimson_slash');
+    expect(resolveSkillCue({ id: 'sk-29', name: '紫霞神功', kind: 'neigong' }).motif).toBe('purple_aura');
+    expect(resolveSkillCue({ id: 'sk-35', name: '乾坤大挪移', kind: 'guard' }).motif).toBe('bagua_reflect');
+    expect(resolveSkillCue({ id: 'sk-30', name: '易筋經', kind: 'neigong' }).motif).toBe('golden_bell');
+    expect(resolveSkillCue({ id: 'sk-32', name: '凌波微步', kind: 'qinggong' }).motif).toBe('ink_afterimage');
+    expect(resolveSkillCue({ id: 'sk-22', name: '打狗棒法', kind: 'qimen' }).motif).toBe('bamboo_staff_ring');
+    expect(resolveSkillCue({ name: '天山折梅手', kind: 'fist' }).motif).toBe('frost_plum_blossom');
+    expect(resolveSkillCue({ id: 'sk-15', name: '辟邪劍法', kind: 'sword' }).motif).toBe('crimson_phantom_thrust');
+    expect(resolveSkillCue({ id: 'sk-02', name: '劍法', kind: 'sword' }).voice).toBe('接我這招，劍法！');
   });
 });

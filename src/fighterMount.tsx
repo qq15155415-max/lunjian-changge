@@ -15,7 +15,7 @@ export function mountFighterCanvases(scope: ParentNode = document): void {
       src: host.dataset.src || '',
       facing: host.dataset.facing === 'left' ? 'left' : 'right',
       auraStyle: (host.dataset.aura as AnimatedFighterCanvasProps['auraStyle']) || 'jianqi',
-      hueFilter: 'none',
+      hueFilter: host.dataset.hue || 'none',
       ringColor: host.dataset.ring,
       slashColor: host.dataset.slash,
       trigger: (host.dataset.trigger as AnimatedFighterCanvasProps['trigger']) || 'idle',
