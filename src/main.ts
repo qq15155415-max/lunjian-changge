@@ -4,6 +4,7 @@ import {
   APPEARANCES,
   CHAPTERS,
   KIND_BADGE,
+  SHOP_ITEMS,
   RARITY_META,
   SECTS,
   TOWN_LINES,
@@ -17,6 +18,8 @@ import { PORTRAIT_CHOICES } from './story';
 import { counterBanner, oddsFor, simulateCombat } from './combat';
 import { MASTERS, loadState, saveState } from './state';
 import { mountFighterCanvases } from './fighterMount';
+import { TOWN_LANDMARKS, clampToPlaza, spawnActors, stepActors, type TownActor } from './town25d';
+import { drawDust, drawLivingSprite } from './spriteMesh';
 import type { AppearanceId, AuraStyleId, BetMatch, Fighter, FrameId, GameState, OwnedSkill, Screen } from './types';
 
 const app = document.querySelector<HTMLDivElement>('#app');
@@ -25,7 +28,7 @@ if (!app) throw new Error('missing #app');
 let state: GameState = loadState();
 let masters: Fighter[] = createMasters(state.library);
 let selectedHero: Fighter | null = null;
-let drawer: 'tavern' | 'bounty' | 'looks' | 'build' | null = null;
+let drawer: 'tavern' | 'bounty' | 'looks' | 'build' | 'shop' | null = null;
 let inspect: Fighter | null = null;
 let combatTimer: number | null = null;
 let liveRound = 0;
@@ -33,29 +36,20 @@ let currentFoe: Fighter = masters.find((m) => m.appearance === 'monk') ?? master
 let betMatch: BetMatch = makeMatch(masters[2], masters[19]);
 let speechTick = 0;
 let combatLogOpen = false;
+let townActors: TownActor[] = [];
+let townLoop = 0;
+let pendingNpc: string | null = null;
+let pendingLand: string | null = null;
+let shopPick: string | null = null;
 
 const townHeroes = [masters[0], masters[9], masters[18], masters[27], masters[40]];
-const landmarkPos = [
-  { id: 'tavern', label: '醉仙客棧', x: 18, y: 24 },
-  { id: 'arena', label: '演武擂台', x: 50, y: 34 },
-  { id: 'library', label: '藏經武館', x: 82, y: 24 },
-  { id: 'huashan', label: '華山石碑', x: 50, y: 20 },
-  { id: 'bounty', label: '每日懸賞', x: 14, y: 78 },
-];
-const wanderPos = [
-  { x: 34, y: 50 },
-  { x: 70, y: 48 },
-  { x: 32, y: 64 },
-  { x: 76, y: 62 },
-  { x: 54, y: 60 },
-];
 const PORTRAIT_POOL = PORTRAIT_CHOICES;
 const AURAS: Array<[AuraStyleId, string]> = [
   ['jianqi', '劍氣流雲'], ['lotus', '金蓮梵光'], ['violet', '紫霧幽蘭'],
   ['taiji', '太極清風'], ['maple', '赤紅楓葉'], ['frost', '霜雪寒芒'],
 ];
 const FRAMES: Array<[FrameId, string]> = [
-  ['jade', '白玉'], ['bronze', '青銅'], ['silver', '玄銀'], ['gold', '鎏金'], ['mythic', '神級動態龍紋框'],
+  ['jade', '白玉'], ['bronze', '青銅'], ['silver', '玄銀'], ['gold', '鎏金'], ['mythic', '神級動態龍紋框'], ['dragon', '宗師龍紋金框'],
 ];
 const TITLES = ['論劍新秀', '江湖少俠', '無名劍客', '華山門人', '自在散人'];
 let studioDraft = {
@@ -154,7 +148,7 @@ function topbar(): string {
         <span>${p.sect} · 戰力 ${p.power}</span>
       </div>
       <button class="dress-pill" data-act="studio">易容</button>
-      <div class="res">銀兩 ${state.silver}<br/>聲望 ${state.fame}</div>
+      <div class="res">銀兩 ${state.silver} · 元寶 ${state.ingots}<br/>論劍點數 ${state.duelPoints} · 聲望 ${state.fame}</div>
     </header>
   `;
 }
@@ -168,40 +162,64 @@ function nav(): string {
     ['betting', '押注'],
     ['arena', '演武'],
   ];
-  return `<nav class="nav nav6">${items.map(([id, label]) => `<button class="${state.screen === id ? 'active' : ''}" data-screen="${id}">${label}</button>`).join('')}</nav>`;
+  const icons: Record<string, string> = {
+    town: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 L12 4 L20 11 V20 H4 Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    campaign: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 L12 5 L19 19 Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    library: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    tournament: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    betting: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L15 9 L21 10 L16.5 14.5 L18 21 L12 17.5 L6 21 L7.5 14.5 L3 10 L9 9 Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+    arena: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 H20 M7 16 V9 H17 V16" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+  };
+  return `<nav class="nav nav6">${items.map(([id, label]) => `<button class="${state.screen === id ? 'active' : ''}" data-screen="${id}">${icons[id]}<span>${label}</span></button>`).join('')}</nav>`;
+}
+
+function ensureTownActors(): void {
+  if (townActors.length) return;
+  townActors = spawnActors(
+    { name: state.playerName, sprite: APPEARANCES[state.appearance].sprite },
+    townHeroes.map((hero) => ({ id: hero.id, name: hero.name, sprite: APPEARANCES[hero.appearance].sprite })),
+  );
 }
 
 function townView(): string {
-  speechTick += 0;
+  ensureTownActors();
+  const speaker = townActors.filter((actor) => actor.npc)[speechTick % Math.max(1, townHeroes.length)];
   return `
-    <section class="town" style="background-image:url('./assets/bg_main_city.jpg')" data-view="town">
+    <section class="town town-25d" data-view="town">
       ${eavesHtml()}
-      <div class="town-shade"></div>
-      ${landmarkPos.map((lm) => `<button class="landmark" style="left:${lm.x}%;top:${lm.y}%" data-land="${lm.id}"><span class="plaque">${lm.label}</span></button>`).join('')}
-      ${townHeroes.map((hero, i) => {
-        const showBubble = i === speechTick % townHeroes.length;
-        return `
-        <button class="wanderer" style="left:${wanderPos[i].x}%;top:${wanderPos[i].y}%;animation-delay:${i * 0.25}s" data-hero="${hero.id}">
-          ${showBubble ? `<span class="bubble">${TOWN_LINES[(speechTick + i) % TOWN_LINES.length]}</span>` : ''}
-          <span class="hero-face"><img src="${hero.portrait}" alt="${hero.name}" /></span>
-          <div class="nm">${hero.name}</div>
-          <div class="tt">${hero.sect} · ${hero.title}</div>
-        </button>`;
-      }).join('')}
-      <div class="teahouse">
-        <div class="feed">${state.feed.slice(-4).map((m) => `<div><b>${m.author}</b>：${m.text}</div>`).join('')}</div>
-        <div class="emotes">
-          <button data-emote="抱拳">抱拳</button>
-          <button data-emote="敬酒">敬酒</button>
-          <button data-emote="求切磋">求切磋</button>
-          <button data-emote="押冷門">押冷門</button>
-        </div>
-        <div class="row" style="margin-top:6px">
-          <input id="town-msg" maxlength="40" placeholder="在江湖茶樓說一句…" />
-          <button class="primary" data-act="send">送出</button>
-        </div>
+      <div class="town-stage" data-town-stage>
+        <img class="town-map" src="./assets/town/town_25d_map.jpg" alt="江南主城" />
+        <canvas class="town-fx" data-town-fx></canvas>
+        ${TOWN_LANDMARKS.map((lm) => `<button class="landmark" style="left:${lm.x}%;top:${lm.y}%" data-land="${lm.id}"><span class="plaque">${lm.label}</span></button>`).join('')}
+        ${townActors.map((actor) => `
+          <button class="town-actor ${actor.npc ? 'npc' : 'hero'} ${actor.walking ? 'walking' : ''}" data-actor="${actor.id}" style="left:${actor.x}%;top:${actor.y}%;z-index:${Math.round(actor.y)}">
+            ${speaker && actor.id === speaker.id ? `<span class="bubble">${TOWN_LINES[speechTick % TOWN_LINES.length]}</span>` : ''}
+            <canvas class="town-canvas" data-town-canvas="${actor.id}" data-sprite="${actor.sprite}" width="96" height="124" aria-label="${actor.name}"></canvas>
+            <span class="nameplate">${actor.name}</span>
+          </button>
+        `).join('')}
       </div>
     </section>
+  `;
+}
+
+function shopPanel(): string {
+  return `
+    <div class="shop-panel" data-view="shop">
+      <h3>珍寶商城</h3>
+      <p class="muted">元寶 ${state.ingots} · 論劍點數 ${state.duelPoints}</p>
+      <div class="shop-list">
+        ${SHOP_ITEMS.map((item) => `
+          <button class="shop-item ${state.inventory.includes(item.id) ? 'owned' : ''}" data-shop="${item.id}">
+            <strong>${item.name}</strong>
+            <span>${item.costIngots ? `${item.costIngots} 元寶` : `${item.costPoints} 論劍點數`}</span>
+            <em>${item.desc}</em>
+            <b>${state.inventory.includes(item.id) ? '已購' : '購買'}</b>
+          </button>
+        `).join('')}
+      </div>
+      ${shopPick === 'pill' ? `<div class="shop-pick">${state.build.map((skill, i) => `<button data-pill="${i}">${skill.name} Lv.${skill.level}</button>`).join('')}</div>` : ''}
+    </div>
   `;
 }
 
@@ -297,7 +315,8 @@ function bettingView(): string {
         <div style="flex:1"><h3>${m.right.name} 九宮</h3>${miniBuild(m.right)}</div>
       </div>
       <div class="actions">
-        ${[10, 50, 100, 500].map((n) => `<button class="chip" data-chip="${n}">${n} 銅籌</button>`).join('')}
+        ${[10, 30, 80, 200].map((n) => `<button class="chip" data-chip="${n}">${n} 元寶</button>`).join('')}
+        <button class="primary" data-act="open-shop">珍寶商城</button>
       </div>
       <div class="actions">
         <button class="primary" data-bet="left">押 ${m.left.name}</button>
@@ -305,7 +324,8 @@ function bettingView(): string {
         <button class="ghost" data-act="resolve-bet">開盤結算</button>
         <button class="ghost" data-act="new-match">換一場</button>
       </div>
-      <p class="muted">${state.pendingBet ? `已押 ${state.pendingBet.amount}，賠率 ${state.pendingBet.odds.toFixed(2)}` : '請先選擇銅籌與押注對象。'}</p>
+      <p class="muted">${state.pendingBet ? `已押 ${state.pendingBet.amount} 元寶，賠率 ${state.pendingBet.odds.toFixed(2)}` : '請先選擇元寶與押注對象。'}</p>
+      ${shopPanel()}
     </section>
   `;
 }
@@ -367,15 +387,12 @@ function combatView(): string {
     <section class="panel combat-panel" data-view="combat" style="background-image:linear-gradient(180deg, ${chapter.tint}, rgba(16,10,8,0.94)), url('${chapter.map}')">
       <div class="vs-hud">
         ${hudSide(left, 'left')}
-        <div class="round-diamond">第 ${roundNo} 回合</div>
+        <div class="round-diamond"><b>${roundNo}</b><small>回合</small></div>
         ${hudSide(right, 'right')}
       </div>
       <div class="arena combat-arena" style="background-image:url('${chapter.map}')">
-        <div class="silk-banner left">武</div>
-        <div class="silk-banner right">武</div>
         <div class="buff-col left">${leftBuffs.map(([label, count]) => `<span class="buff-badge">${label}<i>${count}</i></span>`).join('')}</div>
         <div class="buff-col right">${rightBuffs.map(([label, count]) => `<span class="buff-badge">${label}<i>${count}</i></span>`).join('')}</div>
-        <div class="martial-platform" aria-hidden="true"></div>
         ${fighterBlock(left, 'left')}
         ${fighterBlock(right, 'right')}
         ${last ? `<div class="move-banner">『${last.skillName}』</div>` : ''}
@@ -478,7 +495,7 @@ function studioView(): string {
       </div>
       <h3>全身戰鬥體型</h3>
       <div class="looks">
-        ${APPEARANCE_ORDER.map((id) => `<button class="${studioDraft.appearance === id ? 'on' : ''}" data-body="${id}"><img src="${APPEARANCES[id].portrait}" alt="${APPEARANCES[id].label}" /><div>${APPEARANCES[id].label}</div></button>`).join('')}
+        ${APPEARANCE_ORDER.map((id) => `<button class="${studioDraft.appearance === id ? 'on' : ''}" data-body="${id}"><img src="${APPEARANCES[id].sprite}" alt="${APPEARANCES[id].label}" /><div>${APPEARANCES[id].label}</div></button>`).join('')}
       </div>
       <h3>周身真氣與飄帶</h3>
       <div class="emotes">${AURAS.map(([id, label]) => `<button class="${studioDraft.auraStyle === id ? 'primary' : ''}" data-aura="${id}">${label}</button>`).join('')}</div>
@@ -539,11 +556,20 @@ function modalHtml(): string {
           <div class="looks">
             ${APPEARANCE_ORDER.map((id) => `
               <button data-look="${id}">
-                <img src="${APPEARANCES[id].portrait}" alt="${APPEARANCES[id].label}" />
+                <img src="${APPEARANCES[id].sprite}" alt="${APPEARANCES[id].label}" />
                 <div>${APPEARANCES[id].label}</div>
               </button>
             `).join('')}
           </div>
+        </div>
+      </div>
+    `;
+  }
+  if (drawer === 'shop') {
+    return `
+      <div class="modal-back" data-act="close">
+        <div class="modal" data-stop>
+          ${shopPanel()}
         </div>
       </div>
     `;
@@ -603,7 +629,141 @@ function render(): void {
   app!.innerHTML = `<div class="shell">${state.screen === 'combat' ? '' : topbar()}${body}${nav()}${modalHtml()}</div>`;
   bind();
   mountFighterCanvases(app!);
+  startTownLoop();
   window.scrollTo(0, 0);
+}
+
+function buyShopItem(id: string): void {
+  const item = SHOP_ITEMS.find((entry) => entry.id === id);
+  if (!item || state.inventory.includes(id)) return;
+  if (state.ingots < item.costIngots || state.duelPoints < item.costPoints) return;
+  if (id === 'pill') {
+    state.ingots -= item.costIngots;
+    state.inventory = [...state.inventory, id];
+    shopPick = 'pill';
+    persist();
+    render();
+    return;
+  }
+  state.ingots -= item.costIngots;
+  state.duelPoints -= item.costPoints;
+  state.inventory = [...state.inventory, id];
+  if (id === 'scroll') {
+    const mythic = state.library.find((skill) => skill.rarity === 'mythic') ?? state.library[state.library.length - 1];
+    if (!state.library.some((skill) => skill.id === `shop-${mythic.id}`)) {
+      state.library = [{ ...mythic, id: `shop-${mythic.id}`, name: `${mythic.name}·殘卷`, rarity: 'mythic', level: 150 }, ...state.library];
+    }
+  }
+  if (id === 'manual') {
+    state.skillPowerBonus = 0.05;
+    const used = new Set(state.build.map((skill) => skill.icon));
+    const icon = state.library.find((skill) => !used.has(skill.icon))?.icon ?? './assets/skills/skill_40.jpg';
+    const custom: OwnedSkill = {
+      id: `custom-shop-${Date.now()}`,
+      name: '長歌自創功',
+      kind: 'ultimate',
+      rarity: 'mythic',
+      power: 62,
+      desc: '珍寶商城所授自創功法。',
+      icon,
+      level: 150,
+      custom: true,
+    };
+    state.library = [custom, ...state.library];
+  }
+  if (id === 'weapon') {
+    state.atkBonus += 25;
+    state.powerBonus += 200;
+  }
+  if (id === 'dragon') state.frame = 'dragon';
+  persist();
+  render();
+}
+
+const townSprites = new Map<string, HTMLImageElement>();
+function townSprite(src: string): HTMLImageElement {
+  const cached = townSprites.get(src);
+  if (cached) return cached;
+  const image = new Image();
+  image.src = src;
+  townSprites.set(src, image);
+  return image;
+}
+
+function startTownLoop(): void {
+  if (townLoop) cancelAnimationFrame(townLoop);
+  if (state.screen !== 'town') return;
+  const canvas = app!.querySelector<HTMLCanvasElement>('[data-town-fx]');
+  const ctx = canvas?.getContext('2d');
+  let last = performance.now();
+  const petals = Array.from({ length: 10 }, (_, i) => ({ x: Math.random(), y: Math.random(), s: 0.3 + (i % 4) * 0.12 }));
+  const tick = (now: number) => {
+    if (state.screen !== 'town') return;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const time = now / 1000;
+    stepActors(townActors, dt, time);
+    document.body.dataset.townFrame = String((Number(document.body.dataset.townFrame || '0') + 1) % 100000);
+    townActors.forEach((actor) => {
+      const el = app!.querySelector<HTMLElement>(`[data-actor="${actor.id}"]`);
+      if (!el) return;
+      el.style.left = `${actor.x}%`;
+      el.style.top = `${actor.y}%`;
+      el.style.zIndex = String(Math.round(actor.y));
+      el.classList.toggle('walking', actor.walking);
+      const canvas = el.querySelector<HTMLCanvasElement>('[data-town-canvas]');
+      const ctx2 = canvas?.getContext('2d');
+      if (!canvas || !ctx2) return;
+      const image = townSprite(actor.sprite);
+      ctx2.clearRect(0, 0, canvas.width, canvas.height);
+      if (image.complete && image.naturalWidth > 0) {
+        drawLivingSprite(ctx2, image, canvas.width, canvas.height, {
+          facing: actor.facing,
+          t: time,
+          phase: actor.phase,
+          walking: actor.walking,
+          emote: actor.emote,
+          lookDir: actor.lookDir,
+        });
+        drawDust(ctx2, actor.dust, canvas.width, canvas.height);
+      }
+    });
+    const hero = townActors.find((actor) => actor.id === 'player');
+    if (hero && !hero.walking && pendingNpc) {
+      selectedHero = masters.find((m) => m.id === pendingNpc) ?? null;
+      pendingNpc = null;
+      render();
+      return;
+    }
+    if (hero && !hero.walking && pendingLand) {
+      const id = pendingLand;
+      pendingLand = null;
+      if (id === 'tavern') drawer = 'tavern';
+      if (id === 'bounty') drawer = 'bounty';
+      if (id === 'shop') drawer = 'shop';
+      if (id === 'library') return setScreen('library');
+      if (id === 'arena') return setScreen('arena');
+      if (id === 'huashan') return setScreen('betting');
+      render();
+      return;
+    }
+    if (canvas && ctx) {
+      const stage = canvas.parentElement;
+      canvas.width = stage?.clientWidth || 320;
+      canvas.height = stage?.clientHeight || 420;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      petals.forEach((petal) => {
+        petal.y = (petal.y + petal.s * dt * 0.08) % 1;
+        petal.x = (petal.x + Math.sin(now / 900 + petal.s) * 0.0008 + 1) % 1;
+        ctx.fillStyle = 'rgba(244, 180, 196, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(petal.x * canvas.width, petal.y * canvas.height, 3.2, 1.6, 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+    townLoop = requestAnimationFrame(tick);
+  };
+  townLoop = requestAnimationFrame(tick);
 }
 
 function startFight(foe: Fighter): void {
@@ -633,21 +793,45 @@ function bind(): void {
     setScreen('studio');
   });
   app!.querySelectorAll<HTMLElement>('[data-land]').forEach((el) => {
-    el.addEventListener('click', () => {
-      const id = el.dataset.land;
-      if (id === 'tavern') drawer = 'tavern';
-      if (id === 'bounty') drawer = 'bounty';
-      if (id === 'library') return setScreen('library');
-      if (id === 'arena') return setScreen('arena');
-      if (id === 'huashan') return setScreen('betting');
-      render();
+    el.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const id = el.dataset.land ?? '';
+      const land = TOWN_LANDMARKS.find((item) => item.id === id);
+      const hero = townActors.find((actor) => actor.id === 'player');
+      if (land && hero) {
+        const dest = clampToPlaza(land.x, land.y + 4);
+        hero.tx = dest.x;
+        hero.ty = dest.y;
+        pendingLand = id;
+      }
     });
   });
-  app!.querySelectorAll<HTMLElement>('[data-hero]').forEach((el) => {
-    el.addEventListener('click', () => {
+  app!.querySelector<HTMLElement>('[data-town-stage]')?.addEventListener('click', (ev) => {
+    const stage = ev.currentTarget as HTMLElement;
+    const rect = stage.getBoundingClientRect();
+    const x = ((ev.clientX - rect.left) / rect.width) * 100;
+    const y = ((ev.clientY - rect.top) / rect.height) * 100;
+    const dest = clampToPlaza(x, y);
+    const hero = townActors.find((actor) => actor.id === 'player');
+    if (!hero) return;
+    hero.tx = dest.x;
+    hero.ty = dest.y;
+    pendingNpc = null;
+    pendingLand = null;
+  });
+  app!.querySelectorAll<HTMLElement>('[data-actor]').forEach((el) => {
+    el.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const id = el.dataset.actor;
+      if (!id || id === 'player') return;
+      const npc = townActors.find((actor) => actor.id === id);
+      const hero = townActors.find((actor) => actor.id === 'player');
+      if (!npc || !hero) return;
+      const dest = clampToPlaza(npc.x + (hero.x < npc.x ? -4 : 4), npc.y + 1);
+      hero.tx = dest.x;
+      hero.ty = dest.y;
+      pendingNpc = id;
       speechTick = (speechTick + 1) % townHeroes.length;
-      selectedHero = masters.find((m) => m.id === el.dataset.hero) ?? null;
-      render();
     });
   });
   app!.querySelectorAll<HTMLElement>('[data-emote]').forEach((el) => {
@@ -781,7 +965,7 @@ function bind(): void {
       if (foe) startFight(foe);
     });
   });
-  let chip = 50;
+  let chip = 30;
   app!.querySelectorAll<HTMLElement>('[data-chip]').forEach((el) => {
     el.addEventListener('click', () => {
       chip = Number(el.dataset.chip);
@@ -790,8 +974,8 @@ function bind(): void {
   app!.querySelectorAll<HTMLElement>('[data-bet]').forEach((el) => {
     el.addEventListener('click', () => {
       const side = el.dataset.bet as 'left' | 'right';
-      if (state.silver < chip) return;
-      state.silver -= chip;
+      if (state.ingots < chip) return;
+      state.ingots -= chip;
       state.pendingBet = {
         matchId: betMatch.id,
         side,
@@ -806,7 +990,10 @@ function bind(): void {
     if (!state.pendingBet) return;
     const result = simulateCombat(betMatch.left, betMatch.right, betMatch.id);
     const won = (result.winner === 'left' && state.pendingBet.side === 'left') || (result.winner === 'right' && state.pendingBet.side === 'right');
-    if (won) state.silver += Math.round(state.pendingBet.amount * state.pendingBet.odds);
+    if (won) {
+      state.ingots += Math.round(state.pendingBet.amount * state.pendingBet.odds);
+      state.duelPoints += 12;
+    }
     state.pendingBet = null;
     state.lastCombat = result;
     persist();
@@ -820,6 +1007,23 @@ function bind(): void {
     render();
   });
   app!.querySelector('[data-act="to-analytics"]')?.addEventListener('click', () => setScreen('analytics'));
+  app!.querySelector('[data-act="open-shop"]')?.addEventListener('click', () => {
+    drawer = 'shop';
+    render();
+  });
+  app!.querySelectorAll<HTMLElement>('[data-shop]').forEach((el) => {
+    el.addEventListener('click', () => buyShopItem(el.dataset.shop || ''));
+  });
+  app!.querySelectorAll<HTMLElement>('[data-pill]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const index = Number(el.dataset.pill);
+      state.build[index] = { ...state.build[index], level: 150 };
+      state.library = state.library.map((skill) => (skill.id === state.build[index].id ? { ...skill, level: 150 } : skill));
+      shopPick = null;
+      persist();
+      render();
+    });
+  });
   app!.querySelector('[data-act="toggle-log"]')?.addEventListener('click', () => {
     combatLogOpen = !combatLogOpen;
     render();
@@ -864,6 +1068,7 @@ function bind(): void {
       frame: studioDraft.frame,
       screen: 'town',
     };
+    townActors = [];
     persist();
     render();
   });
@@ -905,7 +1110,15 @@ function bind(): void {
 window.setInterval(() => {
   if (state.screen !== 'town' || drawer || selectedHero || inspect) return;
   speechTick = (speechTick + 1) % TOWN_LINES.length;
-  render();
+  const speaker = townActors.filter((actor) => actor.npc)[speechTick % Math.max(1, townHeroes.length)];
+  app!.querySelectorAll('.town-actor .bubble').forEach((el) => el.remove());
+  if (!speaker) return;
+  const host = app!.querySelector(`[data-actor="${speaker.id}"]`);
+  if (!host) return;
+  const bubble = document.createElement('span');
+  bubble.className = 'bubble';
+  bubble.textContent = TOWN_LINES[speechTick % TOWN_LINES.length];
+  host.prepend(bubble);
 }, 4200);
 
 render();

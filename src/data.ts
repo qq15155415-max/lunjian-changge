@@ -15,7 +15,7 @@ export const APPEARANCES: Record<AppearanceId, {
   sword: {
     label: '華山劍俠',
     portrait: './assets/hero_player_sword.jpg',
-    sprite: './assets/fighter_left_stance.png',
+    sprite: './assets/fighters_v6/fighter_sword.png',
     facesRight: true,
     aura: '#7dd3fc',
     slash: '#93c5fd',
@@ -23,44 +23,61 @@ export const APPEARANCES: Record<AppearanceId, {
   blade: {
     label: '血刀狂客',
     portrait: './assets/hero_rival_blade.jpg',
-    sprite: './assets/fighter_right_stance.png',
-    facesRight: false,
+    sprite: './assets/fighters_v6/fighter_blade.png',
+    facesRight: true,
     aura: '#f87171',
     slash: '#fb7185',
   },
   monk: {
     label: '少林武僧',
     portrait: './assets/master_monk.jpg',
-    sprite: './assets/fighter_monk.png',
+    sprite: './assets/fighters_v6/fighter_monk.png',
     facesRight: true,
     aura: '#fbbf24',
     slash: '#fde68a',
   },
   poison: {
-    label: '幽冥刺客',
-    portrait: './assets/master_poison_lady.jpg',
-    sprite: './assets/fighter_poison_lady.png',
+    label: '江湖女俠',
+    portrait: './assets/master_flute_heroine.jpg',
+    sprite: './assets/fighters_v6/fighter_heroine.png',
     facesRight: true,
-    aura: '#c084fc',
-    slash: '#a78bfa',
+    aura: '#fb7185',
+    slash: '#fda4af',
   },
   daoist: {
     label: '武當宗師',
     portrait: './assets/master_daoist_elder.jpg',
-    sprite: './assets/fighter_daoist_elder.png',
+    sprite: './assets/fighters_v6/fighter_daoist.png',
     facesRight: true,
     aura: '#86efac',
     slash: '#6ee7b7',
   },
   flute: {
-    label: '百花笛仙',
-    portrait: './assets/master_flute_heroine.jpg',
-    sprite: './assets/fighter_flute_heroine.png',
+    label: '丐幫弟子',
+    portrait: './assets/master_poison_lady.jpg',
+    sprite: './assets/fighters_v6/fighter_beggar.png',
     facesRight: true,
-    aura: '#fb7185',
-    slash: '#fda4af',
+    aura: '#fbbf24',
+    slash: '#fde68a',
   },
 };
+
+export const ARENA_BY_CHAPTER: Record<number, string> = {
+  1: './assets/arenas/arena_jiangnan.jpg',
+  2: './assets/arenas/arena_huashan.jpg',
+  3: './assets/arenas/arena_shaolin.jpg',
+  4: './assets/arenas/arena_wudang.jpg',
+  5: './assets/arenas/arena_jiangnan.jpg',
+  6: './assets/arenas/arena_huashan.jpg',
+};
+
+export const SHOP_ITEMS = [
+  { id: 'scroll', name: '神級武學殘卷', costIngots: 120, costPoints: 0, desc: '將一門神級武學收入武庫。' },
+  { id: 'pill', name: '150級突破丹', costIngots: 80, costPoints: 0, desc: '選定武學立即突破至 150 級。' },
+  { id: 'manual', name: '自創功法秘錄', costIngots: 0, costPoints: 150, desc: '開啟自創功法並提升武學威力 5%。' },
+  { id: 'weapon', name: '玄鐵神兵匣', costIngots: 100, costPoints: 0, desc: '永久 +25 攻擊、+200 戰力。' },
+  { id: 'dragon', name: '宗師龍紋金框', costIngots: 0, costPoints: 90, desc: '裝備專屬龍紋金框。' },
+] as const;
 
 export const SECTS = [
   { name: '華山派', crest: '華' },
@@ -248,7 +265,7 @@ export const CHAPTERS = STORY_CHAPTERS.map((chapter) => {
     subtitle: chapter.subtitle,
     region: chapter.region,
     difficulty: chapter.difficultyTier,
-    map: chapterBackground(chapter.background),
+    map: ARENA_BY_CHAPTER[chapter.index] ?? chapterBackground(chapter.background),
     tint: palette.tint,
     start,
     count: chapter.opponents.length,
@@ -256,9 +273,10 @@ export const CHAPTERS = STORY_CHAPTERS.map((chapter) => {
   };
 });
 
-export function playerFighter(state: { playerName: string; playerTitle?: string; playerSect: string; appearance: AppearanceId; portrait?: string; hue?: Fighter['hue']; auraStyle?: Fighter['auraStyle']; build: OwnedSkill[] }): Fighter {
+export function playerFighter(state: { playerName: string; playerTitle?: string; playerSect: string; appearance: AppearanceId; portrait?: string; hue?: Fighter['hue']; auraStyle?: Fighter['auraStyle']; build: OwnedSkill[]; atkBonus?: number; powerBonus?: number; skillPowerBonus?: number }): Fighter {
   const look = APPEARANCES[state.appearance];
-  const power = 980 + state.build.reduce((sum, s) => sum + s.power + Math.round(s.level / 8), 0);
+  const skillBonus = 1 + (state.skillPowerBonus ?? 0);
+  const power = 980 + (state.powerBonus ?? 0) + state.build.reduce((sum, s) => sum + Math.round((s.power + Math.round(s.level / 8)) * skillBonus), 0);
   return {
     id: 'player',
     name: state.playerName,
@@ -270,7 +288,7 @@ export function playerFighter(state: { playerName: string; playerTitle?: string;
     hue: state.hue || 'origin',
     auraStyle: state.auraStyle || 'jianqi',
     power,
-    stats: statsFor(power, 0),
+    stats: { ...statsFor(power, 0), atk: statsFor(power, 0).atk + (state.atkBonus ?? 0) },
     build: state.build,
     friendship: 0,
     highTier: true,

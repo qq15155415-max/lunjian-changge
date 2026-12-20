@@ -1,0 +1,166 @@
+{
+  "image": "town/town_25d_map.jpg",
+  "size": {
+    "width": 1024,
+    "height": 1365
+  },
+  "coordinate_system": "percent of image width/height, origin top-left; x right, y down",
+  "landmarks": {
+    "醉仙客棧": {
+      "entrance": [
+        26.0,
+        32.5
+      ],
+      "door": [
+        23.5,
+        26.0
+      ],
+      "note": "front steps bottom where they meet the cobblestone street"
+    },
+    "華山石碑": {
+      "entrance": [
+        50.0,
+        28.0
+      ],
+      "monument_base": [
+        50.5,
+        17.0
+      ],
+      "note": "bottom of the central staircase leading up to the terraced monument plaza"
+    },
+    "藏經武館": {
+      "entrance": [
+        74.0,
+        33.5
+      ],
+      "gate": [
+        73.5,
+        30.5
+      ],
+      "note": "front of the courtyard gate steps facing the plaza"
+    },
+    "演武擂台": {
+      "entrance": [
+        79.5,
+        56.0
+      ],
+      "stage_center": [
+        70.5,
+        47.5
+      ],
+      "note": "wooden steps on the front-right side of the raised stage"
+    },
+    "每日懸賞告示牌": {
+      "entrance": [
+        50.5,
+        75.0
+      ],
+      "board_center": [
+        49.0,
+        70.5
+      ],
+      "note": "cobblestone spot directly in front of (below) the wooden notice board beside the bridge"
+    },
+    "小橋流水": {
+      "bridge_center": [
+        28.0,
+        62.0
+      ],
+      "note": "arched stone bridge over the jade canal"
+    }
+  },
+  "walkable_plaza": {
+    "bounds_rect": {
+      "x_min": 22.0,
+      "y_min": 33.0,
+      "x_max": 90.0,
+      "y_max": 97.0
+    },
+    "polygon": [
+      [
+        30,
+        33
+      ],
+      [
+        62,
+        33
+      ],
+      [
+        70,
+        36
+      ],
+      [
+        88,
+        40
+      ],
+      [
+        90,
+        58
+      ],
+      [
+        88,
+        80
+      ],
+      [
+        84,
+        97
+      ],
+      [
+        48,
+        97
+      ],
+      [
+        50,
+        80
+      ],
+      [
+        44,
+        74
+      ],
+      [
+        36,
+        64
+      ],
+      [
+        28,
+        56
+      ],
+      [
+        22,
+        48
+      ],
+      [
+        24,
+        40
+      ]
+    ],
+    "note": "approximate open cobblestone; excludes the canal/bridge (left), stage platform (center-right ~x55-86,y40-58), stalls on right edge, and buildings. Use the polygon for character walking; keep characters' feet inside it."
+  },
+  "suggested_spawn_points": [
+    [
+      40,
+      45
+    ],
+    [
+      55,
+      40
+    ],
+    [
+      45,
+      60
+    ],
+    [
+      60,
+      68
+    ],
+    [
+      70,
+      75
+    ],
+    [
+      35,
+      42
+    ]
+  ],
+  "character_scale_hint": "full-body sprite height about 11-13% of map height (~150-180px at 1365px) so characters fit the street scale; draw a soft elliptical ground shadow at the feet"
+}

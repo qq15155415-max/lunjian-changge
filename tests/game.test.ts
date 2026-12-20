@@ -41,13 +41,18 @@ describe('論劍長歌 core rules', () => {
   it('faces left fighters right and right fighters left', () => {
     expect(shouldFlipSprite('sword', 'left')).toBe(false);
     expect(shouldFlipSprite('sword', 'right')).toBe(true);
-    expect(shouldFlipSprite('blade', 'left')).toBe(true);
-    expect(shouldFlipSprite('blade', 'right')).toBe(false);
+    expect(shouldFlipSprite('blade', 'left')).toBe(false);
+    expect(shouldFlipSprite('blade', 'right')).toBe(true);
     expect(APPEARANCES.monk.facesRight).toBe(true);
+    expect(APPEARANCES.sword.sprite).toContain('fighters_v6/fighter_sword.png');
+    expect(APPEARANCES.poison.sprite).toContain('fighters_v6/fighter_heroine.png');
+    expect(APPEARANCES.flute.sprite).toContain('fighters_v6/fighter_beggar.png');
   });
 
   it('starts with a mixed-tier nine-slot build including gold and red skills', () => {
     const state = createInitialState();
+    expect(state.ingots).toBe(120);
+    expect(state.duelPoints).toBe(80);
     expect(state.build).toHaveLength(9);
     expect(state.build.some((s) => s.rarity === 'gold' || s.rarity === 'red')).toBe(true);
     expect(state.build.some((s) => s.level >= 150 || s.rarity === 'mythic')).toBe(true);
@@ -68,12 +73,12 @@ describe('論劍長歌 core rules', () => {
   it('wires six story chapters, difficulty tiers, and the 50-portrait manifest', () => {
     expect(STORY_CHAPTERS).toHaveLength(6);
     expect(CHAPTERS.map((c) => c.map)).toEqual([
-      './assets/bg_jiangnan_inn.jpg',
-      './assets/bg_main_city.jpg',
-      './assets/bg_shaolin_temple.jpg',
-      './assets/bg_wudang_peak.jpg',
-      './assets/bg_tangmen_bamboo.jpg',
-      './assets/bg_huashan_arena.jpg',
+      './assets/arenas/arena_jiangnan.jpg',
+      './assets/arenas/arena_huashan.jpg',
+      './assets/arenas/arena_shaolin.jpg',
+      './assets/arenas/arena_wudang.jpg',
+      './assets/arenas/arena_jiangnan.jpg',
+      './assets/arenas/arena_huashan.jpg',
     ]);
     expect(CHAPTERS.map((c) => c.difficulty)).toEqual(['簡單', '簡單～精英', '精英', '困難', '噩夢', '噩夢・終章']);
     expect(PORTRAIT_CHOICES).toHaveLength(50);

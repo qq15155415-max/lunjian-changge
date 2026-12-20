@@ -4,7 +4,8 @@ export type AppearanceId = 'sword' | 'blade' | 'monk' | 'poison' | 'daoist' | 'f
 export type Screen = 'town' | 'library' | 'arena' | 'betting' | 'combat' | 'analytics' | 'tournament' | 'campaign' | 'studio';
 export type HueId = 'origin' | 'ink' | 'azure' | 'flame' | 'frost' | 'violet' | 'gold' | 'jade';
 export type AuraStyleId = 'jianqi' | 'lotus' | 'violet' | 'taiji' | 'maple' | 'frost';
-export type FrameId = 'jade' | 'bronze' | 'silver' | 'gold' | 'mythic';
+export type FrameId = 'jade' | 'bronze' | 'silver' | 'gold' | 'mythic' | 'dragon';
+export type ShopScreen = Screen | 'shop';
 
 export interface SkillDef {
   id: string;
@@ -122,7 +123,13 @@ export interface GameState {
   campaignCleared: string[];
   silver: number;
   fame: number;
+  ingots: number;
+  duelPoints: number;
   wine: number;
+  inventory: string[];
+  atkBonus: number;
+  powerBonus: number;
+  skillPowerBonus: number;
   build: OwnedSkill[];
   library: OwnedSkill[];
   friendship: Record<string, number>;

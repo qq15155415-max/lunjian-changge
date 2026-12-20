@@ -51,6 +51,7 @@ img { display: block; max-width: 100%; }
 .frame-silver { border-color: #cbd5e1 !important; }
 .frame-gold { border-color: #fbbf24 !important; box-shadow: 0 0 10px rgba(251,191,36,.55); }
 .frame-mythic { border-color: #f9a8d4 !important; box-shadow: 0 0 12px #22d3ee, 0 0 16px #f43f5e; animation: spin 6s linear infinite; }
+.frame-dragon { border-color: #facc15 !important; box-shadow: 0 0 0 2px #7f1d1d, 0 0 12px #f59e0b; }
 .portrait-btn { width: 46px; height: 46px; }
 .portrait-btn img, .hero-face img, .mini-face img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -73,13 +74,21 @@ img { display: block; max-width: 100%; }
 .nav button {
   border: 1px solid #c9a15b;
   background:
-    linear-gradient(180deg, #6a3d24, #2c1a12 58%, #1a100c);
+    linear-gradient(180deg, #7a4a2c, #3a2216 46%, #1a100c);
   color: #f6ead2;
-  padding: 8px 4px;
-  border-radius: 3px;
-  font-size: 12px;
-  box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.28), inset 0 -2px 0 rgba(0,0,0,0.35);
+  padding: 5px 4px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 190, 0.38),
+    inset 0 -3px 0 rgba(0,0,0,0.38),
+    0 2px 0 #0c0806;
 }
+.nav button svg { width: 16px; height: 16px; color: #f0d089; }
 .nav button.active {
   background: linear-gradient(180deg, #8b2e1c, #5c160f);
   border-color: var(--gold);
@@ -160,13 +169,16 @@ img { display: block; max-width: 100%; }
 }
 .feed { max-height: 54px; overflow: auto; font-size: 12px; margin-bottom: 6px; }
 .emotes, .row { display: flex; gap: 6px; flex-wrap: wrap; }
-.emotes button, .chip, .ghost, .primary, .foe-card {
-  border: 1px solid #c9a15b;
-  background: linear-gradient(180deg, #6a3d24, #2c1a12);
+.emotes button, .chip, .ghost, .primary, .foe-card, .shop-item {
+  border: 1px solid #d4b06a;
+  background: linear-gradient(180deg, #7a4a2c, #3a2216 52%, #1c120c);
   color: var(--paper);
-  border-radius: 3px;
+  border-radius: 4px;
   padding: 6px 10px;
-  box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 190, 0.4),
+    inset 0 -3px 0 rgba(0,0,0,0.35),
+    0 2px 0 #0b0705;
 }
 .primary { background: linear-gradient(180deg, #a33b22, #6e2214); }
 .teahouse input {
@@ -280,15 +292,16 @@ h2, h3 { margin: 0 0 8px; color: #f6ead2; }
 .skill-frame {
   position: relative;
   aspect-ratio: 1;
-  border-radius: 3px;
+  border-radius: 4px;
   overflow: hidden;
   border: 3px solid #d6d2c8;
-  background:
-    linear-gradient(180deg, #4a2c1a, #24140e);
+  background: #120e0c;
   box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.28),
+    inset 0 -3px 6px rgba(0,0,0,0.55),
     inset 0 0 0 2px #8a6230,
-    inset 0 0 0 4px #2a160e,
-    0 4px 10px rgba(0,0,0,0.4);
+    0 3px 0 #0b0705,
+    0 6px 12px rgba(0,0,0,0.4);
 }
 .skill-frame img { width: 100%; height: 100%; object-fit: cover; }
 .rarity-white .skill-frame { border-color: #f5f0e6; }
@@ -652,22 +665,22 @@ h2, h3 { margin: 0 0 8px; color: #f6ead2; }
 .hud-bars { flex: 1; min-width: 0; }
 .hud-name { font-size: 11px; color: #f6ead2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .round-diamond {
-  width: 68px;
-  height: 68px;
+  width: 64px;
+  height: 64px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
   color: #facc15;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.15;
-  background: #1b100c;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #3a2416, #1b100c);
   border: 2px solid #e8c27a;
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-  padding: 12px 8px;
-  box-shadow: 0 0 10px rgba(232, 194, 122, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255,236,190,0.35), 0 0 10px rgba(232, 194, 122, 0.35);
 }
+.round-diamond b { font-size: 20px; line-height: 1; }
+.round-diamond small { font-size: 10px; color: #f6ead2; }
 
 .combat-arena {
   height: 58vh;
@@ -741,8 +754,9 @@ h2, h3 { margin: 0 0 8px; color: #f6ead2; }
   box-shadow: inset 0 0 0 6px rgba(138, 98, 48, 0.45), 0 0 16px rgba(232, 194, 122, 0.25);
   z-index: 1;
 }
-.combat-arena .fighter { bottom: 36px; z-index: 2; }
-.combat-arena .fighter-canvas { height: min(34vh, 250px); }
+.combat-arena .fighter { bottom: 16%; z-index: 2; }
+.combat-arena .fighter-canvas { height: min(32vh, 240px); }
+.combat-arena { background-size: cover; background-position: center 62%; }
 .dmg-pop {
   position: absolute;
   left: 50%;
@@ -820,6 +834,61 @@ h2, h3 { margin: 0 0 8px; color: #f6ead2; }
 }
 .tray-6 .skill-meta { font-size: 11px; margin-top: 2px; }
 .tray-6 .skill-frame { max-height: 72px; }
+
+.town-25d {
+  background: #120c09;
+  display: flex;
+  flex-direction: column;
+}
+.town-25d .eaves { position: relative; }
+.town-stage {
+  position: relative;
+  width: min(100%, calc((100vh - 150px) * 1024 / 1365));
+  aspect-ratio: 1024 / 1365;
+  margin: 0 auto;
+  overflow: hidden;
+  flex: 1;
+}
+.town-map { width: 100%; height: 100%; object-fit: fill; }
+.town-fx { position: absolute; inset: 0; pointer-events: none; z-index: 8; }
+.town-actor {
+  position: absolute;
+  width: 82px;
+  transform: translate(-50%, -100%);
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.town-canvas {
+  width: 78px;
+  height: 100px;
+  display: block;
+  pointer-events: none;
+}
+.nameplate {
+  display: block;
+  margin-top: -2px;
+  padding: 1px 4px;
+  background: rgba(20, 12, 8, 0.82);
+  border: 1px solid #c9a15b;
+  color: #fff6df;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.town-actor .bubble {
+  bottom: calc(100% - 8px);
+  width: 108px;
+}
+.shop-panel { margin-top: 12px; }
+.shop-list { display: grid; gap: 8px; }
+.shop-item { display: grid; gap: 2px; text-align: left; }
+.shop-item span, .shop-item em { color: #f0d089; font-style: normal; font-size: 12px; }
+.shop-item.owned { opacity: 0.72; }
+.shop-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.shop-pick button { padding: 4px 8px; border: 1px solid #c9a15b; color: #f6ead2; }
+
+@keyframes stride { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes breathe-town { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 
 @media (min-width: 900px) {
   .town, .panel { min-height: calc(100vh - 118px); }

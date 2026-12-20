@@ -50,11 +50,11 @@ export const PORTRAIT_CHOICES = PORTRAIT_MANIFEST.map((entry) => ({
 export function appearanceForOpponent(opponent: Pick<StoryOpponent, 'sect' | 'style' | 'title' | 'name'>): AppearanceId {
   const text = `${opponent.sect} ${opponent.style} ${opponent.title} ${opponent.name}`;
   if (/少林|武僧|羅漢|高僧|密宗/.test(text)) return 'monk';
-  if (/丐幫|乞兒/.test(text)) return 'blade';
+  if (/丐幫|乞兒/.test(text)) return 'flute';
   if (/唐門|毒|刺客|影堂|蠱|奇門/.test(text)) return 'poison';
   if (/武當|道長|道童|女冠|太極/.test(text)) return 'daoist';
-  if (/笛|聽雨|琴|簫|千金|女俠|舞姬/.test(text)) return 'flute';
-  if (/刀|西域|雙刀|沙狼|鐵匠|鏢|丐幫|乞兒/.test(text)) return 'blade';
+  if (/笛|聽雨|琴|簫|千金|女俠|舞姬/.test(text)) return 'poison';
+  if (/刀|西域|雙刀|沙狼|鐵匠|鏢/.test(text)) return 'blade';
   return 'sword';
 }
 
