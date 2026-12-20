@@ -1,0 +1,245 @@
+{
+  "description": "《論劍長歌》武學圖示 40 張；skill_01–08 為原有 8 張類別通用圖，skill_09–40 為新繪傳統 2D 水墨礦物彩專屬武學圖",
+  "icons": [
+    {
+      "file": "skill_01.jpg",
+      "category": "fist",
+      "label": "拳掌",
+      "style": "legacy"
+    },
+    {
+      "file": "skill_02.jpg",
+      "category": "sword",
+      "label": "劍法",
+      "style": "legacy"
+    },
+    {
+      "file": "skill_03.jpg",
+      "category": "blade",
+      "label": "刀法",
+      "style": "legacy"
+    },
+    {
+      "file": "skill_04.jpg",
+      "category": "qimen",
+      "label": "奇門",
+      "style": "legacy"
+    },
+    {
+      "file": "skill_05.jpg",
+      "category": "neigong",
+      "label": "內功",
+      "style": "legacy"
+    },
+    {
+      "file": "skill_06.jpg",
+      "category": "qinggong",
+      "label": "輕功",
+      "style": "legacy"
+    },
+    {
+      "file": "skill_07.jpg",
+      "category": "guard",
+      "label": "護體",
+      "style": "legacy"
+    },
+    {
+      "file": "skill_08.jpg",
+      "category": "ultimate",
+      "label": "絕學",
+      "style": "legacy"
+    },
+    {
+      "file": "skill_09.jpg",
+      "category": "fist",
+      "label": "降龍十八掌",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_10.jpg",
+      "category": "fist",
+      "label": "黯然銷魂掌",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_11.jpg",
+      "category": "fist",
+      "label": "七傷拳",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_12.jpg",
+      "category": "fist",
+      "label": "綿掌／羅漢拳",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_13.jpg",
+      "category": "sword",
+      "label": "獨孤九劍",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_14.jpg",
+      "category": "sword",
+      "label": "太極劍法",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_15.jpg",
+      "category": "sword",
+      "label": "辟邪劍法",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_16.jpg",
+      "category": "sword",
+      "label": "玉女素心劍",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_17.jpg",
+      "category": "sword",
+      "label": "兩儀劍法",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_18.jpg",
+      "category": "blade",
+      "label": "血刀大法",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_19.jpg",
+      "category": "blade",
+      "label": "胡家刀法",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_20.jpg",
+      "category": "blade",
+      "label": "火焰刀",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_21.jpg",
+      "category": "blade",
+      "label": "狂風刀法",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_22.jpg",
+      "category": "qimen",
+      "label": "打狗棒法",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_23.jpg",
+      "category": "qimen",
+      "label": "暴雨梨花針",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_24.jpg",
+      "category": "qimen",
+      "label": "五毒神掌",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_25.jpg",
+      "category": "qimen",
+      "label": "六脈神劍",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_26.jpg",
+      "category": "qimen",
+      "label": "一陽指",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_27.jpg",
+      "category": "neigong",
+      "label": "九陽神功",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_28.jpg",
+      "category": "neigong",
+      "label": "北冥神功",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_29.jpg",
+      "category": "neigong",
+      "label": "紫霞神功",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_30.jpg",
+      "category": "neigong",
+      "label": "易筋經",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_31.jpg",
+      "category": "neigong",
+      "label": "吸星大法",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_32.jpg",
+      "category": "qinggong",
+      "label": "凌波微步",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_33.jpg",
+      "category": "qinggong",
+      "label": "踏雪無痕",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_34.jpg",
+      "category": "qinggong",
+      "label": "神行百變",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_35.jpg",
+      "category": "guard",
+      "label": "乾坤大挪移",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_36.jpg",
+      "category": "guard",
+      "label": "鐵布衫",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_37.jpg",
+      "category": "guard",
+      "label": "洗髓經",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_38.jpg",
+      "category": "ultimate",
+      "label": "葵花寶典",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_39.jpg",
+      "category": "ultimate",
+      "label": "獅吼功",
+      "style": "traditional-ink"
+    },
+    {
+      "file": "skill_40.jpg",
+      "category": "ultimate",
+      "label": "寒冰真氣",
+      "style": "traditional-ink"
+    }
+  ]
+}

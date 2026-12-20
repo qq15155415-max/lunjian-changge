@@ -1,0 +1,506 @@
+{
+  "count": 50,
+  "note": "p01、p02 位於遊戲 repo assets/；p03–p50 位於 lunjian-assets/portraits/。",
+  "portraits": [
+    {
+      "id": "p01",
+      "file": "hero_player_sword.jpg",
+      "label": "白衣主角劍客（北冥劍仙）",
+      "gender": "M",
+      "sectHint": "北冥劍閣／玩家預設造型",
+      "chapterHint": "ch6 第六章・華山論劍",
+      "storyName": "雲中鶴影・謝臨淵",
+      "storyTitle": "五絕・北冥劍仙"
+    },
+    {
+      "id": "p02",
+      "file": "hero_rival_blade.jpg",
+      "label": "紅黑勁敵刀客（西域刀王）",
+      "gender": "M",
+      "sectHint": "西域刀道／勁敵預設造型",
+      "chapterHint": "ch6 第六章・華山論劍",
+      "storyName": "燕狂刀",
+      "storyTitle": "五絕・西域刀王"
+    },
+    {
+      "id": "p03",
+      "file": "portraits/p03.jpg",
+      "label": "金蓮高僧",
+      "gender": "M",
+      "sectHint": "少林・達摩院",
+      "chapterHint": "ch3 第三章・嵩山問禪",
+      "storyName": "金蓮上人",
+      "storyTitle": "少林高僧"
+    },
+    {
+      "id": "p04",
+      "file": "portraits/p04.jpg",
+      "label": "毒刃女俠",
+      "gender": "F",
+      "sectHint": "唐門",
+      "chapterHint": "ch5 第五章・蜀道夜竹",
+      "storyName": "毒刃娘子",
+      "storyTitle": "唐門毒姬"
+    },
+    {
+      "id": "p05",
+      "file": "portraits/p05.jpg",
+      "label": "清虛道長",
+      "gender": "M",
+      "sectHint": "武當派",
+      "chapterHint": "ch4 第四章・武當心證",
+      "storyName": "清虛道長",
+      "storyTitle": "武當師伯"
+    },
+    {
+      "id": "p06",
+      "file": "portraits/p06.jpg",
+      "label": "玉笛女俠",
+      "gender": "F",
+      "sectHint": "聽雨樓",
+      "chapterHint": "ch4 第四章・武當心證",
+      "storyName": "玉笛仙子",
+      "storyTitle": "玉笛女俠"
+    },
+    {
+      "id": "p07",
+      "file": "portraits/p07.jpg",
+      "label": "華山外門少年劍客",
+      "gender": "M",
+      "sectHint": "華山派",
+      "chapterHint": "ch2 第二章・洛陽演武",
+      "storyName": "陸青鋒",
+      "storyTitle": "華山外門弟子"
+    },
+    {
+      "id": "p08",
+      "file": "portraits/p08.jpg",
+      "label": "白髮雪山劍客",
+      "gender": "M",
+      "sectHint": "雪山派",
+      "chapterHint": "ch4 第四章・武當心證",
+      "storyName": "凌霜公子",
+      "storyTitle": "雪山劍客"
+    },
+    {
+      "id": "p09",
+      "file": "portraits/p09.jpg",
+      "label": "刀疤重甲武將",
+      "gender": "M",
+      "sectHint": "銅人門",
+      "chapterHint": "ch3 第三章・嵩山問禪",
+      "storyName": "赫連烈",
+      "storyTitle": "銅人門叛徒"
+    },
+    {
+      "id": "p10",
+      "file": "portraits/p10.jpg",
+      "label": "黑袍蒙面刺客",
+      "gender": "M",
+      "sectHint": "玄冥宮・影堂",
+      "chapterHint": "ch5 第五章・蜀道夜竹",
+      "storyName": "影無蹤",
+      "storyTitle": "黑袍刺客"
+    },
+    {
+      "id": "p11",
+      "file": "portraits/p11.jpg",
+      "label": "紅衣雙劍女俠",
+      "gender": "F",
+      "sectHint": "紅袖門",
+      "chapterHint": "ch2 第二章・洛陽演武",
+      "storyName": "紅綾",
+      "storyTitle": "雙劍女俠"
+    },
+    {
+      "id": "p12",
+      "file": "portraits/p12.jpg",
+      "label": "青衣正道女劍客",
+      "gender": "F",
+      "sectHint": "青嵐劍廬",
+      "chapterHint": "ch1 第一章・煙雨聽潮",
+      "storyName": "沈青嵐",
+      "storyTitle": "青嵐劍侍"
+    },
+    {
+      "id": "p13",
+      "file": "portraits/p13.jpg",
+      "label": "滄浪老劍客",
+      "gender": "M",
+      "sectHint": "滄浪劍派",
+      "chapterHint": "ch1 第一章・煙雨聽潮",
+      "storyName": "顧長風",
+      "storyTitle": "滄浪老劍客"
+    },
+    {
+      "id": "p14",
+      "file": "portraits/p14.jpg",
+      "label": "少林羅漢堂武僧",
+      "gender": "M",
+      "sectHint": "少林・羅漢堂",
+      "chapterHint": "ch3 第三章・嵩山問禪",
+      "storyName": "慧明",
+      "storyTitle": "羅漢堂武僧"
+    },
+    {
+      "id": "p15",
+      "file": "portraits/p15.jpg",
+      "label": "武當小道士",
+      "gender": "M",
+      "sectHint": "武當派",
+      "chapterHint": "ch4 第四章・武當心證",
+      "storyName": "雲衡",
+      "storyTitle": "武當小道童"
+    },
+    {
+      "id": "p16",
+      "file": "portraits/p16.jpg",
+      "label": "玄門女道長",
+      "gender": "F",
+      "sectHint": "玄門別院",
+      "chapterHint": "ch4 第四章・武當心證",
+      "storyName": "靜玄師太",
+      "storyTitle": "玄門女冠"
+    },
+    {
+      "id": "p17",
+      "file": "portraits/p17.jpg",
+      "label": "唐門毒公子",
+      "gender": "M",
+      "sectHint": "唐門",
+      "chapterHint": "ch5 第五章・蜀道夜竹",
+      "storyName": "唐小樓",
+      "storyTitle": "唐門毒公子"
+    },
+    {
+      "id": "p18",
+      "file": "portraits/p18.jpg",
+      "label": "蒙面刺客少女",
+      "gender": "F",
+      "sectHint": "玄冥宮",
+      "chapterHint": "ch5 第五章・蜀道夜竹",
+      "storyName": "夜紗",
+      "storyTitle": "玄冥宮刺客"
+    },
+    {
+      "id": "p19",
+      "file": "portraits/p19.jpg",
+      "label": "丐幫九袋長老",
+      "gender": "M",
+      "sectHint": "丐幫",
+      "chapterHint": "ch1 第一章・煙雨聽潮",
+      "storyName": "褚九袋",
+      "storyTitle": "丐幫九袋長老"
+    },
+    {
+      "id": "p20",
+      "file": "portraits/p20.jpg",
+      "label": "丐幫頑皮少年",
+      "gender": "M",
+      "sectHint": "丐幫",
+      "chapterHint": "ch1 第一章・煙雨聽潮",
+      "storyName": "阿福",
+      "storyTitle": "丐幫小乞兒"
+    },
+    {
+      "id": "p21",
+      "file": "portraits/p21.jpg",
+      "label": "西域沙漠刀客",
+      "gender": "M",
+      "sectHint": "西域・沙狼部",
+      "chapterHint": "ch6 第六章・華山論劍",
+      "storyName": "拓跋烈",
+      "storyTitle": "西域刀客"
+    },
+    {
+      "id": "p22",
+      "file": "portraits/p22.jpg",
+      "label": "西域面紗舞姬",
+      "gender": "F",
+      "sectHint": "西域・樓蘭舊部",
+      "chapterHint": "ch6 第六章・華山論劍",
+      "storyName": "阿依古麗",
+      "storyTitle": "西域舞姬刀姬"
+    },
+    {
+      "id": "p23",
+      "file": "portraits/p23.jpg",
+      "label": "錦衣衛千戶",
+      "gender": "M",
+      "sectHint": "朝廷・錦衣衛",
+      "chapterHint": "ch2 第二章・洛陽演武",
+      "storyName": "裴照",
+      "storyTitle": "錦衣衛千戶"
+    },
+    {
+      "id": "p24",
+      "file": "portraits/p24.jpg",
+      "label": "洞簫書生",
+      "gender": "M",
+      "sectHint": "江湖雅士",
+      "chapterHint": "ch4 第四章・武當心證",
+      "storyName": "江月白",
+      "storyTitle": "洞簫公子"
+    },
+    {
+      "id": "p25",
+      "file": "portraits/p25.jpg",
+      "label": "古琴女樂師",
+      "gender": "F",
+      "sectHint": "峨眉旁支・琴廬",
+      "chapterHint": "ch3 第三章・嵩山問禪",
+      "storyName": "妙音師太",
+      "storyTitle": "琴心居士"
+    },
+    {
+      "id": "p26",
+      "file": "portraits/p26.jpg",
+      "label": "杏林藥婆",
+      "gender": "F",
+      "sectHint": "杏林醫隱",
+      "chapterHint": "ch1 第一章・煙雨聽潮",
+      "storyName": "柳婆婆",
+      "storyTitle": "杏林藥婆"
+    },
+    {
+      "id": "p27",
+      "file": "portraits/p27.jpg",
+      "label": "酒樓掌櫃",
+      "gender": "M",
+      "sectHint": "江湖散人",
+      "chapterHint": "ch1 第一章・煙雨聽潮",
+      "storyName": "魯大有",
+      "storyTitle": "聽潮酒樓掌櫃"
+    },
+    {
+      "id": "p28",
+      "file": "portraits/p28.jpg",
+      "label": "盲眼刀客",
+      "gender": "M",
+      "sectHint": "無門無派",
+      "chapterHint": "ch4 第四章・武當心證",
+      "storyName": "聶無聲",
+      "storyTitle": "盲眼刀客"
+    },
+    {
+      "id": "p29",
+      "file": "portraits/p29.jpg",
+      "label": "鐵拳壯漢武僧",
+      "gender": "M",
+      "sectHint": "少林・羅漢堂",
+      "chapterHint": "ch3 第三章・嵩山問禪",
+      "storyName": "鐵羅漢・大空",
+      "storyTitle": "鐵拳武僧"
+    },
+    {
+      "id": "p30",
+      "file": "portraits/p30.jpg",
+      "label": "雙鞭女俠",
+      "gender": "F",
+      "sectHint": "邊塞鏢盟",
+      "chapterHint": "ch5 第五章・蜀道夜竹",
+      "storyName": "紅纓",
+      "storyTitle": "雙鞭女俠"
+    },
+    {
+      "id": "p31",
+      "file": "portraits/p31.jpg",
+      "label": "寒月宮主",
+      "gender": "F",
+      "sectHint": "玄冥宮・寒月堂",
+      "chapterHint": "ch4 第四章・武當心證",
+      "storyName": "寒月宮主",
+      "storyTitle": "玄冥宮左使"
+    },
+    {
+      "id": "p32",
+      "file": "portraits/p32.jpg",
+      "label": "狂放老隱士（中原狂丐）",
+      "gender": "M",
+      "sectHint": "丐幫太上長老",
+      "chapterHint": "ch6 第六章・華山論劍",
+      "storyName": "醉顛翁",
+      "storyTitle": "五絕・中原狂丐"
+    },
+    {
+      "id": "p33",
+      "file": "portraits/p33.jpg",
+      "label": "玄冥宮主",
+      "gender": "M",
+      "sectHint": "玄冥宮",
+      "chapterHint": "ch6 第六章・華山論劍",
+      "storyName": "厲無涯",
+      "storyTitle": "玄冥宮主・最終決戰"
+    },
+    {
+      "id": "p34",
+      "file": "portraits/p34.jpg",
+      "label": "紅衣女宗主（南疆女帝）",
+      "gender": "F",
+      "sectHint": "南疆赤焰宮",
+      "chapterHint": "ch6 第六章・華山論劍",
+      "storyName": "殷紅袖",
+      "storyTitle": "五絕・南疆女帝"
+    },
+    {
+      "id": "p35",
+      "file": "portraits/p35.jpg",
+      "label": "斗笠江湖遊俠",
+      "gender": "M",
+      "sectHint": "無門無派",
+      "chapterHint": "ch1 第一章・煙雨聽潮",
+      "storyName": "蕭遠",
+      "storyTitle": "江湖遊俠"
+    },
+    {
+      "id": "p36",
+      "file": "portraits/p36.jpg",
+      "label": "苗疆銀飾蛊女",
+      "gender": "F",
+      "sectHint": "苗疆五毒峒",
+      "chapterHint": "ch5 第五章・蜀道夜竹",
+      "storyName": "藍阿依",
+      "storyTitle": "苗疆蛊女"
+    },
+    {
+      "id": "p37",
+      "file": "portraits/p37.jpg",
+      "label": "無名老劍聖",
+      "gender": "M",
+      "sectHint": "歸藏劍塚舊人",
+      "chapterHint": "ch3 第三章・嵩山問禪",
+      "storyName": "莫問崖",
+      "storyTitle": "無名劍聖"
+    },
+    {
+      "id": "p38",
+      "file": "portraits/p38.jpg",
+      "label": "銀甲女將軍",
+      "gender": "F",
+      "sectHint": "朝廷・鎮北軍",
+      "chapterHint": "ch2 第二章・洛陽演武",
+      "storyName": "秦若霜",
+      "storyTitle": "鎮北女將軍"
+    },
+    {
+      "id": "p39",
+      "file": "portraits/p39.jpg",
+      "label": "獨眼水匪首",
+      "gender": "M",
+      "sectHint": "長江水寨",
+      "chapterHint": "ch5 第五章・蜀道夜竹",
+      "storyName": "獨眼蛟・沙通海",
+      "storyTitle": "長江水匪首"
+    },
+    {
+      "id": "p40",
+      "file": "portraits/p40.jpg",
+      "label": "羽扇謀士",
+      "gender": "M",
+      "sectHint": "玄冥宮",
+      "chapterHint": "ch2 第二章・洛陽演武",
+      "storyName": "荀無咎",
+      "storyTitle": "玄冥宮謀士"
+    },
+    {
+      "id": "p41",
+      "file": "portraits/p41.jpg",
+      "label": "短髮少女槍客",
+      "gender": "F",
+      "sectHint": "洛陽鏢局",
+      "chapterHint": "ch2 第二章・洛陽演武",
+      "storyName": "燕小七",
+      "storyTitle": "短槍新秀"
+    },
+    {
+      "id": "p42",
+      "file": "portraits/p42.jpg",
+      "label": "西陲密宗上師",
+      "gender": "M",
+      "sectHint": "西陲密宗",
+      "chapterHint": "ch3 第三章・嵩山問禪",
+      "storyName": "扎西丹巴",
+      "storyTitle": "西陲密宗上師"
+    },
+    {
+      "id": "p43",
+      "file": "portraits/p43.jpg",
+      "label": "金面蒙面劍客",
+      "gender": "M",
+      "sectHint": "玄冥宮",
+      "chapterHint": "ch5 第五章・蜀道夜竹",
+      "storyName": "金面郎君",
+      "storyTitle": "玄冥宮少主"
+    },
+    {
+      "id": "p44",
+      "file": "portraits/p44.jpg",
+      "label": "粉衣世家千金",
+      "gender": "F",
+      "sectHint": "桃夭莊",
+      "chapterHint": "ch1 第一章・煙雨聽潮",
+      "storyName": "蘇桃夭",
+      "storyTitle": "桃夭莊千金"
+    },
+    {
+      "id": "p45",
+      "file": "portraits/p45.jpg",
+      "label": "粗獷鐵匠",
+      "gender": "M",
+      "sectHint": "江湖散人",
+      "chapterHint": "ch2 第二章・洛陽演武",
+      "storyName": "鐵牛",
+      "storyTitle": "洛陽鐵匠"
+    },
+    {
+      "id": "p46",
+      "file": "portraits/p46.jpg",
+      "label": "街頭老婆婆",
+      "gender": "F",
+      "sectHint": "歸藏劍塚舊僕",
+      "chapterHint": "ch5 第五章・蜀道夜竹",
+      "storyName": "啞婆婆",
+      "storyTitle": "竹林守墓人"
+    },
+    {
+      "id": "p47",
+      "file": "portraits/p47.jpg",
+      "label": "少林戒律院首座",
+      "gender": "M",
+      "sectHint": "少林・戒律院",
+      "chapterHint": "ch3 第三章・嵩山問禪",
+      "storyName": "玄渡",
+      "storyTitle": "戒律院首座"
+    },
+    {
+      "id": "p48",
+      "file": "portraits/p48.jpg",
+      "label": "白衣摺扇公子",
+      "gender": "M",
+      "sectHint": "洛陽世家",
+      "chapterHint": "ch2 第二章・洛陽演武",
+      "storyName": "白慕雲",
+      "storyTitle": "風流公子"
+    },
+    {
+      "id": "p49",
+      "file": "portraits/p49.jpg",
+      "label": "大漠雙刀女將",
+      "gender": "F",
+      "sectHint": "西域・沙狼部",
+      "chapterHint": "ch6 第六章・華山論劍",
+      "storyName": "呼延珠",
+      "storyTitle": "大漠雙刀女將"
+    },
+    {
+      "id": "p50",
+      "file": "portraits/p50.jpg",
+      "label": "星河白髮宗師（東海藥師）",
+      "gender": "M",
+      "sectHint": "東海聽潮島",
+      "chapterHint": "ch6 第六章・華山論劍",
+      "storyName": "星河老人",
+      "storyTitle": "五絕・東海藥師"
+    }
+  ]
+}

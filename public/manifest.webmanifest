@@ -1,0 +1,18 @@
+{
+  "name": "論劍長歌",
+  "short_name": "論劍長歌",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1e1611",
+  "theme_color": "#1e1611",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

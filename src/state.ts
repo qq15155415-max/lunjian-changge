@@ -1,0 +1,109 @@
+import { createMasters, defaultBuild, defaultLibrary } from './data';
+import type { AppearanceId, GameState, OwnedSkill } from './types';
+
+const KEY = 'lunjian-changge-v3';
+
+export function createInitialState(): GameState {
+  const library = defaultLibrary();
+  return {
+    created: false,
+    playerName: '沈長歌',
+    playerTitle: '論劍新秀',
+    playerSect: '華山派',
+    appearance: 'sword',
+    portrait: './assets/portraits/p01.jpg',
+    hue: 'origin',
+    auraStyle: 'jianqi',
+    frame: 'bronze',
+    campaignChapter: 1,
+    campaignCleared: [],
+    silver: 1280,
+    fame: 36,
+    ingots: 120,
+    duelPoints: 80,
+    wine: 3,
+    inventory: [],
+    atkBonus: 0,
+    powerBonus: 0,
+    skillPowerBonus: 0,
+    realmExp: 40,
+    gear: {},
+    bag: [],
+    library,
+    build: defaultBuild(library),
+    friendship: {},
+    feed: [
+      { id: 'f1', author: '茶博士', text: '華山論劍將啟，諸位俠士可先至演武台熱身。' },
+      { id: 'f2', author: '岳清寒', text: '誰來演武台試試我的破甲刀？' },
+    ],
+    lastCombat: null,
+    pendingBet: null,
+    screen: 'town',
+  };
+}
+
+export function loadState(): GameState {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return { ...createInitialState(), screen: 'studio' };
+    const parsed = JSON.parse(raw) as GameState;
+    const fresh = createInitialState();
+    const customs = (parsed.library ?? []).filter((skill) => skill.custom);
+    const library = [
+      ...customs,
+      ...fresh.library.map((skill) => {
+        const old = parsed.library?.find((item) => item.id === skill.id);
+        return old ? { ...skill, level: old.level ?? skill.level } : skill;
+      }),
+    ];
+    const sourceBuild = parsed.build?.length === 9 ? parsed.build : fresh.build;
+    const used = new Set<string>();
+    const build = sourceBuild.map((skill) => {
+      const found = library.find((item) => item.id === skill.id) ?? library.find((item) => !used.has(item.icon)) ?? fresh.build[0];
+      if (used.has(found.icon)) {
+        const replacement = library.find((item) => !used.has(item.icon)) ?? found;
+        used.add(replacement.icon);
+        return { ...replacement };
+      }
+      used.add(found.icon);
+      return { ...found, level: skill.level ?? found.level };
+    });
+    return {
+      ...fresh,
+      ...parsed,
+      hue: 'origin',
+      library,
+      build: build.length === 9 ? build : fresh.build,
+      ingots: parsed.ingots ?? fresh.ingots,
+      duelPoints: parsed.duelPoints ?? fresh.duelPoints,
+      inventory: parsed.inventory ?? [],
+      atkBonus: parsed.atkBonus ?? 0,
+      powerBonus: parsed.powerBonus ?? 0,
+      skillPowerBonus: parsed.skillPowerBonus ?? 0,
+      realmExp: parsed.realmExp ?? fresh.realmExp,
+      gear: parsed.gear ?? {},
+      bag: parsed.bag ?? [],
+      campaignCleared: parsed.campaignCleared ?? [],
+      screen: parsed.created ? 'town' : 'studio',
+      lastCombat: parsed.lastCombat ?? null,
+    };
+  } catch {
+    return createInitialState();
+  }
+}
+
+export function saveState(state: GameState): void {
+  const persist = { ...state, screen: state.created ? ('town' as const) : ('studio' as const) };
+  localStorage.setItem(KEY, JSON.stringify(persist));
+}
+
+export function setAppearance(state: GameState, appearance: AppearanceId): GameState {
+  return { ...state, appearance };
+}
+
+export function replaceBuildSlot(state: GameState, index: number, skill: OwnedSkill): GameState {
+  const build = state.build.map((item, i) => (i === index ? { ...skill } : item));
+  return { ...state, build };
+}
+
+export const MASTERS = createMasters();
