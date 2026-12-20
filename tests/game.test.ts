@@ -53,6 +53,7 @@ describe('論劍長歌 core rules', () => {
     const state = createInitialState();
     expect(state.ingots).toBe(120);
     expect(state.duelPoints).toBe(80);
+    expect(state.realmExp).toBe(40);
     expect(state.build).toHaveLength(9);
     expect(state.build.some((s) => s.rarity === 'gold' || s.rarity === 'red')).toBe(true);
     expect(state.build.some((s) => s.level >= 150 || s.rarity === 'mythic')).toBe(true);

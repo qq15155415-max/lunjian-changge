@@ -1,17 +1,17 @@
 :root {
-  --ink: #1a120c;
-  --paper: #f6ead2;
-  --gold: #e8c27a;
-  --crimson: #b42318;
-  --panel: rgba(28, 16, 10, 0.86);
-  --line: rgba(232, 194, 122, 0.5);
-  --rosewood: #3a2116;
-  --lacquer: #1b100c;
+  --ink: #1e1611;
+  --paper: #efe2c6;
+  --gold: #d6b885;
+  --crimson: #8d3a2a;
+  --panel: rgba(40, 30, 23, 0.9);
+  --line: rgba(196, 158, 102, 0.32);
+  --rosewood: #33251b;
+  --lacquer: #281e17;
   font-family: "Songti TC", "Noto Serif TC", "PMingLiU", serif;
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; min-height: 100%; background: #120c09; color: var(--paper); }
+html, body { margin: 0; min-height: 100%; background: #1e1611; color: var(--paper); }
 button, input { font: inherit; }
 button { cursor: pointer; background: transparent; border: 0; color: inherit; padding: 0; }
 img { display: block; max-width: 100%; }
@@ -22,6 +22,8 @@ img { display: block; max-width: 100%; }
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .topbar {
@@ -32,14 +34,14 @@ img { display: block; max-width: 100%; }
   background:
     linear-gradient(180deg, rgba(42, 22, 14, 0.96), rgba(18, 10, 8, 0.88)),
     repeating-linear-gradient(90deg, rgba(255, 220, 160, 0.04) 0 2px, transparent 2px 7px);
-  border-bottom: 2px solid #8a6230;
+  border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
   z-index: 20;
 }
 
 .portrait-btn, .hero-face, .mini-face {
-  border: 2px solid var(--gold);
+  border: 1px solid var(--line);
   border-radius: 50%;
   overflow: hidden;
   padding: 0;
@@ -66,15 +68,15 @@ img { display: block; max-width: 100%; }
   gap: 4px;
   padding: 6px;
   background: linear-gradient(180deg, #2a1810, #120c09);
-  border-top: 2px solid #8a6230;
+  border-top: 1px solid var(--line);
   position: sticky;
   bottom: 0;
   z-index: 20;
 }
 .nav button {
-  border: 1px solid #c9a15b;
+  border: 1px solid var(--line);
   background:
-    linear-gradient(180deg, #7a4a2c, #3a2216 46%, #1a100c);
+    linear-gradient(180deg, #3d2c22, #2a1f18 46%, #1e1611);
   color: #f6ead2;
   padding: 5px 4px 6px;
   border-radius: 4px;
@@ -88,7 +90,7 @@ img { display: block; max-width: 100%; }
     inset 0 -3px 0 rgba(0,0,0,0.38),
     0 2px 0 #0c0806;
 }
-.nav button svg { width: 16px; height: 16px; color: #f0d089; }
+.nav button svg { width: 22px; height: 22px; }
 .nav button.active {
   background: linear-gradient(180deg, #8b2e1c, #5c160f);
   border-color: var(--gold);
@@ -685,7 +687,7 @@ h2, h3 { margin: 0 0 8px; color: #f6ead2; }
 .combat-arena {
   height: 58vh;
   min-height: 280px;
-  margin-bottom: 6px;
+  margin-bottom: 0;
 }
 .silk-banner {
   position: absolute;
@@ -754,9 +756,59 @@ h2, h3 { margin: 0 0 8px; color: #f6ead2; }
   box-shadow: inset 0 0 0 6px rgba(138, 98, 48, 0.45), 0 0 16px rgba(232, 194, 122, 0.25);
   z-index: 1;
 }
-.combat-arena .fighter { bottom: 16%; z-index: 2; }
+.combat-arena .fighter { bottom: 16%; z-index: 5; }
+.combat-arena .buff-col, .combat-arena .move-banner, .combat-arena .skip-btn, .combat-arena .log-toggle { z-index: 6; }
 .combat-arena .fighter-canvas { height: min(32vh, 240px); }
-.combat-arena { background-size: cover; background-position: center 62%; }
+.combat-arena {
+  background-size: cover;
+  background-position: center 62%;
+  border: 0;
+  box-shadow: none;
+}
+.combat-arena::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 28%;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(30, 22, 17, 0.55) 46%, #1e1611);
+  z-index: 3;
+}
+.fighter.striking { animation: leap-strike 1.15s ease-in-out; z-index: 4; }
+.fighter.recoil { animation: hit-recoil 1.15s ease-in-out; }
+.fighter.striking::before {
+  content: "";
+  position: absolute;
+  inset: 18% 10% 20%;
+  background: radial-gradient(circle, rgba(239, 226, 198, 0.18), transparent 70%);
+  filter: blur(2px);
+  pointer-events: none;
+}
+@keyframes leap-strike {
+  0% { transform: translate(0, 0); }
+  38% { transform: translate(42%, -22%); }
+  56% { transform: translate(50%, -4%); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes hit-recoil {
+  0%, 40% { transform: translate(0, 0); }
+  56% { transform: translate(10%, 0); filter: brightness(1.35); }
+  100% { transform: translate(0, 0); }
+}
+.gauge.act > i { background: linear-gradient(90deg, #a67c42, #efe2c6); animation: atb-fill 1.4s ease-in-out infinite; }
+@keyframes atb-fill { 0% { width: 18%; } 70% { width: 100%; } 100% { width: 36%; } }
+.ink-dragon {
+  display: inline-block;
+  width: 28px;
+  height: 16px;
+  margin-right: 6px;
+  vertical-align: middle;
+  background:
+    radial-gradient(circle at 20% 50%, #8d3a2a 0 28%, transparent 30%),
+    linear-gradient(90deg, #8d3a2a, #d6b885 55%, transparent);
+  border-radius: 40% 60% 50% 40%;
+  opacity: 0.9;
+}
 .dmg-pop {
   position: absolute;
   left: 50%;
@@ -825,18 +877,141 @@ h2, h3 { margin: 0 0 8px; color: #f6ead2; }
   padding-bottom: 6px;
 }
 .tray-6 {
+  margin-top: -22px;
+  position: relative;
+  z-index: 4;
+  border: 0;
+  background: linear-gradient(180deg, rgba(30, 22, 17, 0.08), #1e1611 34%, #281e17);
   grid-template-columns: repeat(3, minmax(0, 92px));
   justify-content: center;
   gap: 6px 10px;
-  padding: 6px 8px 4px;
-  background: linear-gradient(180deg, rgba(28, 20, 16, 0.92), rgba(12, 8, 6, 0.96));
-  border: 1px solid #8a6230;
+  padding: 10px 8px 4px;
 }
 .tray-6 .skill-meta { font-size: 11px; margin-top: 2px; }
 .tray-6 .skill-frame { max-height: 72px; }
 
+.town-map,
+.chapter-banner,
+.combat-arena,
+.mini-face img,
+.portrait-btn img,
+.hero-face img,
+.portrait-pick img,
+.hud-face img,
+.looks img {
+  filter: sepia(0.18) saturate(0.84) contrast(0.94) brightness(0.98);
+}
+.fighter-canvas,
+.town-canvas {
+  filter: sepia(0.12) saturate(0.88) contrast(0.96);
+}
+.combat-arena::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(ellipse at center, transparent 52%, rgba(30, 22, 17, 0.38) 100%);
+}
+.town-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 7;
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(40, 28, 18, 0.28) 100%);
+}
+
+.studio-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+.gear-showcase {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.realm-scroll {
+  width: 42px;
+  min-height: 168px;
+  padding: 12px 6px;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  letter-spacing: 4px;
+  color: #5a3a22;
+  background: linear-gradient(180deg, #efe2c6, #d8c3a0);
+  border: 1px solid rgba(196, 158, 102, 0.45);
+  box-shadow: inset 0 0 12px rgba(90, 58, 34, 0.18);
+  font-size: 16px;
+}
+.gear-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.gear-slot {
+  min-height: 64px;
+  padding: 6px;
+  text-align: center;
+  background: #281e17;
+  border: 1px solid var(--line);
+  color: #efe2c6;
+}
+.gear-slot small, .gear-slot em { display: block; color: #d6b885; font-style: normal; font-size: 11px; }
+.gear-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  margin-top: 12px;
+  color: #efe2c6;
+}
+.gear-stats strong { display: block; color: #d6b885; font-size: 22px; }
+.realm-bar {
+  position: relative;
+  height: 16px;
+  margin: 10px 0;
+  background: #281e17;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.realm-bar i { display: block; height: 100%; background: linear-gradient(90deg, #8d6a3a, #d6b885); }
+.realm-bar span {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  font-size: 11px;
+  line-height: 16px;
+  color: #efe2c6;
+}
+.stage-preview, .victory-modal { background: #281e17; }
+.preview-skills { margin: 8px 0; }
+.reward-box {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0;
+  padding: 8px;
+  background: #1e1611;
+  border: 1px solid var(--line);
+  color: #efe2c6;
+}
+.victory-title {
+  text-align: center;
+  font-size: 32px;
+  letter-spacing: 6px;
+  color: #d6b885;
+  margin-bottom: 10px;
+}
+.victory-modal .realm-bar { height: 10px; margin: 8px 0 4px; }
+.victory-modal .realm-bar span {
+  position: static;
+  display: block;
+  margin-top: 6px;
+  line-height: 1.3;
+}
+.fight-btn { letter-spacing: 2px; }
+button:disabled { opacity: 0.45; }
+
 .town-25d {
-  background: #120c09;
+  background: #1e1611;
   display: flex;
   flex-direction: column;
 }

@@ -1,4 +1,4 @@
-import type { AppearanceId, Fighter, OwnedSkill, Rarity, SkillDef, SkillKind, Stats } from './types';
+import type { AppearanceId, Fighter, GearItem, GearSlot, OwnedSkill, Rarity, SkillDef, SkillKind, Stats } from './types';
 import { STORY_CHAPTERS, appearanceForOpponent, chapterBackground, paletteForChapter } from './story';
 import skillManifest from './data/skill-manifest.json';
 
@@ -273,10 +273,57 @@ export const CHAPTERS = STORY_CHAPTERS.map((chapter) => {
   };
 });
 
-export function playerFighter(state: { playerName: string; playerTitle?: string; playerSect: string; appearance: AppearanceId; portrait?: string; hue?: Fighter['hue']; auraStyle?: Fighter['auraStyle']; build: OwnedSkill[]; atkBonus?: number; powerBonus?: number; skillPowerBonus?: number }): Fighter {
+export const REALMS = [
+  { name: '粗通皮毛', need: 0 },
+  { name: '初窺門徑', need: 36 },
+  { name: '登堂入室', need: 96 },
+  { name: '爐火純青', need: 180 },
+  { name: '一代宗師', need: 280 },
+] as const;
+
+export const GEAR_SLOTS: Array<{ id: import('./types').GearSlot; label: string }> = [
+  { id: 'weapon', label: '兵器' },
+  { id: 'armor', label: '衣甲' },
+  { id: 'belt', label: '腰帶' },
+  { id: 'boots', label: '靴' },
+  { id: 'necklace', label: '項鍊' },
+  { id: 'charm', label: '護符' },
+  { id: 'bracer', label: '護手' },
+  { id: 'ring', label: '戒指' },
+];
+
+export function realmFor(exp: number): { name: string; need: number; next: number; progress: number } {
+  let current: { name: string; need: number } = REALMS[0];
+  let next: number = REALMS[1].need;
+  for (let i = 0; i < REALMS.length; i += 1) {
+    if (exp >= REALMS[i].need) {
+      current = REALMS[i];
+      next = REALMS[i + 1]?.need ?? REALMS[i].need + 80;
+    }
+  }
+  const span = Math.max(1, next - current.need);
+  return { name: current.name, need: current.need, next, progress: Math.min(100, Math.round(((exp - current.need) / span) * 100)) };
+}
+
+export function gearBonus(gear: Partial<Record<import('./types').GearSlot, import('./types').GearItem>> | undefined): { atk: number; def: number; hp: number; mp: number; power: number } {
+  const items = Object.values(gear ?? {}).filter(Boolean) as import('./types').GearItem[];
+  const atk = items.reduce((sum, item) => sum + item.atk + item.level * 2, 0);
+  const def = items.reduce((sum, item) => sum + item.def + item.level, 0);
+  const hp = items.reduce((sum, item) => sum + item.hp + item.level * 8, 0);
+  const mp = items.reduce((sum, item) => sum + item.mp + item.level * 3, 0);
+  return { atk, def, hp, mp, power: atk * 4 + def * 3 + Math.round(hp / 8) };
+}
+
+export function starterGear(seed: string): import('./types').GearItem {
+  return { id: `gear-${seed}`, slot: 'weapon', name: '青鋒劍', level: 1, atk: 12, def: 0, hp: 20, mp: 0 };
+}
+
+export function playerFighter(state: { playerName: string; playerTitle?: string; playerSect: string; appearance: AppearanceId; portrait?: string; hue?: Fighter['hue']; auraStyle?: Fighter['auraStyle']; build: OwnedSkill[]; atkBonus?: number; powerBonus?: number; skillPowerBonus?: number; gear?: Partial<Record<import('./types').GearSlot, import('./types').GearItem>> }): Fighter {
   const look = APPEARANCES[state.appearance];
   const skillBonus = 1 + (state.skillPowerBonus ?? 0);
-  const power = 980 + (state.powerBonus ?? 0) + state.build.reduce((sum, s) => sum + Math.round((s.power + Math.round(s.level / 8)) * skillBonus), 0);
+  const gear = gearBonus(state.gear);
+  const power = 980 + (state.powerBonus ?? 0) + gear.power + state.build.reduce((sum, s) => sum + Math.round((s.power + Math.round(s.level / 8)) * skillBonus), 0);
+  const base = statsFor(power, 0);
   return {
     id: 'player',
     name: state.playerName,
@@ -288,7 +335,7 @@ export function playerFighter(state: { playerName: string; playerTitle?: string;
     hue: state.hue || 'origin',
     auraStyle: state.auraStyle || 'jianqi',
     power,
-    stats: { ...statsFor(power, 0), atk: statsFor(power, 0).atk + (state.atkBonus ?? 0) },
+    stats: { ...base, atk: base.atk + (state.atkBonus ?? 0) + gear.atk, def: base.def + gear.def, hp: base.hp + gear.hp, mp: base.mp + gear.mp },
     build: state.build,
     friendship: 0,
     highTier: true,

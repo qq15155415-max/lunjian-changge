@@ -5,7 +5,18 @@ export type Screen = 'town' | 'library' | 'arena' | 'betting' | 'combat' | 'anal
 export type HueId = 'origin' | 'ink' | 'azure' | 'flame' | 'frost' | 'violet' | 'gold' | 'jade';
 export type AuraStyleId = 'jianqi' | 'lotus' | 'violet' | 'taiji' | 'maple' | 'frost';
 export type FrameId = 'jade' | 'bronze' | 'silver' | 'gold' | 'mythic' | 'dragon';
-export type ShopScreen = Screen | 'shop';
+export type GearSlot = 'weapon' | 'armor' | 'belt' | 'boots' | 'necklace' | 'charm' | 'bracer' | 'ring';
+
+export interface GearItem {
+  id: string;
+  slot: GearSlot;
+  name: string;
+  level: number;
+  atk: number;
+  def: number;
+  hp: number;
+  mp: number;
+}
 
 export interface SkillDef {
   id: string;
@@ -130,6 +141,9 @@ export interface GameState {
   atkBonus: number;
   powerBonus: number;
   skillPowerBonus: number;
+  realmExp: number;
+  gear: Partial<Record<GearSlot, GearItem>>;
+  bag: GearItem[];
   build: OwnedSkill[];
   library: OwnedSkill[];
   friendship: Record<string, number>;
