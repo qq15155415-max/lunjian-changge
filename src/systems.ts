@@ -96,6 +96,89 @@ export function gearIcon(slot: string): string {
   return './assets/items/gear_jade.jpg';
 }
 
+export const RARITY_RANK: Record<string, number> = {
+  mythic: 6,
+  red: 5,
+  gold: 4,
+  purple: 3,
+  green: 2,
+  white: 1,
+};
+
+export const PACK_RARITY: Record<PackKind, string> = {
+  chest_copper: 'green',
+  chest_silver: 'purple',
+  chest_gold: 'gold',
+  pill_break: 'red',
+  scroll: 'purple',
+  pill_exp: 'green',
+  iron: 'white',
+  gear: 'green',
+};
+
+export const PACK_TYPE_RANK: Record<PackKind, number> = {
+  chest_gold: 1,
+  chest_silver: 1,
+  chest_copper: 1,
+  pill_break: 2,
+  pill_exp: 2,
+  scroll: 3,
+  iron: 4,
+  gear: 5,
+};
+
+export const GEAR_SLOT_RANK: Record<string, number> = {
+  weapon: 1,
+  armor: 2,
+  belt: 3,
+  boots: 4,
+  necklace: 5,
+  charm: 6,
+  bracer: 7,
+  ring: 8,
+};
+
+export function gearRarity(item: GearItem): string {
+  if (item.rarity) return item.rarity;
+  const enhance = item.enhance ?? 0;
+  if (enhance >= 8) return 'red';
+  if (enhance >= 5) return 'gold';
+  if (enhance >= 3) return 'purple';
+  if (enhance >= 1) return 'green';
+  return 'white';
+}
+
+export function gearPower(item: GearItem): number {
+  return item.atk * 4 + item.def * 3 + Math.round(item.hp / 8) + (item.enhance ?? 0) * 12 + item.level * 2;
+}
+
+export function autoSortInventory(state: GameState): GameState {
+  const stacked = new Map<PackKind, PackItem>();
+  state.pack.forEach((item) => {
+    if (item.kind === 'gear' || item.count <= 0) return;
+    const current = stacked.get(item.kind);
+    if (current) stacked.set(item.kind, { ...current, count: current.count + item.count });
+    else stacked.set(item.kind, { ...item, id: `pack-${item.kind}` });
+  });
+  const pack = [...stacked.values()].sort((a, b) => {
+    const rarity = (RARITY_RANK[PACK_RARITY[b.kind]] ?? 0) - (RARITY_RANK[PACK_RARITY[a.kind]] ?? 0);
+    if (rarity) return rarity;
+    const type = (PACK_TYPE_RANK[a.kind] ?? 9) - (PACK_TYPE_RANK[b.kind] ?? 9);
+    if (type) return type;
+    return b.count - a.count;
+  });
+  const bag = [...state.bag].sort((a, b) => {
+    const rarity = (RARITY_RANK[gearRarity(b)] ?? 0) - (RARITY_RANK[gearRarity(a)] ?? 0);
+    if (rarity) return rarity;
+    const enhance = (b.enhance ?? 0) - (a.enhance ?? 0);
+    if (enhance) return enhance;
+    const power = gearPower(b) - gearPower(a);
+    if (power) return power;
+    return (GEAR_SLOT_RANK[a.slot] ?? 9) - (GEAR_SLOT_RANK[b.slot] ?? 9);
+  });
+  return { ...state, pack, bag };
+}
+
 export const SECT_QUESTS: Array<{ id: SectQuestId; name: string; desc: string; contribution: number; exp: number; silver: number }> = [
   { id: 'drill', name: '演武切磋', desc: '在門派演武場走一趟拳腳。', contribution: 12, exp: 8, silver: 36 },
   { id: 'patrol', name: '山門巡邏', desc: '巡視山門，驅離滋事宵小。', contribution: 10, exp: 6, silver: 28 },

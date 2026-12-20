@@ -23,6 +23,7 @@ import { MERIDIAN_POS, PACK_ICON, gearIcon } from '../src/systems';
 import {
   CLASSIC_SECTS,
   MERIDIANS,
+  autoSortInventory,
   claimIdle,
   completeSectQuest,
   enhanceGear,
@@ -162,5 +163,42 @@ describe('論劍長歌 core rules', () => {
     expect(pending.silver).toBeGreaterThan(0);
     const claimed = claimIdle(idleState, Date.now());
     expect(claimed.silver).toBeGreaterThan(idleState.silver);
+  });
+
+  it('auto-sorts backpack stacks and mixed-rarity unequipped gear', () => {
+    const state = {
+      ...createInitialState(),
+      pack: [
+        { id: 'iron-a', kind: 'iron' as const, name: '玄鐵', count: 2 },
+        { id: 'copper-a', kind: 'chest_copper' as const, name: '銅寶箱', count: 1 },
+        { id: 'scroll-a', kind: 'scroll' as const, name: '武學殘卷', count: 1 },
+        { id: 'gold-a', kind: 'chest_gold' as const, name: '金寶箱', count: 1 },
+        { id: 'iron-b', kind: 'iron' as const, name: '玄鐵', count: 3 },
+        { id: 'break-a', kind: 'pill_break' as const, name: '150級突破丹', count: 1 },
+        { id: 'copper-b', kind: 'chest_copper' as const, name: '銅寶箱', count: 2 },
+        { id: 'empty', kind: 'pill_exp' as const, name: '閱歷丹', count: 0 },
+        { id: 'silver-a', kind: 'chest_silver' as const, name: '銀寶箱', count: 4 },
+      ],
+      bag: [
+        { id: 'ring-1', slot: 'ring' as const, name: '粗鐵戒指', level: 1, enhance: 0, rarity: 'white' as const, atk: 1, def: 1, hp: 4, mp: 0 },
+        { id: 'sword-1', slot: 'weapon' as const, name: '赤霄劍', level: 3, enhance: 6, rarity: 'gold' as const, atk: 20, def: 0, hp: 10, mp: 0 },
+        { id: 'armor-1', slot: 'armor' as const, name: '玄鐵甲', level: 2, enhance: 2, rarity: 'purple' as const, atk: 0, def: 12, hp: 40, mp: 0 },
+        { id: 'sword-2', slot: 'weapon' as const, name: '青鋒劍', level: 1, enhance: 1, rarity: 'green' as const, atk: 12, def: 0, hp: 20, mp: 0 },
+        { id: 'blade-1', slot: 'weapon' as const, name: '血飲刀', level: 4, enhance: 8, rarity: 'red' as const, atk: 24, def: 0, hp: 8, mp: 0 },
+      ],
+    };
+    const sorted = autoSortInventory(state);
+    expect(sorted.pack.map((item) => item.kind)).toEqual([
+      'pill_break',
+      'chest_gold',
+      'chest_silver',
+      'scroll',
+      'chest_copper',
+      'iron',
+    ]);
+    expect(sorted.pack.find((item) => item.kind === 'iron')?.count).toBe(5);
+    expect(sorted.pack.find((item) => item.kind === 'chest_copper')?.count).toBe(3);
+    expect(sorted.pack.some((item) => item.count <= 0)).toBe(false);
+    expect(sorted.bag.map((item) => item.id)).toEqual(['blade-1', 'sword-1', 'armor-1', 'sword-2', 'ring-1']);
   });
 });

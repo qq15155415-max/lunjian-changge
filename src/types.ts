@@ -34,6 +34,7 @@ export interface GearItem {
   name: string;
   level: number;
   enhance: number;
+  rarity?: Rarity;
   atk: number;
   def: number;
   hp: number;

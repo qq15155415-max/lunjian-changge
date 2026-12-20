@@ -28,6 +28,7 @@ import {
   SECT_SHOP,
   gearIcon,
   addPackItem,
+  autoSortInventory,
   buySectGoods,
   claimIdle,
   completeSectQuest,
@@ -84,6 +85,8 @@ let idleTimer: number | null = null;
 let packPick: PackKind | null = null;
 let selectedSectFull = '華山派';
 let itemInspect: { type: 'pack'; kind: PackKind } | { type: 'gear'; slot: GearSlot; bagId?: string } | null = null;
+let packFilter: 'all' | 'consumable' | 'material' | 'gear' = 'all';
+let bagNotice = '';
 
 let townHeroes = pickTownHeroes(masters);
 const PORTRAIT_POOL = PORTRAIT_CHOICES;
@@ -708,20 +711,44 @@ function campaignView(): string {
 }
 
 function backpackView(): string {
+  const consumables = state.pack.filter((item) => item.kind !== 'gear' && item.kind !== 'iron');
+  const materials = state.pack.filter((item) => item.kind === 'iron');
+  const showConsumable = packFilter === 'all' || packFilter === 'consumable';
+  const showMaterial = packFilter === 'all' || packFilter === 'material';
+  const showGear = packFilter === 'all' || packFilter === 'gear';
   return `
     <section class="panel" data-view="backpack">
       ${panelHead('行囊背包', '囊')}
+      <div class="pack-toolbar">
+        <div class="pack-tabs">
+          <button class="${packFilter === 'all' ? 'on' : ''}" data-pack-filter="all">全部</button>
+          <button class="${packFilter === 'consumable' ? 'on' : ''}" data-pack-filter="consumable">寶箱道具</button>
+          <button class="${packFilter === 'material' ? 'on' : ''}" data-pack-filter="material">強化材料</button>
+          <button class="${packFilter === 'gear' ? 'on' : ''}" data-pack-filter="gear">裝備</button>
+        </div>
+        <button class="primary pack-sort" data-act="auto-sort">自動整理</button>
+      </div>
+      ${bagNotice ? `<div class="pack-toast" data-view="pack-toast">${bagNotice}</div>` : ''}
       <p class="muted">銀兩 ${state.silver} · 玄鐵 ${packCount(state, 'iron')} · 點選格子查看詳情。</p>
-      <h3>寶箱與道具</h3>
+      ${showConsumable ? `<h3>寶箱與道具</h3>
       <div class="inv-grid">
-        ${state.pack.filter((item) => item.kind !== 'gear').map((item) => `
+        ${consumables.map((item) => `
           <button class="inv-tile filled rarity-gold" data-pack="${item.kind}">
             <span class="inv-art"><img src="${PACK_ICON[item.kind]}" alt="${item.name}" /><i class="inv-badge">×${item.count}</i></span>
             <em>${item.name}</em>
           </button>
-        `).join('') || '<p class="muted">行囊空空。</p>'}
-      </div>
-      <h3>已裝備</h3>
+        `).join('') || '<p class="muted">沒有寶箱或道具。</p>'}
+      </div>` : ''}
+      ${showMaterial ? `<h3>強化材料</h3>
+      <div class="inv-grid">
+        ${materials.map((item) => `
+          <button class="inv-tile filled rarity-gold" data-pack="${item.kind}">
+            <span class="inv-art"><img src="${PACK_ICON[item.kind]}" alt="${item.name}" /><i class="inv-badge">×${item.count}</i></span>
+            <em>${item.name}</em>
+          </button>
+        `).join('') || '<p class="muted">沒有強化材料。</p>'}
+      </div>` : ''}
+      ${showGear ? `<h3>已裝備</h3>
       <div class="inv-grid">
         ${GEAR_SLOTS.map((slot) => {
           const item = state.gear[slot.id];
@@ -739,7 +766,7 @@ function backpackView(): string {
             <em>${item.name}</em>
           </button>
         `).join('') || '<p class="muted">沒有閒置裝備。</p>'}
-      </div>
+      </div>` : ''}
     </section>
   `;
 }
@@ -1623,6 +1650,19 @@ function bind(): void {
   });
   app!.querySelector('[data-act="upgrade-meridian"]')?.addEventListener('click', () => {
     state = upgradeMeridian(state, selectedMeridian);
+    persist();
+    render();
+  });
+  app!.querySelectorAll<HTMLElement>('[data-pack-filter]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const next = el.dataset.packFilter;
+      packFilter = next === 'consumable' || next === 'material' || next === 'gear' ? next : 'all';
+      render();
+    });
+  });
+  app!.querySelector('[data-act="auto-sort"]')?.addEventListener('click', () => {
+    state = autoSortInventory(state);
+    bagNotice = '已自動整理行囊：依品質、類別與戰力排列';
     persist();
     render();
   });
