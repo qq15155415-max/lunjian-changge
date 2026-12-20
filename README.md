@@ -1,1 +1,27 @@
-# lunjian-changge
+# 論劍長歌
+
+原創繁體中文武俠論劍網頁遊戲。玩家在互動江湖城鎮行走，以九宮配招編排武學，登上華山擂台與四十八位高手對決，並可助威押注、查看戰鬥解析。
+
+線上遊玩（合併至 `main` 並啟用 GitHub Pages 後）：[https://qq15155415-max.github.io/lunjian-changge/](https://qq15155415-max.github.io/lunjian-changge/)
+
+## 遊玩
+
+```bash
+npm install
+npm run dev
+```
+
+支援電腦與手機直向畫面。進度與人物外觀會自動存於瀏覽器本機。
+
+## 系統
+
+- 互動江湖城鎮：地標、遊俠、茶樓動態與江湖互動
+- 九宮配招、武庫、六階武學品階與一百五十級動態武學
+- 易容創角：俠名、稱號、頭像庫、體型、配色、真氣與頭像框
+- 六十幀衣袂飄動的全身戰鬥立繪，左右對陣自動面向彼此
+- 六章江湖歷練主線，地圖與對手皆不重複
+- 華山論劍、助威押注與戰鬥解析
+
+## GitHub Pages
+
+Vite 使用相對路徑 `base: './'`，可部署於子路徑 `/lunjian-changge/`。推送到 `main` 後，`.github/workflows/deploy.yml` 會建置並以 `actions/upload-pages-artifact@v3` 與 `actions/deploy-pages@v4` 發佈 `dist/`。
