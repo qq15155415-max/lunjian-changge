@@ -19,7 +19,8 @@ import {
 } from './data';
 import { currencyBadge, silverIcon } from './currency';
 import { resolveSkillCue } from './combatVfx';
-import { bindAudioUnlock, isAudioEnabled, playSkillCast, playVictoryGong, stopVoice, toggleAudio } from './audio/wuxiaAudio';
+import { bindAudioUnlock, isAudioEnabled, playSkillCast, playVictoryGong, toggleAudio } from './audio/wuxiaAudio';
+import { livingFighterHtml } from './components/LivingFighter';
 import { mountSkillVfx, unmountSkillVfx } from './vfxMount';
 import {
   CLASSIC_SECTS,
@@ -52,9 +53,8 @@ import {
 import { PORTRAIT_CHOICES } from './story';
 import { counterBanner, oddsFor, simulateCombat } from './combat';
 import { MASTERS, loadState, saveState } from './state';
-import { mountFighterCanvases } from './fighterMount';
 import { TOWN_LANDMARKS, clampToPlaza, depthScale, spawnActors, stepActors, type TownActor } from './town25d';
-import { drawAirMotes, drawDust, drawLivingSprite, makeAirMotes, stepAirMotes } from './spriteMesh';
+import { drawAirMotes, makeAirMotes, stepAirMotes } from './spriteMesh';
 import type { AppearanceId, AuraStyleId, BetMatch, ChestReward, CombatRound, Fighter, FrameId, GameState, GearSlot, MeridianId, OwnedSkill, PackKind, Screen, SectQuestId } from './types';
 
 const app = document.querySelector<HTMLDivElement>('#app');
@@ -213,7 +213,7 @@ function topbar(): string {
         <span>${p.sect} · 戰力 ${p.power}</span>
       </div>
       <button class="dress-pill" data-act="studio">易容</button>
-      <button class="audio-toggle ${isAudioEnabled() ? '' : 'off'}" data-act="toggle-audio" title="${isAudioEnabled() ? '關閉配音與音效' : '開啟配音與音效'}" aria-label="${isAudioEnabled() ? '關閉配音與音效' : '開啟配音與音效'}">${isAudioEnabled() ? '🔊' : '🔇'}</button>
+      <button class="audio-toggle ${isAudioEnabled() ? '' : 'off'}" data-act="toggle-audio" title="${isAudioEnabled() ? '關閉音效' : '開啟音效'}" aria-label="${isAudioEnabled() ? '關閉音效' : '開啟音效'}">${isAudioEnabled() ? '🔊' : '🔇'}</button>
       <div class="res">
         <div class="res-row">${currencyBadge('silver', state.silver)}${currencyBadge('ingot', state.ingots)}</div>
         <div class="res-row res-sub">論劍點數 ${state.duelPoints} · 聲望 ${state.fame}</div>
@@ -271,7 +271,15 @@ function townView(): string {
         ${townActors.map((actor) => `
           <button class="town-actor ${actor.npc ? 'npc' : 'hero'} ${actor.walking ? 'walking' : ''}" data-actor="${actor.id}" style="left:${actor.x}%;top:${actor.y}%;z-index:${20 + Math.round(actor.y)}">
             ${speaker && actor.id === speaker.id ? `<span class="bubble">${TOWN_LINES[speechTick % TOWN_LINES.length]}</span>` : ''}
-            <canvas class="town-canvas" data-town-canvas="${actor.id}" data-sprite="${actor.sprite}" width="88" height="114" aria-label="${actor.name}" style="filter:${actor.filter};transform:scale(${(depthScale(actor.y) * actor.scale).toFixed(3)})"></canvas>
+            ${livingFighterHtml({
+              src: actor.sprite,
+              facing: actor.facing,
+              pose: actor.walking ? 'walk' : 'idle',
+              alt: actor.name,
+              scale: depthScale(actor.y) * actor.scale,
+              filter: actor.filter,
+              className: 'town-sprite',
+            })}
             <span class="nameplate">${actor.name}</span>
           </button>
         `).join('')}
@@ -422,18 +430,31 @@ function bettingView(): string {
   `;
 }
 
+function combatMp(side: 'left' | 'right'): number {
+  const result = state.lastCombat;
+  const fighter = side === 'left' ? (result?.left ?? player()) : (result?.right ?? currentFoe);
+  const spent = playedRounds().filter((round) => round.actor === side).length * 8;
+  return Math.max(0, fighter.stats.mp - spent);
+}
+
 function fighterBlock(fighter: Fighter, side: 'left' | 'right'): string {
   const facing = side === 'left' ? 'right' : 'left';
-  const trigger = side === 'left' ? combatTrigger : combatTrigger === 'dash' ? 'hit' : combatTrigger;
   const last = currentCombatRound();
-  const hit = last && last.damage > 0 && ((side === 'left' && last.actor === 'right') || (side === 'right' && last.actor === 'left'));
-  const status = last?.crit ? '暴擊' : fighter.auraStyle === 'frost' ? '冰封' : fighter.auraStyle === 'lotus' ? '提氣' : '破招';
+  const acting = Boolean(last) && combatTrigger !== 'idle';
+  const attacking = acting && last?.actor === side;
+  const hit = Boolean(acting && last && last.damage > 0 && last.actor !== side);
+  const pose = attacking ? 'attack' : hit ? 'hit' : 'idle';
   return `
-    <div class="fighter ${side} ${combatTrigger === 'dash' && side === 'left' ? 'striking' : ''} ${combatTrigger === 'dash' && side === 'right' ? 'recoil' : ''}" data-side="${side}" data-appearance="${fighter.appearance}">
+    <div class="fighter ${side} ${attacking ? 'striking' : ''} ${hit ? 'recoil' : ''}" data-side="${side}" data-appearance="${fighter.appearance}">
       ${hit && last ? `<div class="dmg-pop ${last.crit ? 'crit' : ''}">-${last.damage}${last.crit ? '<em>暴擊!</em>' : ''}</div>` : ''}
-      <div class="status-pop">${status}</div>
-      <div class="fighter-canvas-host" data-fighter-canvas data-src="${APPEARANCES[fighter.appearance].sprite}" data-facing="${facing}" data-aura="${fighter.auraStyle}" data-hue="${fighter.filter}" data-ring="${fighter.aura}" data-slash="${fighter.slash}" data-trigger="${trigger}" data-high="${fighter.highTier ? '1' : '0'}" data-w="200" data-h="250" style="transform:scale(${fighter.spriteScale})"></div>
-      <div class="fighter-name">${fighter.name}</div>
+      ${livingFighterHtml({
+        src: APPEARANCES[fighter.appearance].sprite,
+        facing,
+        pose,
+        alt: fighter.name,
+        scale: 1,
+        filter: fighter.filter,
+      })}
     </div>
   `;
 }
@@ -441,59 +462,74 @@ function fighterBlock(fighter: Fighter, side: 'left' | 'right'): string {
 function hudSide(fighter: Fighter, side: 'left' | 'right'): string {
   const hp = combatHp(side);
   const maxHp = fighter.stats.hp;
-  const qi = fighter.stats.mp;
+  const mp = combatMp(side);
+  const maxMp = fighter.stats.mp;
+  const atb = combatTrigger === 'idle' ? 38 : 100;
   return `
     <div class="hud-side ${side}">
-      <div class="hud-face"><img src="${fighter.portrait}" alt="${fighter.name}" /></div>
+      <div class="hud-face-wrap">
+        <div class="hud-face"><img src="${fighter.portrait}" alt="${fighter.name}" /></div>
+      </div>
       <div class="hud-bars">
-        <div class="hud-name">${fighter.name}</div>
         <div class="gauge hp" title="生命"><i style="width:${Math.max(0, (hp / maxHp) * 100)}%"></i><span>${hp}/${maxHp}</span></div>
-        <div class="gauge qi" title="內力"><i style="width:100%"></i><span>${qi}/${qi}</span></div>
-        <div class="gauge act" title="聚氣"><i style="width:${combatTrigger === 'dash' ? 100 : 62}%"></i><span>聚氣</span></div>
+        <div class="gauge qi" title="內力"><i style="width:${Math.max(0, (mp / maxMp) * 100)}%"></i><span>${mp}/${maxMp}</span></div>
+        <div class="gauge act" title="聚氣"><i style="width:${atb}%"></i></div>
       </div>
     </div>
   `;
+}
+
+function combatTrayHtml(castingId?: string): string {
+  const numerals = ['一', '二', '三', '四', '五', '六'];
+  return Array.from({ length: 6 }, (_, index) => {
+    const skill = state.build[index];
+    if (!skill) {
+      return `
+        <div class="skill-card empty-slot" data-slot="${index}">
+          <div class="skill-frame walnut"><b>${numerals[index]}</b><em>普通攻擊</em></div>
+          <div class="skill-meta">普通攻擊</div>
+        </div>
+      `;
+    }
+    return skillHtml(skill, false, { casting: castingId === skill.id });
+  }).join('');
 }
 
 function combatView(): string {
   const result = state.lastCombat;
   const left = result?.left ?? player();
   const right = result?.right ?? currentFoe;
-  const tray = state.build.slice(0, 6);
   const last = currentCombatRound();
   const roundNo = last?.round ?? 1;
-  const cue = last ? resolveSkillCue({ id: last.skillId, name: last.skillName }) : null;
+  const cue = last && combatTrigger !== 'idle' ? resolveSkillCue({ id: last.skillId, name: last.skillName }) : null;
   const chapter = CHAPTERS.find((c) => c.id === right.chapterId) ?? CHAPTERS.find((c) => {
     const foeIndex = masters.findIndex((m) => m.id === right.id);
     return foeIndex >= c.start && foeIndex < c.start + c.count;
   }) ?? CHAPTERS[5];
-  const leftBuffs = [
-    ['提', Math.max(1, Math.round(left.stats.qi / 20))],
-    ['破', result?.rounds.filter((round) => round.actor === 'left' && round.crit).length ?? 0],
-    ['傷', result?.rounds.filter((round) => round.actor === 'right' && round.damage > 0).length ?? 0],
-  ];
-  const rightBuffs = [
-    ['盲', right.stats.dodge > 20 ? 1 : 0],
-    ['封', result?.rounds.filter((round) => round.damage === 0).length ?? 0],
-    ['流', Math.max(1, Math.round(right.stats.combo / 8))],
-  ];
+  const modeLabel = right.chapterId ? '劇情對戰' : '江湖切磋';
+  const shaking = Boolean(last && last.damage > 0 && combatTrigger !== 'idle');
   return `
-    <section class="panel combat-panel" data-view="combat" style="background-image:linear-gradient(180deg, ${chapter.tint}, rgba(16,10,8,0.94)), url('${chapter.map}')">
+    <section class="combat-panel" data-view="combat">
+      <div class="combat-ribbon">${modeLabel}</div>
+      <button class="audio-toggle combat-audio ${isAudioEnabled() ? '' : 'off'}" data-act="toggle-audio" title="${isAudioEnabled() ? '關閉音效' : '開啟音效'}" aria-label="${isAudioEnabled() ? '關閉音效' : '開啟音效'}">${isAudioEnabled() ? '🔊' : '🔇'}</button>
       <div class="vs-hud">
         ${hudSide(left, 'left')}
-        <div class="round-diamond"><b>${roundNo}</b><small>回合</small></div>
+        <div class="round-diamond"><b>${roundNo}</b></div>
         ${hudSide(right, 'right')}
       </div>
-      <div class="arena combat-arena" style="background-image:url('${chapter.map}')">
+      <div class="arena combat-arena ${shaking ? 'arena-shake' : ''}" style="background-image:url('${chapter.map}')">
         <canvas class="combat-fx combat-fx-back" data-combat-fx-back></canvas>
-        <div class="buff-col left">${leftBuffs.map(([label, count]) => `<span class="buff-badge">${label}<i>${count}</i></span>`).join('')}</div>
-        <div class="buff-col right">${rightBuffs.map(([label, count]) => `<span class="buff-badge">${label}<i>${count}</i></span>`).join('')}</div>
         ${fighterBlock(left, 'left')}
         ${fighterBlock(right, 'right')}
-        ${last ? `<div class="move-banner"><i class="ink-dragon" aria-hidden="true"></i>『${last.skillName}』</div>` : ''}
-        ${cue && last ? `<div class="sig-vfx-host" data-skill-vfx-host data-motif="${cue.motif}" data-side="${last.actor}" data-skill-name="${last.skillName}"></div>` : ''}
-        <button class="skip-btn" data-act="to-analytics">跳過</button>
-        <button class="log-toggle" data-act="toggle-log" aria-label="戰鬥紀錄">卷</button>
+        ${cue && last ? `<div class="sig-vfx-host" data-skill-vfx-host data-painted="${cue.painted}" data-side="${last.actor}" data-skill-name="${last.skillName}"></div>` : ''}
+        ${last && combatTrigger !== 'idle' ? `<div class="move-banner"><i class="ink-dragon" aria-hidden="true"></i>${last.skillName}</div>` : ''}
+        <div class="ink-seam" aria-hidden="true">
+          <svg viewBox="0 0 390 54" preserveAspectRatio="none">
+            <path d="M0 30 C28 10 54 42 86 24 C118 8 146 40 180 22 C214 6 246 38 280 20 C314 4 348 36 390 18 L390 54 L0 54 Z" fill="#16100c"/>
+            <path d="M0 34 C36 18 62 44 98 28 C132 14 164 42 198 26 C236 10 268 40 308 24 C340 12 364 34 390 22" fill="none" stroke="rgba(214,184,133,0.18)" stroke-width="1.4"/>
+          </svg>
+        </div>
+        <button class="skip-btn" data-act="to-analytics" aria-label="跳過"><span>跳過</span></button>
         <canvas class="combat-fx combat-fx-front" data-combat-fx-front></canvas>
       </div>
       ${combatLogOpen ? `<div class="timeline log-drawer">
@@ -501,7 +537,7 @@ function combatView(): string {
         ${(result?.rounds ?? []).map((r) => `<p>${r.text}</p>`).join('') || '<p class="muted">雙方抱拳，論劍開始。</p>'}
       </div>` : ''}
       <div class="tray tray-6">
-        ${tray.map((s) => skillHtml(s, false, { casting: last?.skillId === s.id })).join('')}
+        ${combatTrayHtml(last && combatTrigger !== 'idle' ? last.skillId : undefined)}
       </div>
     </section>
   `;
@@ -629,7 +665,7 @@ function gearPanel(): string {
         <button class="ghost" data-screen="backpack">背包</button>
       </div>
       <div class="gear-showcase">
-        <div class="fighter-canvas-host" data-fighter-canvas data-src="${APPEARANCES[state.appearance].sprite}" data-facing="${facing}" data-aura="${state.auraStyle}" data-hue="none" data-slash="${APPEARANCES[state.appearance].slash}" data-trigger="idle" data-high="1" data-w="200" data-h="260"></div>
+        ${livingFighterHtml({ src: APPEARANCES[state.appearance].sprite, facing, pose: 'idle', alt: state.playerName, className: 'studio-sprite' })}
         <div class="realm-scroll">
           <span>${realm.name}</span>
         </div>
@@ -666,7 +702,7 @@ function studioView(): string {
       ${panelHead('易容創角', '易')}
       <p class="muted">每位玩家都能創出獨一無二的江湖人物，設定會存於本機。</p>
       <div class="studio-preview">
-        <div class="fighter-canvas-host" data-fighter-canvas data-src="${APPEARANCES[studioDraft.appearance].sprite}" data-facing="${facing}" data-aura="${studioDraft.auraStyle}" data-hue="none" data-ring="${APPEARANCES[studioDraft.appearance].aura}" data-slash="${APPEARANCES[studioDraft.appearance].slash}" data-trigger="idle" data-high="1" data-w="220" data-h="280"></div>
+        ${livingFighterHtml({ src: APPEARANCES[studioDraft.appearance].sprite, facing, pose: 'idle', alt: studioDraft.name, className: 'studio-sprite' })}
         <div class="mini-face frame-${studioDraft.frame}" style="width:72px;height:72px"><img src="${studioDraft.portrait}" alt="頭像預覽" onerror="this.style.display='none'" /></div>
       </div>
       <label>俠名 <input id="studio-name" maxlength="8" value="${studioDraft.name}" /></label>
@@ -1063,9 +1099,9 @@ function render(): void {
   if (state.screen === 'campaign') body = campaignView();
   if (state.screen === 'backpack') body = backpackView();
   if (state.screen === 'sect') body = sectView();
-  app!.innerHTML = `<div class="shell">${topbar()}${body}${nav()}${modalHtml()}</div>`;
+  const combatScreen = state.screen === 'combat' && !victoryOpen;
+  app!.innerHTML = `<div class="shell ${combatScreen ? 'combat-shell' : ''}">${combatScreen ? '' : topbar()}${body}${combatScreen ? '' : nav()}${modalHtml()}</div>`;
   bind();
-  mountFighterCanvases(app!);
   mountSkillVfx(app!);
   startTownLoop();
   startCombatLoop();
@@ -1135,16 +1171,6 @@ function buyShopItem(id: string): void {
   render();
 }
 
-const townSprites = new Map<string, HTMLImageElement>();
-function townSprite(src: string): HTMLImageElement {
-  const cached = townSprites.get(src);
-  if (cached) return cached;
-  const image = new Image();
-  image.src = src;
-  townSprites.set(src, image);
-  return image;
-}
-
 function startTownLoop(): void {
   if (townLoop) cancelAnimationFrame(townLoop);
   if (state.screen !== 'town') return;
@@ -1168,24 +1194,13 @@ function startTownLoop(): void {
       el.style.top = `${actor.y}%`;
       el.style.zIndex = String(20 + Math.round(actor.y));
       el.classList.toggle('walking', actor.walking);
-      const canvas = el.querySelector<HTMLCanvasElement>('[data-town-canvas]');
-      const ctx2 = canvas?.getContext('2d');
-      if (!canvas || !ctx2) return;
-      canvas.style.transform = `scale(${(depthScale(actor.y) * actor.scale).toFixed(3)})`;
-      const image = townSprite(actor.sprite);
-      ctx2.clearRect(0, 0, canvas.width, canvas.height);
-      if (image.complete && image.naturalWidth > 0) {
-        drawLivingSprite(ctx2, image, canvas.width, canvas.height, {
-          facing: actor.facing,
-          t: time,
-          phase: actor.phase,
-          walking: actor.walking,
-          emote: actor.emote,
-          lookDir: actor.lookDir,
-          vx: actor.vx,
-        });
-        drawDust(ctx2, actor.dust, canvas.width, canvas.height);
-      }
+      const sprite = el.querySelector<HTMLElement>('[data-living-fighter]');
+      if (!sprite) return;
+      sprite.classList.toggle('face-left', actor.facing === 'left');
+      sprite.classList.toggle('face-right', actor.facing === 'right');
+      sprite.classList.toggle('pose-walk', actor.walking);
+      sprite.classList.toggle('pose-idle', !actor.walking);
+      sprite.style.setProperty('--fighter-scale', String(depthScale(actor.y) * actor.scale));
     });
     const hero = townActors.find((actor) => actor.id === 'player');
     if (hero && !hero.walking && pendingNpc) {
@@ -1292,7 +1307,6 @@ function creditVictory(foe: Fighter, firstClear: boolean): void {
 function stopCombatPlayback(): void {
   if (combatStrikeTimer) window.clearTimeout(combatStrikeTimer);
   combatStrikeTimer = null;
-  stopVoice();
 }
 
 function finishCombat(foe: Fighter, result: NonNullable<GameState['lastCombat']>): void {
@@ -1313,15 +1327,15 @@ function playCombatStep(foe: Fighter, result: NonNullable<GameState['lastCombat'
   liveRound += 1;
   const round = result.rounds[liveRound - 1];
   if (round) {
-    combatTrigger = round.actor === 'left' ? 'dash' : 'hit';
+    combatTrigger = 'dash';
     playSkillCast({ id: round.skillId, name: round.skillName }, { crit: round.crit, hit: round.damage > 0 });
   }
   render();
   if (liveRound >= result.rounds.length) {
-    combatStrikeTimer = window.setTimeout(() => finishCombat(foe, result), 860);
+    combatStrikeTimer = window.setTimeout(() => finishCombat(foe, result), 980);
     return;
   }
-  combatStrikeTimer = window.setTimeout(() => playCombatStep(foe, result), 780);
+  combatStrikeTimer = window.setTimeout(() => playCombatStep(foe, result), 920);
 }
 
 function startFight(foe: Fighter): void {
@@ -1335,7 +1349,7 @@ function startFight(foe: Fighter): void {
   persist();
   stopCombatPlayback();
   render();
-  combatStrikeTimer = window.setTimeout(() => playCombatStep(foe, result), 220);
+  combatStrikeTimer = window.setTimeout(() => playCombatStep(foe, result), 780);
 }
 
 function bind(): void {

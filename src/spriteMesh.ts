@@ -79,25 +79,18 @@ export function drawLivingSprite(
     t,
     phase = 0,
     walking = false,
-    attacking = false,
     hit = 0,
     emote = 'none',
     lookDir = 0,
-    vx = 0,
     leap = 0,
   } = options;
   const drawH = height - 16;
   const drawW = drawH * (image.naturalWidth / Math.max(1, image.naturalHeight));
   const hop = walking ? Math.abs(Math.sin(t * 9 + phase)) * 3.6 : 0;
-  const breath = Math.sin(t * 2.6 + phase) * 1.15;
-  const bounce = hop + breath + leap * 7;
-  const twist = Math.sin(t * 1.7 + phase) * (walking ? 0.045 : 0.028) + (facing === 'right' ? 0.02 : -0.02);
+  const breath = Math.sin(t * 2.6 + phase);
+  const bounce = hop + breath * 1.15 + leap * 7;
   const lean = walking ? (facing === 'right' ? 4.2 : -4.2) : emote === 'bow' ? 8 : emote === 'flourish' ? Math.sin(t * 8) * 5 : lookDir * 2.4;
-  const wind = walking || attacking ? 1.7 : 1.15;
-  const windDir = vx === 0 ? (facing === 'right' ? -1 : 1) : vx > 0 ? -1 : 1;
-  const stripPx = 2.4;
-  const strips = Math.max(24, Math.round(drawH / stripPx));
-  const sliceH = image.naturalHeight / strips;
+  const scaleY = 0.99 + (breath * 0.5 + 0.5) * 0.025;
   const baseX = (width - drawW) / 2;
   const baseY = 7 - bounce;
 
@@ -106,63 +99,15 @@ export function drawLivingSprite(
   ctx.save();
   ctx.translate(width / 2, height - 11);
   ctx.rotate((lean * Math.PI) / 180);
-  ctx.transform(1, 0, twist, 1, 0, 0);
-  ctx.scale(1 - Math.abs(twist) * 0.35, 1);
   ctx.translate(-width / 2, -(height - 11));
   if (facing === 'left') {
     ctx.translate(width, 0);
     ctx.scale(-1, 1);
   }
   if (hit > 0.2) ctx.filter = 'brightness(1.35)';
-
-  for (let i = 0; i < strips; i += 1) {
-    const yNorm = i / strips;
-    const sy = i * sliceH;
-    let dx = 0;
-    let dy = baseY + (i / strips) * drawH;
-    let scaleY = 1;
-
-    if (yNorm < 0.22) {
-      dx = Math.sin(t * 4.2 + phase + yNorm * 3) * (2.2 + (walking ? 1.5 : 0)) * wind;
-      dx += windDir * Math.sin(t * 5.4 + phase) * 1.1;
-    } else if (yNorm < 0.58) {
-      scaleY = 1 + 0.022 * Math.sin(t * 2.6 + phase);
-      dx = Math.sin(t * 2.8 + phase) * 1.15 + Math.sin(t * 6.2 + yNorm * 8) * 0.75 * wind;
-      dy -= (scaleY - 1) * 10;
-    } else if (yNorm < 0.84) {
-      const amp = (2.4 + yNorm * 3.6) * wind;
-      dx = amp * Math.sin(t * 5.0 - yNorm * 14 + phase) + windDir * amp * 0.35;
-    } else {
-      dx = windDir * Math.sin(t * 6.1 - yNorm * 10 + phase) * 2.2 * wind;
-    }
-
-    if (emote === 'flourish' && yNorm > 0.18 && yNorm < 0.48) {
-      dx += Math.sin(t * 9 + phase) * 3.2;
-    }
-
-    if (walking && yNorm > 0.65) {
-      const stride = Math.sin(t * 9 + phase);
-      const lift = Math.max(0, Math.sin(t * 9 + phase + (yNorm > 0.86 ? 0 : Math.PI))) * 2.8;
-      const leftDx = dx - stride * 3.6;
-      const rightDx = dx + stride * 3.6;
-      const half = image.naturalWidth / 2;
-      ctx.drawImage(image, 0, sy, half, sliceH + 1, baseX + leftDx, dy - lift, drawW / 2, drawH / strips + 0.8);
-      ctx.drawImage(image, half, sy, half, sliceH + 1, baseX + drawW / 2 + rightDx, dy - (2.6 - lift), drawW / 2, drawH / strips + 0.8);
-      continue;
-    }
-
-    ctx.drawImage(
-      image,
-      0,
-      sy,
-      image.naturalWidth,
-      sliceH + 1,
-      baseX + dx,
-      dy,
-      drawW,
-      (drawH / strips) * scaleY + 0.8,
-    );
-  }
+  ctx.translate(baseX + drawW / 2, baseY + drawH);
+  ctx.scale(1, scaleY);
+  ctx.drawImage(image, -drawW / 2, -drawH, drawW, drawH);
   ctx.restore();
   applyRimLight(ctx, width, height);
 }

@@ -21,6 +21,11 @@ import { PORTRAIT_CHOICES, STORY_CHAPTERS } from '../src/story';
 import { MIN_SEPARATION, depthScale, spawnActors } from '../src/town25d';
 import { currencyBadge, ingotIcon, silverIcon } from '../src/currency';
 import { resolveSkillCue } from '../src/combatVfx';
+import audioSrc from '../src/audio/wuxiaAudio.ts?raw';
+import meshSrc from '../src/spriteMesh.ts?raw';
+import livingSrc from '../src/components/LivingFighter.ts?raw';
+import cssSrc from '../src/styles.css?raw';
+import mainSrc from '../src/main.ts?raw';
 import { MERIDIAN_POS, PACK_ICON, gearIcon } from '../src/systems';
 import {
   CLASSIC_SECTS,
@@ -250,30 +255,43 @@ describe('論劍長歌 core rules', () => {
     expect(ingotIcon()).toContain('ingot-icon');
   });
 
-  it('maps all 40 skills to a VFX motif and a Mandarin battle callout', () => {
+  it('maps all 40 skills onto the six painted additive VFX sprites', () => {
     expect(SKILL_CATALOG).toHaveLength(40);
-    const motifs = SKILL_CATALOG.map((skill) => resolveSkillCue(skill));
-    expect(motifs.every((cue) => cue.motif && cue.voice && cue.sfx)).toBe(true);
-    expect(new Set(motifs.map((cue) => cue.motif)).size).toBeGreaterThanOrEqual(36);
+    const cues = SKILL_CATALOG.map((skill) => resolveSkillCue(skill));
+    expect(cues.every((cue) => cue.painted && cue.src.includes('/assets/vfx/vfx_') && cue.sfx)).toBe(true);
+    expect(new Set(cues.map((cue) => cue.painted)).size).toBe(6);
     expect(resolveSkillCue({ id: 'sk-09', name: '降龍十八掌', kind: 'fist' })).toMatchObject({
-      motif: 'dragon_palm',
-      voice: '亢龍有悔，降龍十八掌！',
+      painted: 'dragon',
+      src: './assets/vfx/vfx_dragon_palm.jpg',
       signature: true,
     });
-    expect(resolveSkillCue({ id: 'sk-13', name: '獨孤九劍', kind: 'sword' }).voice).toBe('獨孤九劍，破！');
-    expect(resolveSkillCue({ id: 'sk-25', name: '六脈神劍', kind: 'qimen' }).voice).toBe('六脈神劍，劍氣縱橫！');
-    expect(resolveSkillCue({ name: '如來神掌', kind: 'fist' }).motif).toBe('buddha_palm');
-    expect(resolveSkillCue({ id: 'sk-31', name: '吸星大法', kind: 'neigong' }).voice).toBe('吸星大法，納為己用！');
-    expect(resolveSkillCue({ id: 'sk-14', name: '太極劍法', kind: 'sword' }).motif).toBe('taiji_array');
-    expect(resolveSkillCue({ id: 'sk-23', name: '暴雨梨花針', kind: 'qimen' }).motif).toBe('needle_rain');
-    expect(resolveSkillCue({ id: 'sk-18', name: '血刀大法', kind: 'blade' }).motif).toBe('crimson_slash');
-    expect(resolveSkillCue({ id: 'sk-29', name: '紫霞神功', kind: 'neigong' }).motif).toBe('purple_aura');
-    expect(resolveSkillCue({ id: 'sk-35', name: '乾坤大挪移', kind: 'guard' }).motif).toBe('bagua_reflect');
-    expect(resolveSkillCue({ id: 'sk-30', name: '易筋經', kind: 'neigong' }).motif).toBe('golden_bell');
-    expect(resolveSkillCue({ id: 'sk-32', name: '凌波微步', kind: 'qinggong' }).motif).toBe('ink_afterimage');
-    expect(resolveSkillCue({ id: 'sk-22', name: '打狗棒法', kind: 'qimen' }).motif).toBe('bamboo_staff_ring');
-    expect(resolveSkillCue({ name: '天山折梅手', kind: 'fist' }).motif).toBe('frost_plum_blossom');
-    expect(resolveSkillCue({ id: 'sk-15', name: '辟邪劍法', kind: 'sword' }).motif).toBe('crimson_phantom_thrust');
-    expect(resolveSkillCue({ id: 'sk-02', name: '劍法', kind: 'sword' }).voice).toBe('接我這招，劍法！');
+    expect(resolveSkillCue({ id: 'sk-13', name: '獨孤九劍', kind: 'sword' }).painted).toBe('sword');
+    expect(resolveSkillCue({ id: 'sk-25', name: '六脈神劍', kind: 'qimen' }).painted).toBe('sword');
+    expect(resolveSkillCue({ name: '如來神掌', kind: 'fist' }).painted).toBe('buddha');
+    expect(resolveSkillCue({ name: '太祖長拳', kind: 'fist' }).painted).toBe('buddha');
+    expect(resolveSkillCue({ id: 'sk-10', name: '黯然銷魂掌', kind: 'fist' }).painted).toBe('buddha');
+    expect(resolveSkillCue({ id: 'sk-31', name: '吸星大法', kind: 'neigong' }).painted).toBe('vortex');
+    expect(resolveSkillCue({ id: 'sk-14', name: '太極劍法', kind: 'sword' }).painted).toBe('taiji');
+    expect(resolveSkillCue({ id: 'sk-23', name: '暴雨梨花針', kind: 'qimen' }).painted).toBe('vortex');
+    expect(resolveSkillCue({ id: 'sk-18', name: '血刀大法', kind: 'blade' }).painted).toBe('crimson');
+    expect(resolveSkillCue({ name: '九陰白骨爪', kind: 'qimen' }).painted).toBe('crimson');
+    expect(resolveSkillCue({ id: 'sk-19', name: '胡家刀法', kind: 'blade' }).painted).toBe('crimson');
+    expect(resolveSkillCue({ id: 'sk-29', name: '紫霞神功', kind: 'neigong' }).painted).toBe('vortex');
+    expect(resolveSkillCue({ id: 'sk-35', name: '乾坤大挪移', kind: 'guard' }).painted).toBe('taiji');
+    expect(resolveSkillCue({ id: 'sk-30', name: '易筋經', kind: 'neigong' }).painted).toBe('taiji');
+    expect(resolveSkillCue({ id: 'sk-32', name: '凌波微步', kind: 'qinggong' }).painted).toBe('taiji');
+    expect(resolveSkillCue({ id: 'sk-28', name: '北冥神功', kind: 'neigong' }).painted).toBe('vortex');
+    expect(resolveSkillCue({ id: 'sk-15', name: '辟邪劍法', kind: 'sword' }).painted).toBe('sword');
+  });
+
+  it('keeps combat and town fighters intact and never uses browser TTS', () => {
+    expect(audioSrc).not.toMatch(/speechSynthesis|SpeechSynthesisUtterance/);
+    expect(meshSrc).not.toMatch(/sliceH|strips/);
+    expect(livingSrc).toContain('sprite-intact');
+    expect(livingSrc).not.toMatch(/clip-path/);
+    expect(cssSrc).not.toMatch(/clip-path/);
+    expect(mainSrc).toContain('livingFighterHtml');
+    expect(mainSrc).not.toContain('data-fighter-canvas');
+    expect(mainSrc).not.toContain('data-town-canvas');
   });
 });
