@@ -19,17 +19,21 @@ import { createInitialState } from '../src/state';
 import { CHAPTERS } from '../src/data';
 import { PORTRAIT_CHOICES, STORY_CHAPTERS } from '../src/story';
 import { MIN_SEPARATION, depthScale, spawnActors } from '../src/town25d';
+import { currencyBadge, ingotIcon, silverIcon } from '../src/currency';
+import { resolveSkillCue } from '../src/combatVfx';
 import { MERIDIAN_POS, PACK_ICON, gearIcon } from '../src/systems';
 import {
   CLASSIC_SECTS,
   MERIDIANS,
   autoSortInventory,
+  canSmeltGear,
   claimIdle,
   completeSectQuest,
   enhanceGear,
   meridianBonus,
   openChest,
   pendingIdle,
+  smeltIdleGear,
   upgradeMeridian,
 } from '../src/systems';
 
@@ -200,5 +204,76 @@ describe('論劍長歌 core rules', () => {
     expect(sorted.pack.find((item) => item.kind === 'chest_copper')?.count).toBe(3);
     expect(sorted.pack.some((item) => item.count <= 0)).toBe(false);
     expect(sorted.bag.map((item) => item.id)).toEqual(['blade-1', 'sword-1', 'armor-1', 'sword-2', 'ring-1']);
+  });
+
+  it('smelts eligible idle low-tier gear into iron and silver without touching protected gear', () => {
+    const equipped = { id: 'eq-1', slot: 'weapon' as const, name: '佩劍', level: 1, enhance: 0, rarity: 'white' as const, atk: 12, def: 0, hp: 20, mp: 0 };
+    const white = { id: 'idle-white', slot: 'ring' as const, name: '粗鐵戒指', level: 1, enhance: 0, rarity: 'white' as const, atk: 1, def: 1, hp: 4, mp: 0 };
+    const green = { id: 'idle-green', slot: 'boots' as const, name: '青布靴', level: 1, enhance: 1, rarity: 'green' as const, atk: 2, def: 2, hp: 8, mp: 0 };
+    const purple = { id: 'idle-purple', slot: 'armor' as const, name: '紫紋甲', level: 2, enhance: 2, rarity: 'purple' as const, atk: 0, def: 10, hp: 30, mp: 0 };
+    const gold = { id: 'idle-gold', slot: 'weapon' as const, name: '赤霄劍', level: 3, enhance: 1, rarity: 'gold' as const, atk: 20, def: 0, hp: 10, mp: 0 };
+    const highEnhance = { id: 'idle-plus3', slot: 'belt' as const, name: '精鋼帶', level: 2, enhance: 3, rarity: 'green' as const, atk: 1, def: 4, hp: 10, mp: 0 };
+    const state = {
+      ...createInitialState(),
+      silver: 100,
+      pack: [{ id: 'pack-iron', kind: 'iron' as const, name: '玄鐵', count: 1 }],
+      gear: { weapon: equipped },
+      bag: [white, green, purple, gold, highEnhance],
+    };
+    expect(canSmeltGear(white)).toBe(true);
+    expect(canSmeltGear(gold)).toBe(false);
+    expect(canSmeltGear(highEnhance)).toBe(false);
+    const result = smeltIdleGear(state);
+    expect(result.count).toBe(3);
+    expect(result.iron).toBe(1 + (2 + 1) + (3 + 2));
+    expect(result.silver).toBe(25 + (55 + 25) + (95 + 75));
+    expect(result.state.bag.map((item) => item.id).sort()).toEqual(['idle-gold', 'idle-plus3']);
+    expect(result.state.gear.weapon?.id).toBe('eq-1');
+    expect(result.state.silver).toBe(100 + result.silver);
+    expect(result.state.pack.find((item) => item.kind === 'iron')?.count).toBe(1 + result.iron);
+  });
+
+  it('renders silver and ingot currency badges without the currency words', () => {
+    const silver = currencyBadge('silver', 1280);
+    const ingot = currencyBadge('ingot', 36);
+    expect(silver).toContain('data-currency="silver"');
+    expect(silver).toContain('title="銀兩"');
+    expect(silver).toContain('aria-label="銀兩"');
+    expect(silver).toContain('>1280<');
+    expect(silver.replace(/title="銀兩"|aria-label="銀兩"/g, '')).not.toContain('銀兩');
+    expect(ingot).toContain('data-currency="ingot"');
+    expect(ingot).toContain('title="元寶"');
+    expect(ingot).toContain('aria-label="元寶"');
+    expect(ingot).toContain('>36<');
+    expect(ingot.replace(/title="元寶"|aria-label="元寶"/g, '')).not.toContain('元寶');
+    expect(silverIcon()).toContain('silver-icon');
+    expect(ingotIcon()).toContain('ingot-icon');
+  });
+
+  it('maps all 40 skills to a VFX motif and a Mandarin battle callout', () => {
+    expect(SKILL_CATALOG).toHaveLength(40);
+    const motifs = SKILL_CATALOG.map((skill) => resolveSkillCue(skill));
+    expect(motifs.every((cue) => cue.motif && cue.voice && cue.sfx)).toBe(true);
+    expect(new Set(motifs.map((cue) => cue.motif)).size).toBeGreaterThanOrEqual(36);
+    expect(resolveSkillCue({ id: 'sk-09', name: '降龍十八掌', kind: 'fist' })).toMatchObject({
+      motif: 'dragon_palm',
+      voice: '亢龍有悔，降龍十八掌！',
+      signature: true,
+    });
+    expect(resolveSkillCue({ id: 'sk-13', name: '獨孤九劍', kind: 'sword' }).voice).toBe('獨孤九劍，破！');
+    expect(resolveSkillCue({ id: 'sk-25', name: '六脈神劍', kind: 'qimen' }).voice).toBe('六脈神劍，劍氣縱橫！');
+    expect(resolveSkillCue({ name: '如來神掌', kind: 'fist' }).motif).toBe('buddha_palm');
+    expect(resolveSkillCue({ id: 'sk-31', name: '吸星大法', kind: 'neigong' }).voice).toBe('吸星大法，納為己用！');
+    expect(resolveSkillCue({ id: 'sk-14', name: '太極劍法', kind: 'sword' }).motif).toBe('taiji_array');
+    expect(resolveSkillCue({ id: 'sk-23', name: '暴雨梨花針', kind: 'qimen' }).motif).toBe('needle_rain');
+    expect(resolveSkillCue({ id: 'sk-18', name: '血刀大法', kind: 'blade' }).motif).toBe('crimson_slash');
+    expect(resolveSkillCue({ id: 'sk-29', name: '紫霞神功', kind: 'neigong' }).motif).toBe('purple_aura');
+    expect(resolveSkillCue({ id: 'sk-35', name: '乾坤大挪移', kind: 'guard' }).motif).toBe('bagua_reflect');
+    expect(resolveSkillCue({ id: 'sk-30', name: '易筋經', kind: 'neigong' }).motif).toBe('golden_bell');
+    expect(resolveSkillCue({ id: 'sk-32', name: '凌波微步', kind: 'qinggong' }).motif).toBe('ink_afterimage');
+    expect(resolveSkillCue({ id: 'sk-22', name: '打狗棒法', kind: 'qimen' }).motif).toBe('bamboo_staff_ring');
+    expect(resolveSkillCue({ name: '天山折梅手', kind: 'fist' }).motif).toBe('frost_plum_blossom');
+    expect(resolveSkillCue({ id: 'sk-15', name: '辟邪劍法', kind: 'sword' }).motif).toBe('crimson_phantom_thrust');
+    expect(resolveSkillCue({ id: 'sk-02', name: '劍法', kind: 'sword' }).voice).toBe('接我這招，劍法！');
   });
 });

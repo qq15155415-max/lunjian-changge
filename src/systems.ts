@@ -1,4 +1,5 @@
 import skillManifest from './data/skill-manifest.json';
+import { currencyBadge } from './currency';
 import type {
   ChestReward,
   GameState,
@@ -150,6 +151,42 @@ export function gearRarity(item: GearItem): string {
 
 export function gearPower(item: GearItem): number {
   return item.atk * 4 + item.def * 3 + Math.round(item.hp / 8) + (item.enhance ?? 0) * 12 + item.level * 2;
+}
+
+const SMELT_BASE: Record<string, { iron: number; silver: number }> = {
+  white: { iron: 1, silver: 25 },
+  green: { iron: 2, silver: 55 },
+  purple: { iron: 3, silver: 95 },
+};
+
+export function canSmeltGear(item: GearItem): boolean {
+  const rarity = gearRarity(item);
+  const enhance = item.enhance ?? 0;
+  return (rarity === 'white' || rarity === 'green' || rarity === 'purple') && enhance < 3;
+}
+
+export function smeltYield(item: GearItem): { iron: number; silver: number } {
+  const base = SMELT_BASE[gearRarity(item)] ?? { iron: 1, silver: 25 };
+  const enhance = item.enhance ?? 0;
+  const refundSilver = enhance === 1 ? 25 : enhance === 2 ? 75 : 0;
+  const refundIron = enhance === 1 || enhance === 2 ? enhance : 0;
+  return { iron: base.iron + refundIron, silver: base.silver + refundSilver };
+}
+
+export function smeltIdleGear(state: GameState, ids?: string[]): { state: GameState; count: number; iron: number; silver: number } {
+  const targets = state.bag.filter((item) => canSmeltGear(item) && (!ids || ids.includes(item.id)));
+  if (!targets.length) return { state, count: 0, iron: 0, silver: 0 };
+  const iron = targets.reduce((sum, item) => sum + smeltYield(item).iron, 0);
+  const silver = targets.reduce((sum, item) => sum + smeltYield(item).silver, 0);
+  const removed = new Set(targets.map((item) => item.id));
+  let next: GameState = {
+    ...state,
+    silver: state.silver + silver,
+    bag: state.bag.filter((item) => !removed.has(item.id)),
+    pack: state.pack.filter((item) => !(item.kind === 'gear' && removed.has(item.id))),
+  };
+  next = addPackItem(next, 'iron', iron);
+  return { state: next, count: targets.length, iron, silver };
 }
 
 export function autoSortInventory(state: GameState): GameState {
@@ -385,8 +422,8 @@ export function openChest(state: GameState, kind: PackKind, now = Date.now()): {
   });
   if (rolled.gear) next = addPackItem(next, 'gear', 1, rolled.gear);
   const lines = [
-    `+${rolled.ingots} 元寶`,
-    `+${rolled.silver} 銀兩`,
+    currencyBadge('ingot', `+${rolled.ingots}`),
+    currencyBadge('silver', `+${rolled.silver}`),
     ...rolled.extras.map((extra) => PACK_META[extra].name),
     rolled.gear ? `裝備 ${rolled.gear.name}` : '',
   ].filter(Boolean);

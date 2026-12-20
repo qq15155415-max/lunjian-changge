@@ -17,6 +17,10 @@ import {
   sectCrest,
   skillIcon,
 } from './data';
+import { currencyBadge, silverIcon } from './currency';
+import { resolveSkillCue } from './combatVfx';
+import { bindAudioUnlock, isAudioEnabled, playSkillCast, playVictoryGong, stopVoice, toggleAudio } from './audio/wuxiaAudio';
+import { mountSkillVfx, unmountSkillVfx } from './vfxMount';
 import {
   CLASSIC_SECTS,
   MERIDIANS,
@@ -30,6 +34,8 @@ import {
   addPackItem,
   autoSortInventory,
   buySectGoods,
+  canSmeltGear,
+  smeltIdleGear,
   claimIdle,
   completeSectQuest,
   upgradeMeridian,
@@ -49,7 +55,7 @@ import { MASTERS, loadState, saveState } from './state';
 import { mountFighterCanvases } from './fighterMount';
 import { TOWN_LANDMARKS, clampToPlaza, depthScale, spawnActors, stepActors, type TownActor } from './town25d';
 import { drawAirMotes, drawDust, drawLivingSprite, makeAirMotes, stepAirMotes } from './spriteMesh';
-import type { AppearanceId, AuraStyleId, BetMatch, ChestReward, Fighter, FrameId, GameState, GearSlot, MeridianId, OwnedSkill, PackKind, Screen, SectQuestId } from './types';
+import type { AppearanceId, AuraStyleId, BetMatch, ChestReward, CombatRound, Fighter, FrameId, GameState, GearSlot, MeridianId, OwnedSkill, PackKind, Screen, SectQuestId } from './types';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('missing #app');
@@ -126,6 +132,8 @@ function persist(): void {
 }
 
 function setScreen(screen: Screen): void {
+  if (screen !== 'combat') stopCombatPlayback();
+  if (screen === 'analytics' && state.lastCombat) liveRound = state.lastCombat.rounds.length;
   state = { ...state, screen };
   persist();
   render();
@@ -162,11 +170,22 @@ function skillHtml(skill: OwnedSkill, compact = false, extras: { assist?: boolea
   `;
 }
 
+function playedRounds(): CombatRound[] {
+  const rounds = state.lastCombat?.rounds ?? [];
+  if (state.screen !== 'combat' || victoryOpen) return rounds;
+  return rounds.slice(0, Math.max(0, liveRound));
+}
+
+function currentCombatRound(): CombatRound | undefined {
+  const rounds = playedRounds();
+  return rounds[rounds.length - 1];
+}
+
 function combatHp(side: 'left' | 'right'): number {
   const result = state.lastCombat;
   if (!result) return side === 'left' ? player().stats.hp : currentFoe.stats.hp;
   let hp = side === 'left' ? result.left.stats.hp : result.right.stats.hp;
-  result.rounds.forEach((round) => {
+  playedRounds().forEach((round) => {
     if (round.damage <= 0) return;
     if (side === 'left' && round.actor === 'right') hp -= round.damage;
     if (side === 'right' && round.actor === 'left') hp -= round.damage;
@@ -194,7 +213,11 @@ function topbar(): string {
         <span>${p.sect} · 戰力 ${p.power}</span>
       </div>
       <button class="dress-pill" data-act="studio">易容</button>
-      <div class="res">銀兩 ${state.silver} · 元寶 ${state.ingots}<br/>論劍點數 ${state.duelPoints} · 聲望 ${state.fame}</div>
+      <button class="audio-toggle ${isAudioEnabled() ? '' : 'off'}" data-act="toggle-audio" title="${isAudioEnabled() ? '關閉配音與音效' : '開啟配音與音效'}" aria-label="${isAudioEnabled() ? '關閉配音與音效' : '開啟配音與音效'}">${isAudioEnabled() ? '🔊' : '🔇'}</button>
+      <div class="res">
+        <div class="res-row">${currencyBadge('silver', state.silver)}${currencyBadge('ingot', state.ingots)}</div>
+        <div class="res-row res-sub">論劍點數 ${state.duelPoints} · 聲望 ${state.fame}</div>
+      </div>
     </header>
   `;
 }
@@ -262,12 +285,12 @@ function shopPanel(): string {
   return `
     <div class="shop-panel" data-view="shop">
       <h3>珍寶商城</h3>
-      <p class="muted">元寶 ${state.ingots} · 論劍點數 ${state.duelPoints}</p>
+      <p class="muted currency-line">${currencyBadge('ingot', state.ingots)} · 論劍點數 ${state.duelPoints}</p>
       <div class="shop-list">
         ${SHOP_ITEMS.map((item) => `
           <button class="shop-item ${state.inventory.includes(item.id) ? 'owned' : ''}" data-shop="${item.id}">
             <strong>${item.name}</strong>
-            <span>${item.costIngots ? `${item.costIngots} 元寶` : `${item.costPoints} 論劍點數`}</span>
+            <span>${item.costIngots ? currencyBadge('ingot', item.costIngots) : `${item.costPoints} 論劍點數`}</span>
             <em>${item.desc}</em>
             <b>${state.inventory.includes(item.id) ? '已購' : '購買'}</b>
           </button>
@@ -384,7 +407,7 @@ function bettingView(): string {
         <div style="flex:1"><h3>${m.right.name} 九宮</h3>${miniBuild(m.right)}</div>
       </div>
       <div class="actions">
-        ${[10, 30, 80, 200].map((n) => `<button class="chip" data-chip="${n}">${n} 元寶</button>`).join('')}
+        ${[10, 30, 80, 200].map((n) => `<button class="chip" data-chip="${n}">${currencyBadge('ingot', n)}</button>`).join('')}
         <button class="primary" data-act="open-shop">珍寶商城</button>
       </div>
       <div class="actions">
@@ -393,7 +416,7 @@ function bettingView(): string {
         <button class="ghost" data-act="resolve-bet">開盤結算</button>
         <button class="ghost" data-act="new-match">換一場</button>
       </div>
-      <p class="muted">${state.pendingBet ? `已押 ${state.pendingBet.amount} 元寶，賠率 ${state.pendingBet.odds.toFixed(2)}` : '請先選擇元寶與押注對象。'}</p>
+      <p class="muted currency-line">${state.pendingBet ? `已押 ${currencyBadge('ingot', state.pendingBet.amount)}，賠率 ${state.pendingBet.odds.toFixed(2)}` : '請先選擇押注金額與對象。'}</p>
       ${shopPanel()}
     </section>
   `;
@@ -402,8 +425,8 @@ function bettingView(): string {
 function fighterBlock(fighter: Fighter, side: 'left' | 'right'): string {
   const facing = side === 'left' ? 'right' : 'left';
   const trigger = side === 'left' ? combatTrigger : combatTrigger === 'dash' ? 'hit' : combatTrigger;
-  const last = state.lastCombat?.rounds.filter((round) => round.damage > 0).slice(-1)[0];
-  const hit = last && ((side === 'left' && last.actor === 'right') || (side === 'right' && last.actor === 'left'));
+  const last = currentCombatRound();
+  const hit = last && last.damage > 0 && ((side === 'left' && last.actor === 'right') || (side === 'right' && last.actor === 'left'));
   const status = last?.crit ? '暴擊' : fighter.auraStyle === 'frost' ? '冰封' : fighter.auraStyle === 'lotus' ? '提氣' : '破招';
   return `
     <div class="fighter ${side} ${combatTrigger === 'dash' && side === 'left' ? 'striking' : ''} ${combatTrigger === 'dash' && side === 'right' ? 'recoil' : ''}" data-side="${side}" data-appearance="${fighter.appearance}">
@@ -437,8 +460,9 @@ function combatView(): string {
   const left = result?.left ?? player();
   const right = result?.right ?? currentFoe;
   const tray = state.build.slice(0, 6);
-  const last = result?.rounds.filter((round) => round.damage > 0).slice(-1)[0];
-  const roundNo = last?.round ?? result?.rounds.slice(-1)[0]?.round ?? 1;
+  const last = currentCombatRound();
+  const roundNo = last?.round ?? 1;
+  const cue = last ? resolveSkillCue({ id: last.skillId, name: last.skillName }) : null;
   const chapter = CHAPTERS.find((c) => c.id === right.chapterId) ?? CHAPTERS.find((c) => {
     const foeIndex = masters.findIndex((m) => m.id === right.id);
     return foeIndex >= c.start && foeIndex < c.start + c.count;
@@ -467,6 +491,7 @@ function combatView(): string {
         ${fighterBlock(left, 'left')}
         ${fighterBlock(right, 'right')}
         ${last ? `<div class="move-banner"><i class="ink-dragon" aria-hidden="true"></i>『${last.skillName}』</div>` : ''}
+        ${cue && last ? `<div class="sig-vfx-host" data-skill-vfx-host data-motif="${cue.motif}" data-side="${last.actor}" data-skill-name="${last.skillName}"></div>` : ''}
         <button class="skip-btn" data-act="to-analytics">跳過</button>
         <button class="log-toggle" data-act="toggle-log" aria-label="戰鬥紀錄">卷</button>
         <canvas class="combat-fx combat-fx-front" data-combat-fx-front></canvas>
@@ -574,7 +599,7 @@ function meridiansPanel(): string {
       <div class="meridian-detail">
         <strong>${node.name}</strong>
         <p class="muted">${node.hint} · 每重 +${node.perTier} ${node.stat === 'hp' ? '生命' : node.stat === 'mp' ? '內力' : node.stat === 'atk' ? '攻擊' : node.stat === 'def' ? '防禦' : node.stat === 'qi' ? '聚氣' : '暴擊'}</p>
-        <p>當前 ${tier} 重 ${tier >= MERIDIAN_MAX ? '· 已圓滿' : `· 下一重需閱歷 ${cost.exp}、銀兩 ${cost.silver}`}</p>
+        <p class="currency-line">當前 ${tier} 重 ${tier >= MERIDIAN_MAX ? '· 已圓滿' : `· 下一重需閱歷 ${cost.exp}、${currencyBadge('silver', cost.silver)}`}</p>
         <button class="primary" data-act="upgrade-meridian" ${tier >= MERIDIAN_MAX ? 'disabled' : ''}>衝穴</button>
       </div>
       <div class="gear-stats">
@@ -672,7 +697,7 @@ function idleBar(): string {
     <div class="idle-bar" data-idle-bar>
       <div>
         <b>歷練掛機</b>
-        <span data-idle-silver>銀兩 ${pending.silver}</span>
+        <span data-idle-silver>${currencyBadge('silver', pending.silver)}</span>
         <span data-idle-exp>閱歷 ${pending.exp}</span>
         <span data-idle-chest>銅寶箱 ${pending.chests}</span>
       </div>
@@ -726,10 +751,13 @@ function backpackView(): string {
           <button class="${packFilter === 'material' ? 'on' : ''}" data-pack-filter="material">強化材料</button>
           <button class="${packFilter === 'gear' ? 'on' : ''}" data-pack-filter="gear">裝備</button>
         </div>
-        <button class="primary pack-sort" data-act="auto-sort">自動整理</button>
+        <div class="pack-actions">
+          <button class="primary pack-sort" data-act="auto-sort">自動整理</button>
+          <button class="pack-smelt" data-act="smelt-all">一鍵熔煉</button>
+        </div>
       </div>
       ${bagNotice ? `<div class="pack-toast" data-view="pack-toast">${bagNotice}</div>` : ''}
-      <p class="muted">銀兩 ${state.silver} · 玄鐵 ${packCount(state, 'iron')} · 點選格子查看詳情。</p>
+      <p class="muted currency-line">${currencyBadge('silver', state.silver)} · 玄鐵 ${packCount(state, 'iron')} · 點選格子查看詳情。</p>
       ${showConsumable ? `<h3>寶箱與道具</h3>
       <div class="inv-grid">
         ${consumables.map((item) => `
@@ -807,7 +835,7 @@ function sectView(): string {
           const done = state.sectQuestsDone.includes(quest.id);
           return `<button class="quest-item painted-row" data-sect-quest="${quest.id}" ${done ? 'disabled' : ''}>
             <img src="./assets/items/exp_pill.jpg" alt="" />
-            <span><b>${quest.name}</b><small>${done ? '已完成' : `貢獻 ${quest.contribution} · 閱歷 ${quest.exp} · 銀兩 ${quest.silver}`}</small></span>
+            <span><b>${quest.name}</b><small class="currency-line">${done ? '已完成' : `貢獻 ${quest.contribution} · 閱歷 ${quest.exp} · ${currencyBadge('silver', quest.silver)}`}</small></span>
           </button>`;
         }).join('')}
       </div>
@@ -853,9 +881,9 @@ function stagePreviewHtml(): string {
         <div class="mini-grid preview-skills">${foe.build.slice(0, 6).map((skill) => skillHtml(skill)).join('')}</div>
         <div class="reward-box">
           <b>首通獎勵</b>
-          <span>+50 元寶 · 青鋒劍</span>
+          <span class="currency-line">${currencyBadge('ingot', '+50')} · 青鋒劍</span>
           <b>機率掉落</b>
-          <span>銀兩 · 武學秘籍 · 銅寶箱</span>
+          <span class="currency-line">${silverIcon()} · 武學秘籍 · 銅寶箱</span>
         </div>
         <div class="actions">
           <button class="primary fight-btn" data-act="start-preview-fight">⚔ 戰鬥</button>
@@ -877,8 +905,8 @@ function victoryHtml(): string {
         <div class="realm-bar"><i style="width:${realm.progress}%"></i></div>
         <p class="muted" style="text-align:center">${realm.name} · 閱歷 ${state.realmExp}/${realm.next}</p>
         <div class="reward-box">
-          <span>+${reward.ingots} 元寶</span>
-          <span>+${reward.silver} 銀兩</span>
+          <span class="currency-line">${currencyBadge('ingot', `+${reward.ingots}`)}</span>
+          <span class="currency-line">${currencyBadge('silver', `+${reward.silver}`)}</span>
           <span>+${reward.exp} 閱歷</span>
           <span>掉落 ${reward.drop}</span>
         </div>
@@ -931,7 +959,8 @@ function itemDetailHtml(): string {
         <p>${item ? `攻擊 ${item.atk} · 防禦 ${item.def} · 生命 ${item.hp} · 內力 ${item.mp}` : '此格尚未裝備。'}</p>
         <div class="actions">
           ${bagItem ? `<button class="primary" data-item-act="equip-bag">裝備</button>` : ''}
-          ${item && !bagItem ? `<button class="primary" data-enhance="${slot}" ${enhance >= 10 ? 'disabled' : ''}>強化 +1 · ${cost.silver}銀 · ${cost.iron}玄鐵</button>` : ''}
+          ${bagItem && canSmeltGear(bagItem) ? `<button class="pack-smelt" data-item-act="smelt-one">熔煉</button>` : ''}
+          ${item && !bagItem ? `<button class="primary currency-line" data-enhance="${slot}" ${enhance >= 10 ? 'disabled' : ''}>強化 +1 · ${currencyBadge('silver', cost.silver)} · ${cost.iron}玄鐵</button>` : ''}
           <button class="ghost" data-act="close-item">關閉</button>
         </div>
       </div>
@@ -1034,9 +1063,10 @@ function render(): void {
   if (state.screen === 'campaign') body = campaignView();
   if (state.screen === 'backpack') body = backpackView();
   if (state.screen === 'sect') body = sectView();
-  app!.innerHTML = `<div class="shell">${state.screen === 'combat' && !victoryOpen ? '' : topbar()}${body}${nav()}${modalHtml()}</div>`;
+  app!.innerHTML = `<div class="shell">${topbar()}${body}${nav()}${modalHtml()}</div>`;
   bind();
   mountFighterCanvases(app!);
+  mountSkillVfx(app!);
   startTownLoop();
   startCombatLoop();
   startIdleLoop();
@@ -1051,7 +1081,7 @@ function startIdleLoop(): void {
     const silver = app!.querySelector('[data-idle-silver]');
     const exp = app!.querySelector('[data-idle-exp]');
     const chest = app!.querySelector('[data-idle-chest]');
-    if (silver) silver.textContent = `銀兩 ${pending.silver}`;
+    if (silver) silver.innerHTML = currencyBadge('silver', pending.silver);
     if (exp) exp.textContent = `閱歷 ${pending.exp}`;
     if (chest) chest.textContent = `銅寶箱 ${pending.chests}`;
   }, 250);
@@ -1259,27 +1289,53 @@ function creditVictory(foe: Fighter, firstClear: boolean): void {
   lastReward = { ingots, silver, exp, drop: firstClear ? drop.name : '銅寶箱' };
 }
 
+function stopCombatPlayback(): void {
+  if (combatStrikeTimer) window.clearTimeout(combatStrikeTimer);
+  combatStrikeTimer = null;
+  stopVoice();
+}
+
+function finishCombat(foe: Fighter, result: NonNullable<GameState['lastCombat']>): void {
+  combatTrigger = 'idle';
+  liveRound = result.rounds.length;
+  if (result.winner === 'left') {
+    const firstClear = Boolean(foe.chapterId) && !state.campaignCleared.includes(foe.id);
+    creditVictory(foe, firstClear || !state.campaignCleared.includes(foe.id));
+    victoryOpen = true;
+    playVictoryGong();
+    persist();
+  }
+  render();
+}
+
+function playCombatStep(foe: Fighter, result: NonNullable<GameState['lastCombat']>): void {
+  if (state.screen !== 'combat' || victoryOpen) return;
+  liveRound += 1;
+  const round = result.rounds[liveRound - 1];
+  if (round) {
+    combatTrigger = round.actor === 'left' ? 'dash' : 'hit';
+    playSkillCast({ id: round.skillId, name: round.skillName }, { crit: round.crit, hit: round.damage > 0 });
+  }
+  render();
+  if (liveRound >= result.rounds.length) {
+    combatStrikeTimer = window.setTimeout(() => finishCombat(foe, result), 860);
+    return;
+  }
+  combatStrikeTimer = window.setTimeout(() => playCombatStep(foe, result), 780);
+}
+
 function startFight(foe: Fighter): void {
   currentFoe = foe;
-  combatTrigger = 'dash';
+  combatTrigger = 'idle';
   previewFoe = null;
   victoryOpen = false;
   const result = simulateCombat(player(), foe, `fight-${Date.now()}`);
   state = { ...state, lastCombat: result, screen: 'combat' };
-  liveRound = result.rounds.length;
+  liveRound = 0;
   persist();
+  stopCombatPlayback();
   render();
-  if (combatStrikeTimer) window.clearTimeout(combatStrikeTimer);
-  combatStrikeTimer = window.setTimeout(() => {
-    combatTrigger = 'idle';
-    if (result.winner === 'left') {
-      const firstClear = Boolean(foe.chapterId) && !state.campaignCleared.includes(foe.id);
-      creditVictory(foe, firstClear || !state.campaignCleared.includes(foe.id));
-      victoryOpen = true;
-      persist();
-    }
-    render();
-  }, 1500);
+  combatStrikeTimer = window.setTimeout(() => playCombatStep(foe, result), 220);
 }
 
 function bind(): void {
@@ -1290,6 +1346,10 @@ function bind(): void {
       if (screen === 'tournament') lunjianTab = 'arena';
       setScreen(screen);
     });
+  });
+  app!.querySelector('[data-act="toggle-audio"]')?.addEventListener('click', () => {
+    toggleAudio();
+    render();
   });
   app!.querySelector('[data-act="studio"]')?.addEventListener('click', () => {
     studioTab = state.created ? 'gear' : 'looks';
@@ -1621,8 +1681,7 @@ function bind(): void {
   });
   app!.querySelector('[data-act="replay-fight"]')?.addEventListener('click', () => {
     victoryOpen = false;
-    combatTrigger = 'dash';
-    render();
+    startFight(currentFoe);
   });
   app!.querySelector('[data-act="retry-fight"]')?.addEventListener('click', () => {
     victoryOpen = false;
@@ -1663,6 +1722,15 @@ function bind(): void {
   app!.querySelector('[data-act="auto-sort"]')?.addEventListener('click', () => {
     state = autoSortInventory(state);
     bagNotice = '已自動整理行囊：依品質、類別與戰力排列';
+    persist();
+    render();
+  });
+  app!.querySelector('[data-act="smelt-all"]')?.addEventListener('click', () => {
+    const result = smeltIdleGear(state);
+    state = result.state;
+    bagNotice = result.count
+      ? `一鍵熔煉 ${result.count} 件閒置裝備，獲得玄鐵 ×${result.iron}、${currencyBadge('silver', `+${result.silver}`)}`
+      : '目前沒有可熔煉的低階閒置裝備';
     persist();
     render();
   });
@@ -1720,6 +1788,17 @@ function bind(): void {
       state = useConsumable(state, kind);
       itemInspect = null;
     }
+    persist();
+    render();
+  });
+  app!.querySelector('[data-item-act="smelt-one"]')?.addEventListener('click', () => {
+    if (!itemInspect || itemInspect.type !== 'gear' || !itemInspect.bagId) return;
+    const result = smeltIdleGear(state, [itemInspect.bagId]);
+    state = result.state;
+    bagNotice = result.count
+      ? `熔煉完成，獲得玄鐵 ×${result.iron}、${currencyBadge('silver', `+${result.silver}`)}`
+      : '此裝備不可熔煉';
+    itemInspect = null;
     persist();
     render();
   });
@@ -1812,7 +1891,9 @@ window.setInterval(() => {
   host.prepend(bubble);
 }, 4200);
 
+bindAudioUnlock();
 render();
 
 void combatTimer;
+void unmountSkillVfx;
 void MASTERS;
