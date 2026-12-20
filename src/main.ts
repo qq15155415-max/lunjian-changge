@@ -43,8 +43,8 @@ import { PORTRAIT_CHOICES } from './story';
 import { counterBanner, oddsFor, simulateCombat } from './combat';
 import { MASTERS, loadState, saveState } from './state';
 import { mountFighterCanvases } from './fighterMount';
-import { TOWN_LANDMARKS, clampToPlaza, spawnActors, stepActors, type TownActor } from './town25d';
-import { drawDust, drawLivingSprite } from './spriteMesh';
+import { TOWN_LANDMARKS, clampToPlaza, depthScale, spawnActors, stepActors, type TownActor } from './town25d';
+import { drawAirMotes, drawDust, drawLivingSprite, makeAirMotes, stepAirMotes } from './spriteMesh';
 import type { AppearanceId, AuraStyleId, BetMatch, ChestReward, Fighter, FrameId, GameState, GearSlot, MeridianId, OwnedSkill, PackKind, Screen, SectQuestId } from './types';
 
 const app = document.querySelector<HTMLDivElement>('#app');
@@ -72,6 +72,9 @@ let studioTab: 'gear' | 'meridians' | 'looks' = 'gear';
 let lunjianTab: 'arena' | 'betting' | 'shop' = 'arena';
 let lastReward: { ingots: number; silver: number; exp: number; drop: string } | null = null;
 let combatStrikeTimer: number | null = null;
+let combatLoop = 0;
+const townMotes = makeAirMotes(24);
+const combatMotes = makeAirMotes(18);
 let chestReward: ChestReward | null = null;
 let selectedMeridian: MeridianId = 'baihui';
 let idleTimer: number | null = null;
@@ -232,15 +235,16 @@ function townView(): string {
       ${eavesHtml()}
       <div class="town-stage" data-town-stage>
         <img class="town-map" src="./assets/town/town_25d_map.jpg" alt="江南主城" />
-        <canvas class="town-fx" data-town-fx></canvas>
+        <canvas class="town-fx town-fx-back" data-town-fx-back></canvas>
         ${TOWN_LANDMARKS.map((lm) => `<button class="landmark" style="left:${lm.x}%;top:${lm.y}%" data-land="${lm.id}"><span class="plaque">${lm.label}</span></button>`).join('')}
         ${townActors.map((actor) => `
-          <button class="town-actor ${actor.npc ? 'npc' : 'hero'} ${actor.walking ? 'walking' : ''}" data-actor="${actor.id}" style="left:${actor.x}%;top:${actor.y}%;z-index:${Math.round(actor.y)}">
+          <button class="town-actor ${actor.npc ? 'npc' : 'hero'} ${actor.walking ? 'walking' : ''}" data-actor="${actor.id}" style="left:${actor.x}%;top:${actor.y}%;z-index:${20 + Math.round(actor.y)}">
             ${speaker && actor.id === speaker.id ? `<span class="bubble">${TOWN_LINES[speechTick % TOWN_LINES.length]}</span>` : ''}
-            <canvas class="town-canvas" data-town-canvas="${actor.id}" data-sprite="${actor.sprite}" width="140" height="180" aria-label="${actor.name}" style="filter:${actor.filter};transform:scale(${actor.scale})"></canvas>
+            <canvas class="town-canvas" data-town-canvas="${actor.id}" data-sprite="${actor.sprite}" width="88" height="114" aria-label="${actor.name}" style="filter:${actor.filter};transform:scale(${(depthScale(actor.y) * actor.scale).toFixed(3)})"></canvas>
             <span class="nameplate">${actor.name}</span>
           </button>
         `).join('')}
+        <canvas class="town-fx town-fx-front" data-town-fx-front></canvas>
       </div>
     </section>
   `;
@@ -449,6 +453,7 @@ function combatView(): string {
         ${hudSide(right, 'right')}
       </div>
       <div class="arena combat-arena" style="background-image:url('${chapter.map}')">
+        <canvas class="combat-fx combat-fx-back" data-combat-fx-back></canvas>
         <div class="buff-col left">${leftBuffs.map(([label, count]) => `<span class="buff-badge">${label}<i>${count}</i></span>`).join('')}</div>
         <div class="buff-col right">${rightBuffs.map(([label, count]) => `<span class="buff-badge">${label}<i>${count}</i></span>`).join('')}</div>
         ${fighterBlock(left, 'left')}
@@ -456,6 +461,7 @@ function combatView(): string {
         ${last ? `<div class="move-banner"><i class="ink-dragon" aria-hidden="true"></i>『${last.skillName}』</div>` : ''}
         <button class="skip-btn" data-act="to-analytics">跳過</button>
         <button class="log-toggle" data-act="toggle-log" aria-label="戰鬥紀錄">卷</button>
+        <canvas class="combat-fx combat-fx-front" data-combat-fx-front></canvas>
       </div>
       ${combatLogOpen ? `<div class="timeline log-drawer">
         ${right.preBattle ? `<p>${right.preBattle}</p>` : ''}
@@ -947,6 +953,7 @@ function render(): void {
   bind();
   mountFighterCanvases(app!);
   startTownLoop();
+  startCombatLoop();
   startIdleLoop();
   window.scrollTo(0, 0);
 }
@@ -1026,27 +1033,30 @@ function townSprite(src: string): HTMLImageElement {
 function startTownLoop(): void {
   if (townLoop) cancelAnimationFrame(townLoop);
   if (state.screen !== 'town') return;
-  const canvas = app!.querySelector<HTMLCanvasElement>('[data-town-fx]');
-  const ctx = canvas?.getContext('2d');
+  const back = app!.querySelector<HTMLCanvasElement>('[data-town-fx-back]');
+  const front = app!.querySelector<HTMLCanvasElement>('[data-town-fx-front]');
+  const backCtx = back?.getContext('2d');
+  const frontCtx = front?.getContext('2d');
   let last = performance.now();
-  const petals = Array.from({ length: 10 }, (_, i) => ({ x: Math.random(), y: Math.random(), s: 0.3 + (i % 4) * 0.12 }));
   const tick = (now: number) => {
     if (state.screen !== 'town') return;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     const time = now / 1000;
     stepActors(townActors, dt, time);
+    stepAirMotes(townMotes, dt, now);
     document.body.dataset.townFrame = String((Number(document.body.dataset.townFrame || '0') + 1) % 100000);
     townActors.forEach((actor) => {
       const el = app!.querySelector<HTMLElement>(`[data-actor="${actor.id}"]`);
       if (!el) return;
       el.style.left = `${actor.x}%`;
       el.style.top = `${actor.y}%`;
-      el.style.zIndex = String(Math.round(actor.y));
+      el.style.zIndex = String(20 + Math.round(actor.y));
       el.classList.toggle('walking', actor.walking);
       const canvas = el.querySelector<HTMLCanvasElement>('[data-town-canvas]');
       const ctx2 = canvas?.getContext('2d');
       if (!canvas || !ctx2) return;
+      canvas.style.transform = `scale(${(depthScale(actor.y) * actor.scale).toFixed(3)})`;
       const image = townSprite(actor.sprite);
       ctx2.clearRect(0, 0, canvas.width, canvas.height);
       if (image.complete && image.naturalWidth > 0) {
@@ -1057,6 +1067,7 @@ function startTownLoop(): void {
           walking: actor.walking,
           emote: actor.emote,
           lookDir: actor.lookDir,
+          vx: actor.vx,
         });
         drawDust(ctx2, actor.dust, canvas.width, canvas.height);
       }
@@ -1088,23 +1099,57 @@ function startTownLoop(): void {
       render();
       return;
     }
-    if (canvas && ctx) {
-      const stage = canvas.parentElement;
-      canvas.width = stage?.clientWidth || 320;
-      canvas.height = stage?.clientHeight || 420;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      petals.forEach((petal) => {
-        petal.y = (petal.y + petal.s * dt * 0.08) % 1;
-        petal.x = (petal.x + Math.sin(now / 900 + petal.s) * 0.0008 + 1) % 1;
-        ctx.fillStyle = 'rgba(244, 180, 196, 0.55)';
-        ctx.beginPath();
-        ctx.ellipse(petal.x * canvas.width, petal.y * canvas.height, 3.2, 1.6, 0.6, 0, Math.PI * 2);
-        ctx.fill();
-      });
+    const stage = back?.parentElement;
+    const width = stage?.clientWidth || 320;
+    const height = stage?.clientHeight || 420;
+    if (back && backCtx) {
+      back.width = width;
+      back.height = height;
+      backCtx.clearRect(0, 0, width, height);
+      drawAirMotes(backCtx, townMotes, 'back', width, height);
+    }
+    if (front && frontCtx) {
+      front.width = width;
+      front.height = height;
+      frontCtx.clearRect(0, 0, width, height);
+      drawAirMotes(frontCtx, townMotes, 'front', width, height);
     }
     townLoop = requestAnimationFrame(tick);
   };
   townLoop = requestAnimationFrame(tick);
+}
+
+function startCombatLoop(): void {
+  if (combatLoop) cancelAnimationFrame(combatLoop);
+  if (state.screen !== 'combat') return;
+  const back = app!.querySelector<HTMLCanvasElement>('[data-combat-fx-back]');
+  const front = app!.querySelector<HTMLCanvasElement>('[data-combat-fx-front]');
+  const backCtx = back?.getContext('2d');
+  const frontCtx = front?.getContext('2d');
+  let last = performance.now();
+  const tick = (now: number) => {
+    if (state.screen !== 'combat') return;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    stepAirMotes(combatMotes, dt, now);
+    const stage = back?.parentElement;
+    const width = stage?.clientWidth || 320;
+    const height = stage?.clientHeight || 280;
+    if (back && backCtx) {
+      back.width = width;
+      back.height = height;
+      backCtx.clearRect(0, 0, width, height);
+      drawAirMotes(backCtx, combatMotes, 'back', width, height);
+    }
+    if (front && frontCtx) {
+      front.width = width;
+      front.height = height;
+      frontCtx.clearRect(0, 0, width, height);
+      drawAirMotes(frontCtx, combatMotes, 'front', width, height);
+    }
+    combatLoop = requestAnimationFrame(tick);
+  };
+  combatLoop = requestAnimationFrame(tick);
 }
 
 function creditVictory(foe: Fighter, firstClear: boolean): void {

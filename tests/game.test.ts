@@ -18,6 +18,7 @@ import { oddsFor, simulateCombat } from '../src/combat';
 import { createInitialState } from '../src/state';
 import { CHAPTERS } from '../src/data';
 import { PORTRAIT_CHOICES, STORY_CHAPTERS } from '../src/story';
+import { MIN_SEPARATION, depthScale, spawnActors } from '../src/town25d';
 import {
   CLASSIC_SECTS,
   MERIDIANS,
@@ -71,6 +72,17 @@ describe('論劍長歌 core rules', () => {
     expect(new Set(masters.map((m) => m.appearance)).size).toBeGreaterThanOrEqual(12);
     expect(pickTownHeroes(masters).map((hero) => hero.appearance)).toHaveLength(6);
     expect(new Set(pickTownHeroes(masters).map((hero) => hero.appearance)).size).toBe(6);
+    expect(depthScale(38)).toBeLessThan(depthScale(86));
+    expect(depthScale(36)).toBeCloseTo(0.76, 2);
+    const actors = spawnActors(
+      { name: '沈長歌', sprite: './assets/fighters/fighter_sword.png' },
+      pickTownHeroes(masters).map((hero) => ({ id: hero.id, name: hero.name, sprite: './assets/fighters/fighter_monk.png' })),
+    );
+    for (let i = 0; i < actors.length; i += 1) {
+      for (let j = i + 1; j < actors.length; j += 1) {
+        expect(Math.hypot(actors[i].x - actors[j].x, actors[i].y - actors[j].y)).toBeGreaterThanOrEqual(MIN_SEPARATION - 0.2);
+      }
+    }
   });
 
   it('starts with a mixed-tier nine-slot build including gold and red skills', () => {

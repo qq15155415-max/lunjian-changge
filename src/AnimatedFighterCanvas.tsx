@@ -53,6 +53,8 @@ export function AnimatedFighterCanvas({
           walking: live === 'dash',
           attacking: live === 'dash' || live === 'ultimate' || live === 'hit',
           hit,
+          leap: live === 'dash' || live === 'ultimate' ? 0.7 : 0,
+          vx: facing === 'right' ? 1 : -1,
         });
       }
       drawImpactFlash(ctx, canvas.width, canvas.height, facing, Math.max(dash, hit), slashColor);
