@@ -1,5 +1,5 @@
 {
-  "description": "《論劍長歌》武學圖示 40 張；skill_01–08 為原有 8 張類別通用圖，skill_09–40 為新繪傳統 2D 水墨礦物彩專屬武學圖",
+  "description": "《論劍長歌》V8 武學圖示 40 張；每門武學皆有手繪動作插畫，對應 skill_01–skill_40",
   "icons": [
     {
       "file": "skill_01.jpg",

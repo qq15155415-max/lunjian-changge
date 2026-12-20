@@ -1,21 +1,51 @@
 export type Rarity = 'white' | 'green' | 'purple' | 'gold' | 'red' | 'mythic';
 export type SkillKind = 'fist' | 'sword' | 'blade' | 'qimen' | 'neigong' | 'qinggong' | 'guard' | 'ultimate';
-export type AppearanceId = 'sword' | 'blade' | 'monk' | 'poison' | 'daoist' | 'flute';
-export type Screen = 'town' | 'library' | 'arena' | 'betting' | 'combat' | 'analytics' | 'tournament' | 'campaign' | 'studio';
+export type AppearanceId =
+  | 'sword'
+  | 'blade'
+  | 'monk'
+  | 'heroine'
+  | 'daoist'
+  | 'beggar'
+  | 'tang_assassin'
+  | 'xiaoyao_scholar'
+  | 'blood_monk'
+  | 'jinyiwei'
+  | 'wudu_maiden'
+  | 'gumu_fairy'
+  | 'sect_grandmaster'
+  | 'beggar_elder'
+  | 'iron_palm'
+  | 'shadow_killer'
+  | 'kunlun_hooks'
+  | 'arhat_monk';
+export type Screen = 'town' | 'library' | 'arena' | 'betting' | 'combat' | 'analytics' | 'tournament' | 'campaign' | 'studio' | 'backpack' | 'sect';
 export type HueId = 'origin' | 'ink' | 'azure' | 'flame' | 'frost' | 'violet' | 'gold' | 'jade';
 export type AuraStyleId = 'jianqi' | 'lotus' | 'violet' | 'taiji' | 'maple' | 'frost';
 export type FrameId = 'jade' | 'bronze' | 'silver' | 'gold' | 'mythic' | 'dragon';
 export type GearSlot = 'weapon' | 'armor' | 'belt' | 'boots' | 'necklace' | 'charm' | 'bracer' | 'ring';
+export type MeridianId = 'baihui' | 'shanzhong' | 'qihai' | 'mingmen' | 'yongquan' | 'chongmai' | 'renmai' | 'dumai';
+export type PackKind = 'chest_copper' | 'chest_silver' | 'chest_gold' | 'pill_break' | 'scroll' | 'pill_exp' | 'iron' | 'gear';
+export type SectQuestId = 'drill' | 'patrol' | 'copy';
 
 export interface GearItem {
   id: string;
   slot: GearSlot;
   name: string;
   level: number;
+  enhance: number;
   atk: number;
   def: number;
   hp: number;
   mp: number;
+}
+
+export interface PackItem {
+  id: string;
+  kind: PackKind;
+  name: string;
+  count: number;
+  gear?: GearItem;
 }
 
 export interface SkillDef {
@@ -63,6 +93,7 @@ export interface Fighter {
   aura: string;
   slash: string;
   filter: string;
+  spriteScale: number;
   chapterId?: number;
   preBattle?: string;
   postBattle?: string;
@@ -120,6 +151,11 @@ export interface TownMessage {
   text: string;
 }
 
+export interface ChestReward {
+  title: string;
+  lines: string[];
+}
+
 export interface GameState {
   created: boolean;
   playerName: string;
@@ -144,6 +180,13 @@ export interface GameState {
   realmExp: number;
   gear: Partial<Record<GearSlot, GearItem>>;
   bag: GearItem[];
+  pack: PackItem[];
+  meridians: Record<MeridianId, number>;
+  sectContribution: number;
+  sectJoined: boolean;
+  sectQuestDay: string;
+  sectQuestsDone: SectQuestId[];
+  idleAt: number;
   build: OwnedSkill[];
   library: OwnedSkill[];
   friendship: Record<string, number>;

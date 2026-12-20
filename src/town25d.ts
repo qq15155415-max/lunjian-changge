@@ -4,6 +4,8 @@ export interface TownActor {
   id: string;
   name: string;
   sprite: string;
+  filter: string;
+  scale: number;
   x: number;
   y: number;
   tx: number;
@@ -19,7 +21,9 @@ export interface TownActor {
 }
 
 const POLYGON = townLayout.walkable_plaza.polygon as Array<[number, number]>;
-const SPAWNS = townLayout.suggested_spawn_points as Array<[number, number]>;
+const SPAWNS: Array<[number, number]> = [
+  [40, 45], [58, 42], [46, 58], [64, 66], [74, 78], [36, 50], [52, 72], [70, 54],
+];
 
 export const TOWN_LANDMARKS = [
   { id: 'tavern', label: '醉仙客棧', x: 22, y: 30 },
@@ -27,7 +31,9 @@ export const TOWN_LANDMARKS = [
   { id: 'library', label: '藏經武館', x: 78, y: 30 },
   { id: 'arena', label: '演武擂台', x: townLayout.landmarks['演武擂台'].entrance[0], y: townLayout.landmarks['演武擂台'].entrance[1] },
   { id: 'bounty', label: '每日懸賞', x: townLayout.landmarks['每日懸賞告示牌'].entrance[0], y: townLayout.landmarks['每日懸賞告示牌'].entrance[1] },
-  { id: 'shop', label: '珍寶商城', x: 62, y: 78 },
+  { id: 'shop', label: '珍寶商城', x: 70, y: 80 },
+  { id: 'sect', label: '門派山門', x: 32, y: 70 },
+  { id: 'pack', label: '行囊背包', x: 82, y: 64 },
 ] as const;
 
 export function pointInPlaza(x: number, y: number): boolean {
@@ -58,12 +64,17 @@ export function clampToPlaza(x: number, y: number): { x: number; y: number } {
   return best;
 }
 
-export function spawnActors(player: { name: string; sprite: string }, npcs: Array<{ id: string; name: string; sprite: string }>): TownActor[] {
+export function spawnActors(
+  player: { name: string; sprite: string; filter?: string; scale?: number },
+  npcs: Array<{ id: string; name: string; sprite: string; filter?: string; scale?: number }>,
+): TownActor[] {
   const actors: TownActor[] = [
     {
       id: 'player',
       name: player.name,
       sprite: player.sprite,
+      filter: player.filter || 'sepia(0.1) saturate(0.9)',
+      scale: player.scale ?? 1,
       x: SPAWNS[0][0],
       y: SPAWNS[0][1],
       tx: SPAWNS[0][0],
@@ -85,6 +96,8 @@ export function spawnActors(player: { name: string; sprite: string }, npcs: Arra
       id: npc.id,
       name: npc.name,
       sprite: npc.sprite,
+      filter: npc.filter || 'sepia(0.12) saturate(0.88)',
+      scale: npc.scale ?? 1,
       x: spawn[0],
       y: spawn[1],
       tx: dest[0],

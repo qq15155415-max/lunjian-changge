@@ -22,6 +22,7 @@ export function AnimatedFighterCanvas({
   facing,
   slashColor = '#fde68a',
   trigger = 'idle',
+  hueFilter = 'none',
   width = 220,
   height = 280,
 }: AnimatedFighterCanvasProps) {
@@ -67,5 +68,5 @@ export function AnimatedFighterCanvas({
     return () => cancelAnimationFrame(raf);
   }, [src, facing, slashColor, width, height]);
 
-  return <canvas ref={canvasRef} className="fighter-canvas" width={width} height={height} aria-hidden="true" data-living-sprite="1" />;
+  return <canvas ref={canvasRef} className="fighter-canvas" width={width} height={height} aria-hidden="true" data-living-sprite="1" style={{ filter: hueFilter && hueFilter !== 'none' ? hueFilter : undefined }} />;
 }

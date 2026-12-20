@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  APPEARANCE_ORDER,
   APPEARANCES,
   SKILL_CATALOG,
   appearanceForMaster,
@@ -7,6 +8,8 @@ import {
   defaultBuild,
   defaultLibrary,
   isAnimatedSkill,
+  pickTownHeroes,
+  playerFighter,
   shouldFlipSprite,
   uniqueIconBuild,
   spriteCountByAppearance,
@@ -15,6 +18,17 @@ import { oddsFor, simulateCombat } from '../src/combat';
 import { createInitialState } from '../src/state';
 import { CHAPTERS } from '../src/data';
 import { PORTRAIT_CHOICES, STORY_CHAPTERS } from '../src/story';
+import {
+  CLASSIC_SECTS,
+  MERIDIANS,
+  claimIdle,
+  completeSectQuest,
+  enhanceGear,
+  meridianBonus,
+  openChest,
+  pendingIdle,
+  upgradeMeridian,
+} from '../src/systems';
 
 describe('論劍長歌 core rules', () => {
   it('creates 50 story masters with unique p01-p50 portraits', () => {
@@ -29,24 +43,34 @@ describe('論劍長歌 core rules', () => {
     expect(appearanceForMaster(2, 0)).toBe('monk');
   });
 
-  it('maps all 40 martial arts to unique ink icons and flags Lv.150 animation', () => {
+  it('maps all 40 martial arts to unique V8 icons and flags Lv.150 animation', () => {
     expect(SKILL_CATALOG).toHaveLength(40);
     expect(new Set(SKILL_CATALOG.map((skill) => skill.icon)).size).toBe(40);
     expect(SKILL_CATALOG.every((skill) => skill.icon.startsWith('./assets/skills/skill_'))).toBe(true);
+    expect(SKILL_CATALOG.find((skill) => skill.name === '降龍十八掌')?.icon).toContain('skill_09.jpg');
+    expect(SKILL_CATALOG.find((skill) => skill.name === '獨孤九劍')?.icon).toContain('skill_13.jpg');
     expect(isAnimatedSkill({ level: 150, rarity: 'gold' })).toBe(true);
     expect(isAnimatedSkill({ level: 90, rarity: 'mythic' })).toBe(true);
     expect(isAnimatedSkill({ level: 90, rarity: 'gold' })).toBe(false);
   });
 
-  it('faces left fighters right and right fighters left', () => {
+  it('wires 18 V8 hand-painted fighters and keeps nearby campaign looks distinct', () => {
+    expect(APPEARANCE_ORDER).toHaveLength(18);
     expect(shouldFlipSprite('sword', 'left')).toBe(false);
     expect(shouldFlipSprite('sword', 'right')).toBe(true);
-    expect(shouldFlipSprite('blade', 'left')).toBe(false);
-    expect(shouldFlipSprite('blade', 'right')).toBe(true);
     expect(APPEARANCES.monk.facesRight).toBe(true);
-    expect(APPEARANCES.sword.sprite).toContain('fighters_v6/fighter_sword.png');
-    expect(APPEARANCES.poison.sprite).toContain('fighters_v6/fighter_heroine.png');
-    expect(APPEARANCES.flute.sprite).toContain('fighters_v6/fighter_beggar.png');
+    expect(APPEARANCES.sword.sprite).toContain('fighters/fighter_sword.png');
+    expect(APPEARANCES.heroine.sprite).toContain('fighters/fighter_heroine.png');
+    expect(APPEARANCES.beggar.sprite).toContain('fighters/fighter_beggar.png');
+    expect(APPEARANCES.arhat_monk.sprite).toContain('fighters/fighter_arhat_monk.png');
+    const masters = createMasters();
+    for (let i = 1; i < masters.length; i += 1) {
+      expect(masters[i].appearance).not.toBe(masters[i - 1].appearance);
+      if (i > 1) expect(masters[i].appearance).not.toBe(masters[i - 2].appearance);
+    }
+    expect(new Set(masters.map((m) => m.appearance)).size).toBeGreaterThanOrEqual(12);
+    expect(pickTownHeroes(masters).map((hero) => hero.appearance)).toHaveLength(6);
+    expect(new Set(pickTownHeroes(masters).map((hero) => hero.appearance)).size).toBe(6);
   });
 
   it('starts with a mixed-tier nine-slot build including gold and red skills', () => {
@@ -85,5 +109,41 @@ describe('論劍長歌 core rules', () => {
     expect(PORTRAIT_CHOICES).toHaveLength(50);
     expect(PORTRAIT_CHOICES[0].src).toBe('./assets/portraits/p01.jpg');
     expect(PORTRAIT_CHOICES[49].label.length).toBeGreaterThan(0);
+  });
+
+  it('upgrades meridians into permanent combat stats and power', () => {
+    expect(MERIDIANS.map((node) => node.name)).toEqual(['百會', '膻中', '氣海', '命門', '湧泉', '衝脈', '任脈', '督脈']);
+    let state = createInitialState();
+    const before = playerFighter(state);
+    state = { ...state, realmExp: 80, silver: 400 };
+    state = upgradeMeridian(state, 'chongmai');
+    const after = playerFighter(state);
+    expect(state.meridians.chongmai).toBe(1);
+    expect(after.stats.atk).toBeGreaterThan(before.stats.atk);
+    expect(after.power).toBeGreaterThan(before.power);
+    expect(meridianBonus(state.meridians).atk).toBe(5);
+  });
+
+  it('includes 12 classic sects, daily quests, chests, enhance, and idle rewards', () => {
+    expect(CLASSIC_SECTS.map((sect) => sect.name)).toEqual(['少林', '武當', '峨眉', '全真', '丐幫', '華山', '銅人', '古墓', '血刀', '明教', '大理', '逍遙']);
+    let state = createInitialState();
+    const contribution = state.sectContribution;
+    state = completeSectQuest(state, 'drill');
+    expect(state.sectContribution).toBeGreaterThan(contribution);
+    const opened = openChest(state, 'chest_copper', 42);
+    expect(opened.reward?.lines.length).toBeGreaterThan(0);
+    state = opened.state;
+    state = {
+      ...state,
+      silver: 800,
+      gear: { weapon: { id: 'g1', slot: 'weapon', name: '青鋒劍', level: 1, enhance: 0, atk: 12, def: 0, hp: 20, mp: 0 } },
+    };
+    const enhanced = enhanceGear(state, 'weapon');
+    expect(enhanced.gear.weapon?.enhance).toBe(1);
+    const idleState = { ...createInitialState(), idleAt: Date.now() - 20000, campaignCleared: ['a', 'b', 'c'] };
+    const pending = pendingIdle(idleState, Date.now());
+    expect(pending.silver).toBeGreaterThan(0);
+    const claimed = claimIdle(idleState, Date.now());
+    expect(claimed.silver).toBeGreaterThan(idleState.silver);
   });
 });

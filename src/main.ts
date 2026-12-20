@@ -9,21 +9,43 @@ import {
   realmFor,
   starterGear,
   RARITY_META,
-  SECTS,
   TOWN_LINES,
   createMasters,
   isAnimatedSkill,
+  pickTownHeroes,
   playerFighter,
-  shouldFlipSprite,
+  sectCrest,
   skillIcon,
 } from './data';
+import {
+  CLASSIC_SECTS,
+  MERIDIANS,
+  MERIDIAN_MAX,
+  PACK_META,
+  SECT_QUESTS,
+  SECT_SHOP,
+  addPackItem,
+  buySectGoods,
+  claimIdle,
+  completeSectQuest,
+  upgradeMeridian,
+  enhanceCost,
+  enhanceGear,
+  joinSect,
+  meridianCost,
+  openChest,
+  packCount,
+  pendingIdle,
+  refreshSectDay,
+  useConsumable,
+} from './systems';
 import { PORTRAIT_CHOICES } from './story';
 import { counterBanner, oddsFor, simulateCombat } from './combat';
 import { MASTERS, loadState, saveState } from './state';
 import { mountFighterCanvases } from './fighterMount';
 import { TOWN_LANDMARKS, clampToPlaza, spawnActors, stepActors, type TownActor } from './town25d';
 import { drawDust, drawLivingSprite } from './spriteMesh';
-import type { AppearanceId, AuraStyleId, BetMatch, Fighter, FrameId, GameState, GearSlot, OwnedSkill, Screen } from './types';
+import type { AppearanceId, AuraStyleId, BetMatch, ChestReward, Fighter, FrameId, GameState, GearSlot, MeridianId, OwnedSkill, PackKind, Screen, SectQuestId } from './types';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('missing #app');
@@ -46,11 +68,16 @@ let pendingLand: string | null = null;
 let shopPick: string | null = null;
 let previewFoe: Fighter | null = null;
 let victoryOpen = false;
-let studioTab: 'gear' | 'looks' = 'gear';
+let studioTab: 'gear' | 'meridians' | 'looks' = 'gear';
+let lunjianTab: 'arena' | 'betting' | 'shop' = 'arena';
 let lastReward: { ingots: number; silver: number; exp: number; drop: string } | null = null;
 let combatStrikeTimer: number | null = null;
+let chestReward: ChestReward | null = null;
+let selectedMeridian: MeridianId = 'baihui';
+let idleTimer: number | null = null;
+let packPick: PackKind | null = null;
 
-const townHeroes = [masters[0], masters[9], masters[18], masters[27], masters[40]];
+let townHeroes = pickTownHeroes(masters);
 const PORTRAIT_POOL = PORTRAIT_CHOICES;
 const AURAS: Array<[AuraStyleId, string]> = [
   ['jianqi', '劍氣流雲'], ['lotus', '金蓮梵光'], ['violet', '紫霧幽蘭'],
@@ -165,27 +192,35 @@ function nav(): string {
   const items: Array<[Screen, string]> = [
     ['town', '主城'],
     ['campaign', '歷練'],
+    ['studio', '角色'],
+    ['backpack', '背包'],
     ['library', '武庫'],
     ['tournament', '論劍'],
-    ['betting', '押注'],
-    ['arena', '演武'],
   ];
   const icons: Record<string, string> = {
     town: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 15 L16 6 L28 15 V27 H4 Z" fill="#8b2e1c"/><path d="M3 15 L16 5 L29 15" fill="none" stroke="#e2c48a" stroke-width="1.6"/><rect x="13" y="18" width="6" height="9" fill="#3a2216"/><path d="M7 15 H25" stroke="#f0d089" stroke-width="1.2"/></svg>',
     campaign: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 6 H14 V26 H8 Z" fill="#9f1d16"/><path d="M14 8 L26 12 L14 16 Z" fill="#d6b885"/><path d="M7 26 H16" stroke="#e2c48a" stroke-width="1.6"/><path d="M20 18 L26 26 M26 18 L20 26" stroke="#f6ead2" stroke-width="1.5"/></svg>',
-    library: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="6" width="18" height="20" rx="2" fill="#3a2216" stroke="#e2c48a"/><path d="M11 11 H21 M11 15 H21 M11 19 H18" stroke="#7dd3fc" stroke-width="1.4"/><circle cx="22" cy="22" r="3" fill="#f0d089"/></svg>',
+    studio: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="11" r="5" fill="#d6b885"/><path d="M7 26 C8 18 24 18 25 26" fill="#8b2e1c"/><path d="M10 26 H22" stroke="#e2c48a" stroke-width="1.4"/></svg>',
+    backpack: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="12" width="18" height="14" rx="2" fill="#6b4423" stroke="#e2c48a"/><path d="M12 12 V9 H20 V12" fill="none" stroke="#d6b885" stroke-width="1.6"/><path d="M7 17 H25" stroke="#f0d089" stroke-width="1.2"/></svg>',
+    library: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="6" width="18" height="20" rx="2" fill="#3a2216" stroke="#e2c48a"/><path d="M11 11 H21 M11 15 H21 M11 19 H18" stroke="#c9a15b" stroke-width="1.4"/><circle cx="22" cy="22" r="3" fill="#f0d089"/></svg>',
     tournament: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 24 L16 6 L26 24 Z" fill="#3f4a38"/><path d="M16 8 V24" stroke="#f0d089" stroke-width="1.6"/><path d="M12 18 H20" stroke="#f6ead2" stroke-width="1.4"/></svg>',
-    betting: '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="18" rx="10" ry="7" fill="#c9a15b"/><ellipse cx="16" cy="16" rx="10" ry="7" fill="#f0d089"/><path d="M12 16 H20" stroke="#7a4a12" stroke-width="1.4"/></svg>',
-    arena: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10" fill="#9f1d16"/><path d="M16 6 A10 10 0 0 1 16 26 A5 5 0 0 1 16 16 A5 5 0 0 0 16 6" fill="#f0d089"/><circle cx="16" cy="11" r="1.6" fill="#9f1d16"/><circle cx="16" cy="21" r="1.6" fill="#f0d089"/></svg>',
   };
-  return `<nav class="nav nav6">${items.map(([id, label]) => `<button class="${state.screen === id ? 'active' : ''}" data-screen="${id}">${icons[id]}<span>${label}</span></button>`).join('')}</nav>`;
+  const active = state.screen === 'betting' || state.screen === 'arena' ? 'tournament' : state.screen === 'sect' ? 'town' : state.screen;
+  return `<nav class="nav nav6">${items.map(([id, label]) => `<button class="${active === id ? 'active' : ''}" data-screen="${id}">${icons[id]}<span>${label}</span></button>`).join('')}</nav>`;
 }
 
 function ensureTownActors(): void {
   if (townActors.length) return;
+  townHeroes = pickTownHeroes(masters);
   townActors = spawnActors(
-    { name: state.playerName, sprite: APPEARANCES[state.appearance].sprite },
-    townHeroes.map((hero) => ({ id: hero.id, name: hero.name, sprite: APPEARANCES[hero.appearance].sprite })),
+    { name: state.playerName, sprite: APPEARANCES[state.appearance].sprite, filter: 'sepia(0.1) saturate(0.9)', scale: 1 },
+    townHeroes.map((hero) => ({
+      id: hero.id,
+      name: hero.name,
+      sprite: APPEARANCES[hero.appearance].sprite,
+      filter: hero.filter,
+      scale: hero.spriteScale,
+    })),
   );
 }
 
@@ -202,7 +237,7 @@ function townView(): string {
         ${townActors.map((actor) => `
           <button class="town-actor ${actor.npc ? 'npc' : 'hero'} ${actor.walking ? 'walking' : ''}" data-actor="${actor.id}" style="left:${actor.x}%;top:${actor.y}%;z-index:${Math.round(actor.y)}">
             ${speaker && actor.id === speaker.id ? `<span class="bubble">${TOWN_LINES[speechTick % TOWN_LINES.length]}</span>` : ''}
-            <canvas class="town-canvas" data-town-canvas="${actor.id}" data-sprite="${actor.sprite}" width="96" height="124" aria-label="${actor.name}"></canvas>
+            <canvas class="town-canvas" data-town-canvas="${actor.id}" data-sprite="${actor.sprite}" width="140" height="180" aria-label="${actor.name}" style="filter:${actor.filter};transform:scale(${actor.scale})"></canvas>
             <span class="nameplate">${actor.name}</span>
           </button>
         `).join('')}
@@ -278,11 +313,24 @@ function libraryView(): string {
   `;
 }
 
+function lunjianTabs(): string {
+  return `<div class="studio-tabs">
+    <button class="${lunjianTab === 'arena' ? 'primary' : 'ghost'}" data-lunjian-tab="arena">論劍</button>
+    <button class="${lunjianTab === 'betting' ? 'primary' : 'ghost'}" data-lunjian-tab="betting">押注</button>
+    <button class="${lunjianTab === 'shop' ? 'primary' : 'ghost'}" data-lunjian-tab="shop">商城</button>
+  </div>`;
+}
+
 function tournamentView(): string {
+  if (lunjianTab === 'betting') return bettingView();
+  if (lunjianTab === 'shop') {
+    return `<section class="panel" data-view="shop">${lunjianTabs()}${shopPanel()}</section>`;
+  }
   return `
     <section class="panel" data-view="tournament" style="background-image:linear-gradient(180deg, rgba(16,10,8,0.78), rgba(16,10,8,0.92)), url('./assets/bg_huashan_arena.jpg')">
+      ${lunjianTabs()}
       ${panelHead('華山論劍', '論')}
-      <p class="muted">四十八位高手各有形貌，點選即可約戰。</p>
+      <p class="muted">五十位高手各有形貌，點選即可約戰。</p>
       <div class="skill-grid">
         ${masters.slice(0, 12).map((m) => `
           <button class="foe-card" data-fight="${m.id}">
@@ -300,20 +348,21 @@ function bettingView(): string {
   const m = betMatch;
   return `
     <section class="panel" data-view="betting" style="background-image:linear-gradient(180deg, rgba(16,10,8,0.78), rgba(16,10,8,0.92)), url('./assets/bg_huashan_arena.jpg')">
+      ${lunjianTabs()}
       ${eavesHtml()}
       ${panelHead('助威押注', '賭')}
       <div class="vs">
         <div>
           <div class="mini-face"><img src="${m.left.portrait}" alt="${m.left.name}" /></div>
           <div>${m.left.name}</div>
-          <div class="muted">${SECTS[m.left.sectIndex].crest} ${m.left.sect} · ${m.left.power}</div>
+          <div class="muted">${sectCrest(m.left.sectIndex, m.left.sect)} ${m.left.sect} · ${m.left.power}</div>
           <div class="odds">${m.oddsLeft.toFixed(2)} 倍</div>
         </div>
         <div>VS</div>
         <div>
           <div class="mini-face"><img src="${m.right.portrait}" alt="${m.right.name}" /></div>
           <div>${m.right.name}</div>
-          <div class="muted">${SECTS[m.right.sectIndex].crest} ${m.right.sect} · ${m.right.power}</div>
+          <div class="muted">${sectCrest(m.right.sectIndex, m.right.sect)} ${m.right.sect} · ${m.right.power}</div>
           <div class="odds">${m.oddsRight.toFixed(2)} 倍</div>
         </div>
       </div>
@@ -348,7 +397,7 @@ function fighterBlock(fighter: Fighter, side: 'left' | 'right'): string {
     <div class="fighter ${side} ${combatTrigger === 'dash' && side === 'left' ? 'striking' : ''} ${combatTrigger === 'dash' && side === 'right' ? 'recoil' : ''}" data-side="${side}" data-appearance="${fighter.appearance}">
       ${hit && last ? `<div class="dmg-pop ${last.crit ? 'crit' : ''}">-${last.damage}${last.crit ? '<em>暴擊!</em>' : ''}</div>` : ''}
       <div class="status-pop">${status}</div>
-      <div class="fighter-canvas-host" data-fighter-canvas data-src="${APPEARANCES[fighter.appearance].sprite}" data-facing="${facing}" data-aura="${fighter.auraStyle}" data-hue="none" data-ring="${fighter.aura}" data-slash="${fighter.slash}" data-trigger="${trigger}" data-high="${fighter.highTier ? '1' : '0'}" data-w="200" data-h="250"></div>
+      <div class="fighter-canvas-host" data-fighter-canvas data-src="${APPEARANCES[fighter.appearance].sprite}" data-facing="${facing}" data-aura="${fighter.auraStyle}" data-hue="${fighter.filter}" data-ring="${fighter.aura}" data-slash="${fighter.slash}" data-trigger="${trigger}" data-high="${fighter.highTier ? '1' : '0'}" data-w="200" data-h="250" style="transform:scale(${fighter.spriteScale})"></div>
       <div class="fighter-name">${fighter.name}</div>
     </div>
   `;
@@ -483,6 +532,57 @@ function analyticsView(): string {
   `;
 }
 
+function characterTabs(): string {
+  return `<div class="studio-tabs">
+    <button class="${studioTab === 'gear' ? 'primary' : 'ghost'}" data-studio-tab="gear">角色裝備</button>
+    <button class="${studioTab === 'meridians' ? 'primary' : 'ghost'}" data-studio-tab="meridians">經脈衝穴</button>
+    <button class="${studioTab === 'looks' ? 'primary' : 'ghost'}" data-studio-tab="looks">易容創角</button>
+  </div>`;
+}
+
+function meridiansPanel(): string {
+  const p = player();
+  const node = MERIDIANS.find((item) => item.id === selectedMeridian) ?? MERIDIANS[0];
+  const tier = state.meridians[node.id] ?? 0;
+  const cost = meridianCost(tier);
+  return `
+    <section class="panel gear-panel" data-view="meridians">
+      ${panelHead('經脈衝穴', '脈')}
+      ${characterTabs()}
+      <div class="meridian-board">
+        <svg class="meridian-path" viewBox="0 0 220 280" aria-hidden="true">
+          <path d="M110 28 C110 70 110 90 110 118 C110 150 86 168 86 198 C86 228 110 246 110 262" fill="none" stroke="#8a6230" stroke-width="2"/>
+          <path d="M110 118 C140 130 158 150 150 176" fill="none" stroke="#8a6230" stroke-width="1.6"/>
+          <path d="M110 118 C80 132 64 154 72 180" fill="none" stroke="#8a6230" stroke-width="1.6"/>
+        </svg>
+        ${MERIDIANS.map((item, index) => {
+          const pos = [
+            [50, 10], [50, 28], [50, 44], [50, 60], [50, 88], [26, 50], [74, 50], [74, 72],
+          ][index];
+          const lv = state.meridians[item.id] ?? 0;
+          return `<button class="meridian-node ${selectedMeridian === item.id ? 'on' : ''} ${lv ? 'lit' : ''}" data-meridian="${item.id}" style="left:${pos[0]}%;top:${pos[1]}%"><b>${item.name}</b><small>${lv}/${MERIDIAN_MAX}</small></button>`;
+        }).join('')}
+      </div>
+      <div class="meridian-detail">
+        <strong>${node.name}</strong>
+        <p class="muted">${node.hint} · 每重 +${node.perTier} ${node.stat === 'hp' ? '生命' : node.stat === 'mp' ? '內力' : node.stat === 'atk' ? '攻擊' : node.stat === 'def' ? '防禦' : node.stat === 'qi' ? '聚氣' : '暴擊'}</p>
+        <p>當前 ${tier} 重 ${tier >= MERIDIAN_MAX ? '· 已圓滿' : `· 下一重需閱歷 ${cost.exp}、銀兩 ${cost.silver}`}</p>
+        <button class="primary" data-act="upgrade-meridian" ${tier >= MERIDIAN_MAX ? 'disabled' : ''}>衝穴</button>
+      </div>
+      <div class="gear-stats">
+        <div><small>當前戰力</small><strong>${p.power}</strong></div>
+        <div><small>閱歷</small><strong>${state.realmExp}</strong></div>
+        <span>生命 ${p.stats.hp}</span>
+        <span>內力 ${p.stats.mp}</span>
+        <span>攻擊 ${p.stats.atk}</span>
+        <span>防禦 ${p.stats.def}</span>
+        <span>聚氣 ${p.stats.qi}</span>
+        <span>暴擊 ${p.stats.crit}</span>
+      </div>
+    </section>
+  `;
+}
+
 function gearPanel(): string {
   const p = player();
   const realm = realmFor(state.realmExp);
@@ -490,9 +590,10 @@ function gearPanel(): string {
   return `
     <section class="panel gear-panel" data-view="character">
       ${panelHead('角色與裝備', '俠')}
-      <div class="studio-tabs">
-        <button class="${studioTab === 'gear' ? 'primary' : 'ghost'}" data-studio-tab="gear">角色裝備</button>
-        <button class="${studioTab === 'looks' ? 'primary' : 'ghost'}" data-studio-tab="looks">易容創角</button>
+      ${characterTabs()}
+      <div class="entry-row">
+        <button class="ghost" data-screen="sect">門派</button>
+        <button class="ghost" data-screen="backpack">背包</button>
       </div>
       <div class="gear-showcase">
         <div class="fighter-canvas-host" data-fighter-canvas data-src="${APPEARANCES[state.appearance].sprite}" data-facing="${facing}" data-aura="${state.auraStyle}" data-hue="none" data-slash="${APPEARANCES[state.appearance].slash}" data-trigger="idle" data-high="1" data-w="200" data-h="260"></div>
@@ -503,7 +604,7 @@ function gearPanel(): string {
       <div class="gear-grid">
         ${GEAR_SLOTS.map((slot) => {
           const item = state.gear[slot.id];
-          return `<button class="gear-slot" data-gear-slot="${slot.id}"><small>${slot.label}</small><b>${item ? item.name : '空'}</b><em>${item ? `Lv.${item.level}` : '未裝備'}</em></button>`;
+          return `<button class="gear-slot" data-gear-slot="${slot.id}"><small>${slot.label}</small><b>${item ? item.name : '空'}</b><em>${item ? `+${item.enhance ?? 0}` : '未裝備'}</em></button>`;
         }).join('')}
       </div>
       <div class="gear-stats">
@@ -521,10 +622,11 @@ function gearPanel(): string {
 
 function studioView(): string {
   if (state.created && studioTab === 'gear') return gearPanel();
+  if (state.created && studioTab === 'meridians') return meridiansPanel();
   const facing = APPEARANCES[studioDraft.appearance].facesRight ? 'right' : 'left';
   return `
     <section class="panel cityish" data-view="studio" style="background-image:linear-gradient(180deg, rgba(16,10,8,0.78), rgba(16,10,8,0.94)), url('./assets/bg_main_city.jpg')">
-      ${state.created ? `<div class="studio-tabs"><button class="ghost" data-studio-tab="gear">角色裝備</button><button class="primary" data-studio-tab="looks">易容創角</button></div>` : ''}
+      ${state.created ? characterTabs() : ''}
       ${panelHead('易容創角', '易')}
       <p class="muted">每位玩家都能創出獨一無二的江湖人物，設定會存於本機。</p>
       <div class="studio-preview">
@@ -540,7 +642,7 @@ function studioView(): string {
       <div class="portrait-grid">
         ${PORTRAIT_POOL.map((item) => `<button class="portrait-pick ${studioDraft.portrait === item.src ? 'on' : ''}" data-portrait="${item.src}" title="${item.label}"><img src="${item.src}" alt="${item.label}" /><span>${item.label}</span></button>`).join('')}
       </div>
-      <h3>全身戰鬥體型</h3>
+      <h3>全身戰鬥體型 · 十八形貌</h3>
       <div class="looks">
         ${APPEARANCE_ORDER.map((id) => `<button class="${studioDraft.appearance === id ? 'on' : ''}" data-body="${id}"><img src="${APPEARANCES[id].sprite}" alt="${APPEARANCES[id].label}" /><div>${APPEARANCES[id].label}</div></button>`).join('')}
       </div>
@@ -553,12 +655,28 @@ function studioView(): string {
   `;
 }
 
+function idleBar(): string {
+  const pending = pendingIdle(state);
+  return `
+    <div class="idle-bar" data-idle-bar>
+      <div>
+        <b>歷練掛機</b>
+        <span data-idle-silver>銀兩 ${pending.silver}</span>
+        <span data-idle-exp>閱歷 ${pending.exp}</span>
+        <span data-idle-chest>銅寶箱 ${pending.chests}</span>
+      </div>
+      <button class="primary" data-act="claim-idle">領取收益</button>
+    </div>
+  `;
+}
+
 function campaignView(): string {
   const chapter = CHAPTERS[Math.max(0, Math.min(5, state.campaignChapter - 1))];
   const foes = masters.slice(chapter.start, chapter.start + chapter.count);
   return `
     <section class="panel" data-view="campaign" style="background-image:linear-gradient(180deg, ${chapter.tint}, rgba(16,10,8,0.9)), url('${chapter.map}')">
       ${eavesHtml()}
+      ${idleBar()}
       ${panelHead('江湖歷練・主線', '歷')}
       <div class="chapter-tabs">
         ${CHAPTERS.map((c) => `<button class="${c.id === chapter.id ? 'primary' : 'ghost'}" data-chapter="${c.id}">${c.id}</button>`).join('')}
@@ -570,10 +688,92 @@ function campaignView(): string {
       <div class="skill-grid">
         ${foes.map((m) => `
           <button class="foe-card" data-stage-preview="${m.id}" data-campaign-fight="${m.id}">
-            <span class="mini-face" style="width:72px;height:72px;margin:0 auto 6px"><img src="${m.portrait}" alt="${m.name}" /></span>
+            <span class="mini-face foe-sprite" style="width:72px;height:90px;margin:0 auto 6px"><img src="${APPEARANCES[m.appearance].sprite}" alt="${m.name}" style="filter:${m.filter};transform:scale(${m.spriteScale})" /></span>
             <div>${m.name}</div>
             <div class="muted">${state.campaignCleared.includes(m.id) ? '已勝' : `${m.sect} · ${m.title}`}</div>
             <div class="muted">${m.preBattle ?? ''}</div>
+          </button>
+        `).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function backpackView(): string {
+  const gearItems = [...Object.values(state.gear).filter(Boolean), ...state.bag] as Array<NonNullable<GameState['gear'][GearSlot]>>;
+  return `
+    <section class="panel" data-view="backpack">
+      ${panelHead('行囊背包', '囊')}
+      <p class="muted">銀兩 ${state.silver} · 玄鐵 ${packCount(state, 'iron')} · 可開箱、使用道具與強化裝備。</p>
+      <h3>寶箱與道具</h3>
+      <div class="pack-grid">
+        ${state.pack.filter((item) => item.kind !== 'gear').map((item) => `
+          <button class="pack-item" data-pack="${item.kind}">
+            <b>${item.name}</b>
+            <span>×${item.count}</span>
+            <em>${PACK_META[item.kind].desc}</em>
+          </button>
+        `).join('') || '<p class="muted">行囊空空。</p>'}
+      </div>
+      ${packPick === 'pill_break' ? `<div class="shop-pick">${state.build.map((skill, i) => `<button data-break-skill="${i}">${skill.name} Lv.${skill.level}</button>`).join('')}</div>` : ''}
+      <h3>裝備強化 · +1～+10</h3>
+      <div class="gear-grid">
+        ${GEAR_SLOTS.map((slot) => {
+          const item = state.gear[slot.id];
+          const enhance = item?.enhance ?? 0;
+          const cost = enhanceCost(enhance);
+          return `<div class="gear-slot pack-gear">
+            <small>${slot.label}</small>
+            <b>${item ? item.name : '空'}</b>
+            <em>${item ? `強化 +${enhance}` : '未裝備'}</em>
+            ${item ? `<button class="primary" data-enhance="${slot.id}" ${enhance >= 10 ? 'disabled' : ''}>強化 ${cost.silver}銀 · ${cost.iron}玄鐵</button>` : ''}
+          </div>`;
+        }).join('')}
+      </div>
+      <h3>未裝備</h3>
+      <div class="pack-grid">
+        ${state.bag.map((item) => `<button class="pack-item" data-equip-bag="${item.id}"><b>${item.name}</b><span>${item.slot} · +${item.enhance ?? 0}</span></button>`).join('') || '<p class="muted">沒有閒置裝備。</p>'}
+      </div>
+      ${gearItems.length ? '' : ''}
+    </section>
+  `;
+}
+
+function sectView(): string {
+  state = refreshSectDay(state);
+  const current = CLASSIC_SECTS.find((sect) => sect.full === state.playerSect) ?? CLASSIC_SECTS[5];
+  return `
+    <section class="panel" data-view="sects">
+      ${panelHead('十二大門派', '派')}
+      <p class="muted">目前門派：${state.sectJoined ? current.full : '尚未拜師'} · 師門貢獻 ${state.sectContribution}</p>
+      <div class="sect-grid">
+        ${CLASSIC_SECTS.map((sect) => `
+          <button class="sect-card ${state.playerSect === sect.full ? 'on' : ''}" data-join-sect="${sect.full}">
+            <b>${sect.name}</b>
+            <span>${sect.motto}</span>
+            <em>${sect.specialty}</em>
+            <i>${state.playerSect === sect.full ? '本門' : state.sectJoined ? '轉投' : '拜師'}</i>
+          </button>
+        `).join('')}
+      </div>
+      <h3>每日師門任務</h3>
+      <div class="quest-list">
+        ${SECT_QUESTS.map((quest) => {
+          const done = state.sectQuestsDone.includes(quest.id);
+          return `<button class="quest-item" data-sect-quest="${quest.id}" ${done ? 'disabled' : ''}>
+            <b>${quest.name}</b>
+            <span>${quest.desc}</span>
+            <em>${done ? '已完成' : `貢獻 ${quest.contribution} · 閱歷 ${quest.exp} · 銀兩 ${quest.silver}`}</em>
+          </button>`;
+        }).join('')}
+      </div>
+      <h3>師門貢獻堂</h3>
+      <div class="shop-list">
+        ${SECT_SHOP.map((item) => `
+          <button class="shop-item" data-sect-shop="${item.id}">
+            <strong>${item.name}</strong>
+            <span>${item.cost} 師門貢獻</span>
+            <em>${item.desc}</em>
           </button>
         `).join('')}
       </div>
@@ -588,7 +788,7 @@ function arenaLobby(): string {
       <p class="muted">選擇對手，立即以不同形貌開戰。</p>
       <div class="actions">
         <button class="primary" data-fight="${(masters.find((m) => m.appearance === 'monk') ?? masters[16]).id}">挑戰少林武僧</button>
-        <button class="primary" data-fight="${(masters.find((m) => m.appearance === 'poison') ?? masters[19]).id}">挑戰幽冥刺客</button>
+        <button class="primary" data-fight="${(masters.find((m) => m.appearance === 'shadow_killer') ?? masters[19]).id}">挑戰影堂刺客</button>
       </div>
     </section>
   `;
@@ -652,6 +852,17 @@ function victoryHtml(): string {
 function modalHtml(): string {
   if (previewFoe) return stagePreviewHtml();
   if (victoryOpen) return victoryHtml();
+  if (chestReward) {
+    return `
+      <div class="modal-back" data-act="close-chest">
+        <div class="modal chest-modal" data-view="chest-reward" data-stop>
+          <div class="victory-title">${chestReward.title}</div>
+          <div class="reward-box">${chestReward.lines.map((line) => `<span>${line}</span>`).join('')}</div>
+          <div class="actions"><button class="primary" data-act="close-chest">收入行囊</button></div>
+        </div>
+      </div>
+    `;
+  }
   if (drawer === 'looks') {
     return `
       <div class="modal-back" data-act="close">
@@ -730,11 +941,28 @@ function render(): void {
   if (state.screen === 'analytics') body = analyticsView();
   if (state.screen === 'studio') body = studioView();
   if (state.screen === 'campaign') body = campaignView();
+  if (state.screen === 'backpack') body = backpackView();
+  if (state.screen === 'sect') body = sectView();
   app!.innerHTML = `<div class="shell">${state.screen === 'combat' && !victoryOpen ? '' : topbar()}${body}${nav()}${modalHtml()}</div>`;
   bind();
   mountFighterCanvases(app!);
   startTownLoop();
+  startIdleLoop();
   window.scrollTo(0, 0);
+}
+
+function startIdleLoop(): void {
+  if (idleTimer) window.clearInterval(idleTimer);
+  idleTimer = window.setInterval(() => {
+    if (state.screen !== 'campaign') return;
+    const pending = pendingIdle(state);
+    const silver = app!.querySelector('[data-idle-silver]');
+    const exp = app!.querySelector('[data-idle-exp]');
+    const chest = app!.querySelector('[data-idle-chest]');
+    if (silver) silver.textContent = `銀兩 ${pending.silver}`;
+    if (exp) exp.textContent = `閱歷 ${pending.exp}`;
+    if (chest) chest.textContent = `銅寶箱 ${pending.chests}`;
+  }, 250);
 }
 
 function buyShopItem(id: string): void {
@@ -744,7 +972,7 @@ function buyShopItem(id: string): void {
   if (id === 'pill') {
     state.ingots -= item.costIngots;
     state.inventory = [...state.inventory, id];
-    shopPick = 'pill';
+    state = addPackItem(state, 'pill_break', 1);
     persist();
     render();
     return;
@@ -753,6 +981,7 @@ function buyShopItem(id: string): void {
   state.duelPoints -= item.costPoints;
   state.inventory = [...state.inventory, id];
   if (id === 'scroll') {
+    state = addPackItem(state, 'scroll', 1);
     const mythic = state.library.find((skill) => skill.rarity === 'mythic') ?? state.library[state.library.length - 1];
     if (!state.library.some((skill) => skill.id === `shop-${mythic.id}`)) {
       state.library = [{ ...mythic, id: `shop-${mythic.id}`, name: `${mythic.name}·殘卷`, rarity: 'mythic', level: 150 }, ...state.library];
@@ -844,10 +1073,18 @@ function startTownLoop(): void {
       pendingLand = null;
       if (id === 'tavern') drawer = 'tavern';
       if (id === 'bounty') drawer = 'bounty';
-      if (id === 'shop') drawer = 'shop';
+      if (id === 'shop') {
+        lunjianTab = 'shop';
+        return setScreen('tournament');
+      }
       if (id === 'library') return setScreen('library');
       if (id === 'arena') return setScreen('arena');
-      if (id === 'huashan') return setScreen('betting');
+      if (id === 'huashan') {
+        lunjianTab = 'betting';
+        return setScreen('tournament');
+      }
+      if (id === 'sect') return setScreen('sect');
+      if (id === 'pack') return setScreen('backpack');
       render();
       return;
     }
@@ -887,6 +1124,8 @@ function creditVictory(foe: Fighter, firstClear: boolean): void {
       state.library = [{ ...scroll, id: `drop-${foe.id}`, name: `${scroll.name}·秘籍` }, ...state.library];
     }
   }
+  state = addPackItem(state, firstClear ? 'chest_copper' : 'iron', firstClear ? 1 : 1);
+  if (firstClear && foe.highTier) state = addPackItem(state, 'chest_silver', 1);
   lastReward = { ingots, silver, exp, drop: firstClear ? drop.name : '銅寶箱' };
 }
 
@@ -915,7 +1154,12 @@ function startFight(foe: Fighter): void {
 
 function bind(): void {
   app!.querySelectorAll<HTMLElement>('[data-screen]').forEach((el) => {
-    el.addEventListener('click', () => setScreen(el.dataset.screen as Screen));
+    el.addEventListener('click', () => {
+      const screen = el.dataset.screen as Screen;
+      if (screen === 'studio') studioTab = state.created ? 'gear' : 'looks';
+      if (screen === 'tournament') lunjianTab = 'arena';
+      setScreen(screen);
+    });
   });
   app!.querySelector('[data-act="studio"]')?.addEventListener('click', () => {
     studioTab = state.created ? 'gear' : 'looks';
@@ -1256,7 +1500,103 @@ function bind(): void {
   });
   app!.querySelectorAll<HTMLElement>('[data-studio-tab]').forEach((el) => {
     el.addEventListener('click', () => {
-      studioTab = el.dataset.studioTab === 'looks' ? 'looks' : 'gear';
+      const tab = el.dataset.studioTab;
+      studioTab = tab === 'looks' ? 'looks' : tab === 'meridians' ? 'meridians' : 'gear';
+      render();
+    });
+  });
+  app!.querySelectorAll<HTMLElement>('[data-lunjian-tab]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const tab = el.dataset.lunjianTab;
+      lunjianTab = tab === 'betting' ? 'betting' : tab === 'shop' ? 'shop' : 'arena';
+      setScreen('tournament');
+    });
+  });
+  app!.querySelectorAll<HTMLElement>('[data-meridian]').forEach((el) => {
+    el.addEventListener('click', () => {
+      selectedMeridian = (el.dataset.meridian as MeridianId) || 'baihui';
+      render();
+    });
+  });
+  app!.querySelector('[data-act="upgrade-meridian"]')?.addEventListener('click', () => {
+    state = upgradeMeridian(state, selectedMeridian);
+    persist();
+    render();
+  });
+  app!.querySelector('[data-act="claim-idle"]')?.addEventListener('click', () => {
+    state = claimIdle(state);
+    persist();
+    render();
+  });
+  app!.querySelectorAll<HTMLElement>('[data-join-sect]').forEach((el) => {
+    el.addEventListener('click', () => {
+      state = joinSect(state, el.dataset.joinSect || state.playerSect);
+      persist();
+      render();
+    });
+  });
+  app!.querySelectorAll<HTMLElement>('[data-sect-quest]').forEach((el) => {
+    el.addEventListener('click', () => {
+      state = completeSectQuest(state, el.dataset.sectQuest as SectQuestId);
+      persist();
+      render();
+    });
+  });
+  app!.querySelectorAll<HTMLElement>('[data-sect-shop]').forEach((el) => {
+    el.addEventListener('click', () => {
+      state = buySectGoods(state, el.dataset.sectShop || '');
+      persist();
+      render();
+    });
+  });
+  app!.querySelectorAll<HTMLElement>('[data-pack]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const kind = el.dataset.pack as PackKind;
+      if (kind === 'chest_copper' || kind === 'chest_silver' || kind === 'chest_gold') {
+        const opened = openChest(state, kind);
+        state = opened.state;
+        chestReward = opened.reward;
+      } else if (kind === 'pill_break') {
+        packPick = 'pill_break';
+      } else if (kind === 'pill_exp' || kind === 'scroll') {
+        state = useConsumable(state, kind);
+      }
+      persist();
+      render();
+    });
+  });
+  app!.querySelectorAll<HTMLElement>('[data-break-skill]').forEach((el) => {
+    el.addEventListener('click', () => {
+      state = useConsumable(state, 'pill_break', Number(el.dataset.breakSkill));
+      packPick = null;
+      persist();
+      render();
+    });
+  });
+  app!.querySelectorAll<HTMLElement>('[data-enhance]').forEach((el) => {
+    el.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      state = enhanceGear(state, el.dataset.enhance as GearSlot);
+      persist();
+      render();
+    });
+  });
+  app!.querySelectorAll<HTMLElement>('[data-equip-bag]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const found = state.bag.find((item) => item.id === el.dataset.equipBag);
+      if (!found) return;
+      const previous = state.gear[found.slot];
+      state.gear = { ...state.gear, [found.slot]: found };
+      state.bag = state.bag.filter((item) => item.id !== found.id);
+      if (previous) state.bag = [...state.bag, previous];
+      persist();
+      render();
+    });
+  });
+  app!.querySelectorAll<HTMLElement>('[data-act="close-chest"]').forEach((el) => {
+    el.addEventListener('click', (ev) => {
+      if (el.classList.contains('modal-back') && (ev.target as HTMLElement).closest('[data-stop]')) return;
+      chestReward = null;
       render();
     });
   });
@@ -1265,13 +1605,13 @@ function bind(): void {
       const slot = el.dataset.gearSlot as GearSlot;
       const equipped = state.gear[slot];
       if (equipped) {
-        state.gear = { ...state.gear, [slot]: { ...equipped, level: equipped.level + 1 } };
-      } else {
-        const found = state.bag.find((item) => item.slot === slot);
-        if (found) {
-          state.gear = { ...state.gear, [slot]: found };
-          state.bag = state.bag.filter((item) => item.id !== found.id);
-        }
+        setScreen('backpack');
+        return;
+      }
+      const found = state.bag.find((item) => item.slot === slot);
+      if (found) {
+        state.gear = { ...state.gear, [slot]: found };
+        state.bag = state.bag.filter((item) => item.id !== found.id);
       }
       persist();
       render();

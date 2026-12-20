@@ -1,0 +1,351 @@
+import skillManifest from './data/skill-manifest.json';
+import type {
+  ChestReward,
+  GameState,
+  GearItem,
+  GearSlot,
+  MeridianId,
+  OwnedSkill,
+  PackItem,
+  PackKind,
+  SectQuestId,
+  Stats,
+  SkillDef,
+  SkillKind,
+} from './types';
+
+const SKILL_CATALOG: SkillDef[] = skillManifest.icons.map((icon, index) => ({
+  id: `sk-${String(index + 1).padStart(2, '0')}`,
+  name: icon.label,
+  kind: icon.category as SkillKind,
+  rarity: 'gold',
+  power: 14 + index,
+  desc: `${icon.label}，傳統水墨武學。`,
+  icon: `./assets/skills/${icon.file}`,
+}));
+
+function cloneSkill(def: SkillDef, level: number): OwnedSkill {
+  return { ...def, level };
+}
+
+function starterGear(seed: string): GearItem {
+  return { id: `gear-${seed}`, slot: 'weapon', name: '青鋒劍', level: 1, enhance: 0, atk: 12, def: 0, hp: 20, mp: 0 };
+}
+
+export const MERIDIAN_MAX = 5;
+
+export const MERIDIANS: Array<{
+  id: MeridianId;
+  name: string;
+  hint: string;
+  stat: keyof Stats;
+  perTier: number;
+}> = [
+  { id: 'baihui', name: '百會', hint: '頭頂清竅，利於暴擊', stat: 'crit', perTier: 2 },
+  { id: 'shanzhong', name: '膻中', hint: '胸中氣海，利於聚氣', stat: 'qi', perTier: 3 },
+  { id: 'qihai', name: '氣海', hint: '丹田內力，擴充內息', stat: 'mp', perTier: 28 },
+  { id: 'mingmen', name: '命門', hint: '腰後命門，固本防禦', stat: 'def', perTier: 4 },
+  { id: 'yongquan', name: '湧泉', hint: '足底湧泉，滋養生命', stat: 'hp', perTier: 48 },
+  { id: 'chongmai', name: '衝脈', hint: '衝脈貫脊，增益攻擊', stat: 'atk', perTier: 5 },
+  { id: 'renmai', name: '任脈', hint: '任脈主血，再補生命', stat: 'hp', perTier: 36 },
+  { id: 'dumai', name: '督脈', hint: '督脈主陽，再補攻擊', stat: 'atk', perTier: 4 },
+];
+
+export const CLASSIC_SECTS = [
+  { id: 'shaolin', name: '少林', full: '少林派', motto: '禪武合一，慈悲為懷。', specialty: '羅漢拳掌 · 防禦與生命', bonus: { def: 8, hp: 80, atk: 0, mp: 0, qi: 2, crit: 0 } },
+  { id: 'wudang', name: '武當', full: '武當派', motto: '以柔克剛，後發先至。', specialty: '太極劍法 · 內力與聚氣', bonus: { def: 3, hp: 20, atk: 2, mp: 50, qi: 6, crit: 0 } },
+  { id: 'emei', name: '峨眉', full: '峨眉派', motto: '劍心通明，巾幗不讓。', specialty: '峨眉劍法 · 閃避與命中', bonus: { def: 2, hp: 30, atk: 4, mp: 20, qi: 2, crit: 1 } },
+  { id: 'quanzhen', name: '全真', full: '全真教', motto: '清靜無為，玄門正宗。', specialty: '全真心法 · 內力深厚', bonus: { def: 2, hp: 24, atk: 2, mp: 70, qi: 4, crit: 0 } },
+  { id: 'beggar', name: '丐幫', full: '丐幫', motto: '俠之大者，護佑蒼生。', specialty: '打狗棒法 · 連擊與閃避', bonus: { def: 2, hp: 40, atk: 5, mp: 16, qi: 2, crit: 1 } },
+  { id: 'huashan', name: '華山', full: '華山派', motto: '劍氣長歌，寧折不彎。', specialty: '華山劍法 · 攻擊凌厲', bonus: { def: 1, hp: 16, atk: 10, mp: 18, qi: 2, crit: 2 } },
+  { id: 'tongren', name: '銅人', full: '銅人門', motto: '銅皮鐵骨，不動如山。', specialty: '鐵布衫 · 防禦卓絕', bonus: { def: 12, hp: 60, atk: 2, mp: 10, qi: 1, crit: 0 } },
+  { id: 'gumu', name: '古墓', full: '古墓派', motto: '活死人墓，玉女素心。', specialty: '玉女劍法 · 暴擊與身法', bonus: { def: 2, hp: 22, atk: 6, mp: 24, qi: 3, crit: 3 } },
+  { id: 'xuedao', name: '血刀', full: '血刀門', motto: '刀出無悔，血染長空。', specialty: '血刀大法 · 攻擊與暴擊', bonus: { def: 0, hp: 18, atk: 9, mp: 12, qi: 2, crit: 3 } },
+  { id: 'mingjiao', name: '明教', full: '明教', motto: '焚我殘軀，熊熊聖火。', specialty: '聖火功 · 聚氣與攻擊', bonus: { def: 2, hp: 28, atk: 7, mp: 30, qi: 7, crit: 1 } },
+  { id: 'dali', name: '大理', full: '大理段氏', motto: '一陽指力，仁者無敵。', specialty: '一陽指 · 命中與內力', bonus: { def: 3, hp: 26, atk: 5, mp: 44, qi: 4, crit: 1 } },
+  { id: 'xiaoyao', name: '逍遙', full: '逍遙派', motto: '逍遙人間，北冥有魚。', specialty: '凌波微步 · 閃避與聚氣', bonus: { def: 2, hp: 20, atk: 4, mp: 36, qi: 6, crit: 2 } },
+] as const;
+
+export const SECT_QUESTS: Array<{ id: SectQuestId; name: string; desc: string; contribution: number; exp: number; silver: number }> = [
+  { id: 'drill', name: '演武切磋', desc: '在門派演武場走一趟拳腳。', contribution: 12, exp: 8, silver: 36 },
+  { id: 'patrol', name: '山門巡邏', desc: '巡視山門，驅離滋事宵小。', contribution: 10, exp: 6, silver: 28 },
+  { id: 'copy', name: '抄錄經文', desc: '於藏經閣抄錄本門心法。', contribution: 14, exp: 10, silver: 22 },
+];
+
+export const SECT_SHOP = [
+  { id: 'sect-scroll', name: '門派武學殘卷', cost: 40, desc: '收入一門本門專屬武學。' },
+  { id: 'sect-pill', name: '150級突破丹', cost: 60, desc: '可在背包中對選定武學使用。' },
+] as const;
+
+export const PACK_META: Record<PackKind, { name: string; desc: string }> = {
+  chest_copper: { name: '銅寶箱', desc: '開啟後可得元寶、銀兩或武學殘卷。' },
+  chest_silver: { name: '銀寶箱', desc: '開啟後可得更豐厚的元寶與裝備。' },
+  chest_gold: { name: '金寶箱', desc: '開啟後可得元寶、突破丹與上乘裝備。' },
+  pill_break: { name: '150級突破丹', desc: '選定一門武學立即突破至 150 級。' },
+  scroll: { name: '武學殘卷', desc: '研讀後將一門武學收入武庫。' },
+  pill_exp: { name: '閱歷丹', desc: '服用後獲得 24 點閱歷。' },
+  iron: { name: '玄鐵', desc: '裝備強化所需的珍稀礦材。' },
+  gear: { name: '裝備', desc: '可穿戴的江湖兵刃與護具。' },
+};
+
+export function emptyMeridians(): Record<MeridianId, number> {
+  return {
+    baihui: 0,
+    shanzhong: 0,
+    qihai: 0,
+    mingmen: 0,
+    yongquan: 0,
+    chongmai: 0,
+    renmai: 0,
+    dumai: 0,
+  };
+}
+
+export function meridianCost(tier: number): { exp: number; silver: number } {
+  const next = tier + 1;
+  return { exp: 8 * next, silver: 40 * next };
+}
+
+export function meridianBonus(meridians: Record<MeridianId, number> | undefined): Partial<Stats> & { power: number } {
+  const bonus: Partial<Stats> & { power: number } = { power: 0 };
+  MERIDIANS.forEach((node) => {
+    const tier = meridians?.[node.id] ?? 0;
+    if (!tier) return;
+    const value = node.perTier * tier;
+    bonus[node.stat] = (bonus[node.stat] ?? 0) + value;
+    bonus.power += node.stat === 'hp' || node.stat === 'mp' ? Math.round(value / 6) : value * 6;
+  });
+  return bonus;
+}
+
+export function upgradeMeridian(state: GameState, id: MeridianId): GameState {
+  const tier = state.meridians[id] ?? 0;
+  if (tier >= MERIDIAN_MAX) return state;
+  const cost = meridianCost(tier);
+  if (state.realmExp < cost.exp || state.silver < cost.silver) return state;
+  return {
+    ...state,
+    realmExp: state.realmExp - cost.exp,
+    silver: state.silver - cost.silver,
+    meridians: { ...state.meridians, [id]: tier + 1 },
+  };
+}
+
+export function sectByName(name: string) {
+  return CLASSIC_SECTS.find((sect) => sect.full === name || sect.name === name) ?? CLASSIC_SECTS[5];
+}
+
+export function sectBonus(sectName: string, joined: boolean): Partial<Stats> & { power: number } {
+  if (!joined) return { power: 0 };
+  const sect = sectByName(sectName);
+  return {
+    ...sect.bonus,
+    power: sect.bonus.atk * 4 + sect.bonus.def * 3 + Math.round(sect.bonus.hp / 8) + sect.bonus.qi * 3,
+  };
+}
+
+export function todayKey(now = Date.now()): string {
+  return new Date(now).toISOString().slice(0, 10);
+}
+
+export function refreshSectDay(state: GameState, now = Date.now()): GameState {
+  const day = todayKey(now);
+  if (state.sectQuestDay === day) return state;
+  return { ...state, sectQuestDay: day, sectQuestsDone: [] };
+}
+
+export function joinSect(state: GameState, fullName: string): GameState {
+  return { ...state, playerSect: fullName, sectJoined: true };
+}
+
+export function completeSectQuest(state: GameState, questId: SectQuestId, now = Date.now()): GameState {
+  const fresh = refreshSectDay(state, now);
+  if (!fresh.sectJoined) return fresh;
+  if (fresh.sectQuestsDone.includes(questId)) return fresh;
+  const quest = SECT_QUESTS.find((item) => item.id === questId);
+  if (!quest) return fresh;
+  return {
+    ...fresh,
+    sectQuestsDone: [...fresh.sectQuestsDone, questId],
+    sectContribution: fresh.sectContribution + quest.contribution,
+    realmExp: fresh.realmExp + quest.exp,
+    silver: fresh.silver + quest.silver,
+  };
+}
+
+export function buySectGoods(state: GameState, goodsId: string): GameState {
+  const goods = SECT_SHOP.find((item) => item.id === goodsId);
+  if (!goods || !state.sectJoined || state.sectContribution < goods.cost) return state;
+  const next = { ...state, sectContribution: state.sectContribution - goods.cost };
+  if (goodsId === 'sect-pill') return addPackItem(next, 'pill_break', 1);
+  const sect = sectByName(state.playerSect);
+  const skill = SKILL_CATALOG.find((item) => item.name.includes(sect.specialty.slice(0, 2))) ?? SKILL_CATALOG[12];
+  const owned: OwnedSkill = { ...cloneSkill(skill, 80), id: `sect-${sect.id}-${Date.now()}`, name: `${sect.name}·${skill.name}` };
+  return {
+    ...addPackItem(next, 'scroll', 1),
+    library: [owned, ...next.library],
+  };
+}
+
+export function addPackItem(state: GameState, kind: PackKind, count: number, gear?: GearItem): GameState {
+  if (kind === 'gear' && gear) {
+    return { ...state, pack: [...state.pack, { id: gear.id, kind, name: gear.name, count: 1, gear }], bag: [...state.bag, gear] };
+  }
+  const existing = state.pack.find((item) => item.kind === kind && item.kind !== 'gear');
+  if (existing) {
+    return {
+      ...state,
+      pack: state.pack.map((item) => (item.id === existing.id ? { ...item, count: item.count + count } : item)),
+    };
+  }
+  const meta = PACK_META[kind];
+  const item: PackItem = { id: `pack-${kind}`, kind, name: meta.name, count };
+  return { ...state, pack: [...state.pack, item] };
+}
+
+export function packCount(state: GameState, kind: PackKind): number {
+  return state.pack.filter((item) => item.kind === kind).reduce((sum, item) => sum + item.count, 0);
+}
+
+function consumePack(state: GameState, kind: PackKind, count = 1): GameState | null {
+  if (packCount(state, kind) < count) return null;
+  let left = count;
+  const pack = state.pack
+    .map((item) => {
+      if (item.kind !== kind || left <= 0) return item;
+      const used = Math.min(item.count, left);
+      left -= used;
+      return { ...item, count: item.count - used };
+    })
+    .filter((item) => item.count > 0);
+  return { ...state, pack };
+}
+
+export function enhanceCost(enhance: number): { silver: number; iron: number } {
+  const next = enhance + 1;
+  return { silver: 50 * next, iron: 1 };
+}
+
+export function enhanceGear(state: GameState, slot: GearSlot): GameState {
+  const item = state.gear[slot];
+  if (!item) return state;
+  const enhance = item.enhance ?? 0;
+  if (enhance >= 10) return state;
+  const cost = enhanceCost(enhance);
+  if (state.silver < cost.silver || packCount(state, 'iron') < cost.iron) return state;
+  const spent = consumePack(state, 'iron', cost.iron);
+  if (!spent) return state;
+  const nextItem = { ...item, enhance: enhance + 1 };
+  return {
+    ...spent,
+    silver: spent.silver - cost.silver,
+    gear: { ...spent.gear, [slot]: nextItem },
+  };
+}
+
+function rollChest(kind: PackKind, seed: number): { ingots: number; silver: number; extras: PackKind[]; gear?: GearItem; lines: string[] } {
+  const rand = (n: number) => ((seed * 9301 + 49297 + n * 233) % 233280) / 233280;
+  if (kind === 'chest_gold') {
+    const gear = { ...starterGear(`gold-${seed}`), name: '鎏金軟甲', slot: 'armor' as GearSlot, atk: 6, def: 14, hp: 60, mp: 12 };
+    return { ingots: 18 + Math.round(rand(1) * 10), silver: 160, extras: ['pill_break', 'iron'], gear, lines: [] };
+  }
+  if (kind === 'chest_silver') {
+    const gear = { ...starterGear(`silver-${seed}`), name: '精鋼護手', slot: 'bracer' as GearSlot, atk: 8, def: 6, hp: 24, mp: 0 };
+    return { ingots: 8 + Math.round(rand(2) * 6), silver: 90, extras: ['scroll', 'iron'], gear, lines: [] };
+  }
+  const extras: PackKind[] = rand(3) > 0.45 ? ['scroll'] : ['iron'];
+  return { ingots: 3 + Math.round(rand(4) * 4), silver: 40 + Math.round(rand(5) * 20), extras, lines: [] };
+}
+
+export function openChest(state: GameState, kind: PackKind, now = Date.now()): { state: GameState; reward: ChestReward | null } {
+  if (kind !== 'chest_copper' && kind !== 'chest_silver' && kind !== 'chest_gold') return { state, reward: null };
+  const spent = consumePack(state, kind, 1);
+  if (!spent) return { state, reward: null };
+  const rolled = rollChest(kind, now % 100000);
+  let next: GameState = {
+    ...spent,
+    ingots: spent.ingots + rolled.ingots,
+    silver: spent.silver + rolled.silver,
+  };
+  rolled.extras.forEach((extra) => {
+    next = addPackItem(next, extra, 1);
+  });
+  if (rolled.gear) next = addPackItem(next, 'gear', 1, rolled.gear);
+  const lines = [
+    `+${rolled.ingots} 元寶`,
+    `+${rolled.silver} 銀兩`,
+    ...rolled.extras.map((extra) => PACK_META[extra].name),
+    rolled.gear ? `裝備 ${rolled.gear.name}` : '',
+  ].filter(Boolean);
+  return { state: next, reward: { title: `開啟${PACK_META[kind].name}`, lines } };
+}
+
+export function useConsumable(state: GameState, kind: PackKind, skillIndex = 0): GameState {
+  if (kind === 'pill_exp') {
+    const spent = consumePack(state, kind, 1);
+    return spent ? { ...spent, realmExp: spent.realmExp + 24 } : state;
+  }
+  if (kind === 'scroll') {
+    const spent = consumePack(state, kind, 1);
+    if (!spent) return state;
+    const skill = SKILL_CATALOG.find((item) => !spent.library.some((owned) => owned.id === `scroll-${item.id}`)) ?? SKILL_CATALOG[8];
+    return { ...spent, library: [{ ...cloneSkill(skill, 72), id: `scroll-${skill.id}-${Date.now()}`, name: `${skill.name}·殘卷` }, ...spent.library] };
+  }
+  if (kind === 'pill_break') {
+    const spent = consumePack(state, kind, 1);
+    if (!spent) return state;
+    const target = spent.build[skillIndex] ?? spent.build[0];
+    return {
+      ...spent,
+      build: spent.build.map((skill) => (skill.id === target.id ? { ...skill, level: 150 } : skill)),
+      library: spent.library.map((skill) => (skill.id === target.id ? { ...skill, level: 150 } : skill)),
+    };
+  }
+  return state;
+}
+
+export const IDLE_CAP_MS = 8 * 60 * 60 * 1000;
+
+export function idleRates(cleared: number): { silverPerSec: number; expPerSec: number; chestEverySec: number } {
+  const stage = Math.max(0, cleared);
+  return {
+    silverPerSec: 0.7 + stage * 0.12,
+    expPerSec: 0.08 + stage * 0.025,
+    chestEverySec: Math.max(12, 36 - stage),
+  };
+}
+
+export function pendingIdle(state: GameState, now = Date.now()): { silver: number; exp: number; chests: number; elapsedMs: number } {
+  const start = state.idleAt || now;
+  const elapsedMs = Math.max(0, Math.min(IDLE_CAP_MS, now - start));
+  const rates = idleRates(state.campaignCleared.length);
+  const seconds = elapsedMs / 1000;
+  return {
+    silver: Math.floor(seconds * rates.silverPerSec),
+    exp: Math.floor(seconds * rates.expPerSec),
+    chests: Math.floor(seconds / rates.chestEverySec),
+    elapsedMs,
+  };
+}
+
+export function claimIdle(state: GameState, now = Date.now()): GameState {
+  const pending = pendingIdle(state, now);
+  let next: GameState = {
+    ...state,
+    silver: state.silver + pending.silver,
+    realmExp: state.realmExp + pending.exp,
+    idleAt: now,
+  };
+  if (pending.chests > 0) next = addPackItem(next, 'chest_copper', pending.chests);
+  return next;
+}
+
+export function starterPack(): PackItem[] {
+  return [
+    { id: 'pack-chest_copper', kind: 'chest_copper', name: '銅寶箱', count: 2 },
+    { id: 'pack-chest_silver', kind: 'chest_silver', name: '銀寶箱', count: 1 },
+    { id: 'pack-iron', kind: 'iron', name: '玄鐵', count: 4 },
+    { id: 'pack-pill_exp', kind: 'pill_exp', name: '閱歷丹', count: 1 },
+    { id: 'pack-scroll', kind: 'scroll', name: '武學殘卷', count: 1 },
+  ];
+}
