@@ -19,6 +19,7 @@ import { createInitialState } from '../src/state';
 import { CHAPTERS } from '../src/data';
 import { PORTRAIT_CHOICES, STORY_CHAPTERS } from '../src/story';
 import { MIN_SEPARATION, depthScale, spawnActors } from '../src/town25d';
+import { MERIDIAN_POS, PACK_ICON, gearIcon } from '../src/systems';
 import {
   CLASSIC_SECTS,
   MERIDIANS,
@@ -125,6 +126,10 @@ describe('論劍長歌 core rules', () => {
 
   it('upgrades meridians into permanent combat stats and power', () => {
     expect(MERIDIANS.map((node) => node.name)).toEqual(['百會', '膻中', '氣海', '命門', '湧泉', '衝脈', '任脈', '督脈']);
+    expect(MERIDIAN_POS.baihui).toEqual([50, 14]);
+    expect(MERIDIAN_POS.yongquan).toEqual([50, 85]);
+    expect(PACK_ICON.chest_copper).toContain('chest_bronze.jpg');
+    expect(gearIcon('armor')).toContain('gear_armor.jpg');
     let state = createInitialState();
     const before = playerFighter(state);
     state = { ...state, realmExp: 80, silver: 400 };

@@ -52,19 +52,49 @@ export const MERIDIANS: Array<{
 ];
 
 export const CLASSIC_SECTS = [
-  { id: 'shaolin', name: '少林', full: '少林派', motto: '禪武合一，慈悲為懷。', specialty: '羅漢拳掌 · 防禦與生命', bonus: { def: 8, hp: 80, atk: 0, mp: 0, qi: 2, crit: 0 } },
-  { id: 'wudang', name: '武當', full: '武當派', motto: '以柔克剛，後發先至。', specialty: '太極劍法 · 內力與聚氣', bonus: { def: 3, hp: 20, atk: 2, mp: 50, qi: 6, crit: 0 } },
-  { id: 'emei', name: '峨眉', full: '峨眉派', motto: '劍心通明，巾幗不讓。', specialty: '峨眉劍法 · 閃避與命中', bonus: { def: 2, hp: 30, atk: 4, mp: 20, qi: 2, crit: 1 } },
-  { id: 'quanzhen', name: '全真', full: '全真教', motto: '清靜無為，玄門正宗。', specialty: '全真心法 · 內力深厚', bonus: { def: 2, hp: 24, atk: 2, mp: 70, qi: 4, crit: 0 } },
-  { id: 'beggar', name: '丐幫', full: '丐幫', motto: '俠之大者，護佑蒼生。', specialty: '打狗棒法 · 連擊與閃避', bonus: { def: 2, hp: 40, atk: 5, mp: 16, qi: 2, crit: 1 } },
-  { id: 'huashan', name: '華山', full: '華山派', motto: '劍氣長歌，寧折不彎。', specialty: '華山劍法 · 攻擊凌厲', bonus: { def: 1, hp: 16, atk: 10, mp: 18, qi: 2, crit: 2 } },
-  { id: 'tongren', name: '銅人', full: '銅人門', motto: '銅皮鐵骨，不動如山。', specialty: '鐵布衫 · 防禦卓絕', bonus: { def: 12, hp: 60, atk: 2, mp: 10, qi: 1, crit: 0 } },
-  { id: 'gumu', name: '古墓', full: '古墓派', motto: '活死人墓，玉女素心。', specialty: '玉女劍法 · 暴擊與身法', bonus: { def: 2, hp: 22, atk: 6, mp: 24, qi: 3, crit: 3 } },
-  { id: 'xuedao', name: '血刀', full: '血刀門', motto: '刀出無悔，血染長空。', specialty: '血刀大法 · 攻擊與暴擊', bonus: { def: 0, hp: 18, atk: 9, mp: 12, qi: 2, crit: 3 } },
-  { id: 'mingjiao', name: '明教', full: '明教', motto: '焚我殘軀，熊熊聖火。', specialty: '聖火功 · 聚氣與攻擊', bonus: { def: 2, hp: 28, atk: 7, mp: 30, qi: 7, crit: 1 } },
-  { id: 'dali', name: '大理', full: '大理段氏', motto: '一陽指力，仁者無敵。', specialty: '一陽指 · 命中與內力', bonus: { def: 3, hp: 26, atk: 5, mp: 44, qi: 4, crit: 1 } },
-  { id: 'xiaoyao', name: '逍遙', full: '逍遙派', motto: '逍遙人間，北冥有魚。', specialty: '凌波微步 · 閃避與聚氣', bonus: { def: 2, hp: 20, atk: 4, mp: 36, qi: 6, crit: 2 } },
+  { id: 'shaolin', name: '少林', full: '少林派', motto: '禪武合一，慈悲為懷。', specialty: '羅漢拳掌 · 防禦與生命', fighter: './assets/fighters/fighter_monk.png', backdrop: './assets/arenas/arena_shaolin.jpg', skills: ['./assets/skills/skill_12.jpg', './assets/skills/skill_30.jpg'], skillNames: ['羅漢拳', '易筋經'], bonus: { def: 8, hp: 80, atk: 0, mp: 0, qi: 2, crit: 0 } },
+  { id: 'wudang', name: '武當', full: '武當派', motto: '以柔克剛，後發先至。', specialty: '太極劍法 · 內力與聚氣', fighter: './assets/fighters/fighter_daoist.png', backdrop: './assets/arenas/arena_wudang.jpg', skills: ['./assets/skills/skill_14.jpg', './assets/skills/skill_17.jpg'], skillNames: ['太極劍法', '兩儀劍法'], bonus: { def: 3, hp: 20, atk: 2, mp: 50, qi: 6, crit: 0 } },
+  { id: 'emei', name: '峨眉', full: '峨眉派', motto: '劍心通明，巾幗不讓。', specialty: '峨眉劍法 · 閃避與命中', fighter: './assets/fighters/fighter_heroine.png', backdrop: './assets/arenas/arena_jiangnan.jpg', skills: ['./assets/skills/skill_16.jpg', './assets/skills/skill_02.jpg'], skillNames: ['玉女素心劍', '劍法'], bonus: { def: 2, hp: 30, atk: 4, mp: 20, qi: 2, crit: 1 } },
+  { id: 'quanzhen', name: '全真', full: '全真教', motto: '清靜無為，玄門正宗。', specialty: '全真心法 · 內力深厚', fighter: './assets/fighters/fighter_sect_grandmaster.png', backdrop: './assets/arenas/arena_wudang.jpg', skills: ['./assets/skills/skill_27.jpg', './assets/skills/skill_05.jpg'], skillNames: ['九陽神功', '內功'], bonus: { def: 2, hp: 24, atk: 2, mp: 70, qi: 4, crit: 0 } },
+  { id: 'beggar', name: '丐幫', full: '丐幫', motto: '俠之大者，護佑蒼生。', specialty: '打狗棒法 · 連擊與閃避', fighter: './assets/fighters/fighter_beggar.png', backdrop: './assets/arenas/arena_jiangnan.jpg', skills: ['./assets/skills/skill_22.jpg', './assets/skills/skill_09.jpg'], skillNames: ['打狗棒法', '降龍十八掌'], bonus: { def: 2, hp: 40, atk: 5, mp: 16, qi: 2, crit: 1 } },
+  { id: 'huashan', name: '華山', full: '華山派', motto: '劍氣長歌，寧折不彎。', specialty: '華山劍法 · 攻擊凌厲', fighter: './assets/fighters/fighter_sword.png', backdrop: './assets/arenas/arena_huashan.jpg', skills: ['./assets/skills/skill_13.jpg', './assets/skills/skill_29.jpg'], skillNames: ['獨孤九劍', '紫霞神功'], bonus: { def: 1, hp: 16, atk: 10, mp: 18, qi: 2, crit: 2 } },
+  { id: 'tongren', name: '銅人', full: '銅人門', motto: '銅皮鐵骨，不動如山。', specialty: '鐵布衫 · 防禦卓絕', fighter: './assets/fighters/fighter_arhat_monk.png', backdrop: './assets/arenas/arena_shaolin.jpg', skills: ['./assets/skills/skill_36.jpg', './assets/skills/skill_12.jpg'], skillNames: ['鐵布衫', '羅漢拳'], bonus: { def: 12, hp: 60, atk: 2, mp: 10, qi: 1, crit: 0 } },
+  { id: 'gumu', name: '古墓', full: '古墓派', motto: '活死人墓，玉女素心。', specialty: '玉女劍法 · 暴擊與身法', fighter: './assets/fighters/fighter_gumu_fairy.png', backdrop: './assets/arenas/arena_jiangnan.jpg', skills: ['./assets/skills/skill_16.jpg', './assets/skills/skill_10.jpg'], skillNames: ['玉女素心劍', '黯然銷魂掌'], bonus: { def: 2, hp: 22, atk: 6, mp: 24, qi: 3, crit: 3 } },
+  { id: 'xuedao', name: '血刀', full: '血刀門', motto: '刀出無悔，血染長空。', specialty: '血刀大法 · 攻擊與暴擊', fighter: './assets/fighters/fighter_blood_monk.png', backdrop: './assets/arenas/arena_huashan.jpg', skills: ['./assets/skills/skill_18.jpg', './assets/skills/skill_21.jpg'], skillNames: ['血刀大法', '狂風刀法'], bonus: { def: 0, hp: 18, atk: 9, mp: 12, qi: 2, crit: 3 } },
+  { id: 'mingjiao', name: '明教', full: '明教', motto: '焚我殘軀，熊熊聖火。', specialty: '聖火功 · 聚氣與攻擊', fighter: './assets/fighters/fighter_blade.png', backdrop: './assets/arenas/arena_huashan.jpg', skills: ['./assets/skills/skill_35.jpg', './assets/skills/skill_20.jpg'], skillNames: ['乾坤大挪移', '火焰刀'], bonus: { def: 2, hp: 28, atk: 7, mp: 30, qi: 7, crit: 1 } },
+  { id: 'dali', name: '大理', full: '大理段氏', motto: '一陽指力，仁者無敵。', specialty: '一陽指 · 命中與內力', fighter: './assets/fighters/fighter_jinyiwei.png', backdrop: './assets/arenas/arena_jiangnan.jpg', skills: ['./assets/skills/skill_26.jpg', './assets/skills/skill_25.jpg'], skillNames: ['一陽指', '六脈神劍'], bonus: { def: 3, hp: 26, atk: 5, mp: 44, qi: 4, crit: 1 } },
+  { id: 'xiaoyao', name: '逍遙', full: '逍遙派', motto: '逍遙人間，北冥有魚。', specialty: '凌波微步 · 閃避與聚氣', fighter: './assets/fighters/fighter_xiaoyao_scholar.png', backdrop: './assets/arenas/arena_jiangnan.jpg', skills: ['./assets/skills/skill_28.jpg', './assets/skills/skill_32.jpg'], skillNames: ['北冥神功', '凌波微步'], bonus: { def: 2, hp: 20, atk: 4, mp: 36, qi: 6, crit: 2 } },
 ] as const;
+
+export const MERIDIAN_POS: Record<string, [number, number]> = {
+  baihui: [50, 14],
+  shanzhong: [50, 31],
+  qihai: [50, 46],
+  chongmai: [26, 44],
+  renmai: [74, 37],
+  mingmen: [50, 57],
+  dumai: [74, 57],
+  yongquan: [50, 85],
+};
+
+export const PACK_ICON: Record<string, string> = {
+  chest_copper: './assets/items/chest_bronze.jpg',
+  chest_silver: './assets/items/chest_silver.jpg',
+  chest_gold: './assets/items/chest_gold.jpg',
+  pill_break: './assets/items/breakthrough_pill.jpg',
+  scroll: './assets/items/skill_scroll.jpg',
+  pill_exp: './assets/items/exp_pill.jpg',
+  iron: './assets/items/xuantie.jpg',
+  gear: './assets/items/gear_weapon.jpg',
+};
+
+export function gearIcon(slot: string): string {
+  if (slot === 'weapon') return './assets/items/gear_weapon.jpg';
+  if (slot === 'armor') return './assets/items/gear_armor.jpg';
+  if (slot === 'belt') return './assets/items/gear_belt.jpg';
+  if (slot === 'boots') return './assets/items/gear_boots.jpg';
+  return './assets/items/gear_jade.jpg';
+}
 
 export const SECT_QUESTS: Array<{ id: SectQuestId; name: string; desc: string; contribution: number; exp: number; silver: number }> = [
   { id: 'drill', name: '演武切磋', desc: '在門派演武場走一趟拳腳。', contribution: 12, exp: 8, silver: 36 },

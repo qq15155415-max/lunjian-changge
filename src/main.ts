@@ -21,9 +21,12 @@ import {
   CLASSIC_SECTS,
   MERIDIANS,
   MERIDIAN_MAX,
+  MERIDIAN_POS,
+  PACK_ICON,
   PACK_META,
   SECT_QUESTS,
   SECT_SHOP,
+  gearIcon,
   addPackItem,
   buySectGoods,
   claimIdle,
@@ -79,6 +82,8 @@ let chestReward: ChestReward | null = null;
 let selectedMeridian: MeridianId = 'baihui';
 let idleTimer: number | null = null;
 let packPick: PackKind | null = null;
+let selectedSectFull = '華山派';
+let itemInspect: { type: 'pack'; kind: PackKind } | { type: 'gear'; slot: GearSlot; bagId?: string } | null = null;
 
 let townHeroes = pickTownHeroes(masters);
 const PORTRAIT_POOL = PORTRAIT_CHOICES;
@@ -556,17 +561,11 @@ function meridiansPanel(): string {
       ${panelHead('經脈衝穴', '脈')}
       ${characterTabs()}
       <div class="meridian-board">
-        <svg class="meridian-path" viewBox="0 0 220 280" aria-hidden="true">
-          <path d="M110 28 C110 70 110 90 110 118 C110 150 86 168 86 198 C86 228 110 246 110 262" fill="none" stroke="#8a6230" stroke-width="2"/>
-          <path d="M110 118 C140 130 158 150 150 176" fill="none" stroke="#8a6230" stroke-width="1.6"/>
-          <path d="M110 118 C80 132 64 154 72 180" fill="none" stroke="#8a6230" stroke-width="1.6"/>
-        </svg>
-        ${MERIDIANS.map((item, index) => {
-          const pos = [
-            [50, 10], [50, 28], [50, 44], [50, 60], [50, 88], [26, 50], [74, 50], [74, 72],
-          ][index];
+        <img class="meridian-body" src="./assets/ui/meridian_body_bg.jpg" alt="經脈人體圖" />
+        ${MERIDIANS.map((item) => {
+          const pos = MERIDIAN_POS[item.id] ?? [50, 50];
           const lv = state.meridians[item.id] ?? 0;
-          return `<button class="meridian-node ${selectedMeridian === item.id ? 'on' : ''} ${lv ? 'lit' : ''}" data-meridian="${item.id}" style="left:${pos[0]}%;top:${pos[1]}%"><b>${item.name}</b><small>${lv}/${MERIDIAN_MAX}</small></button>`;
+          return `<button class="meridian-orb ${selectedMeridian === item.id ? 'on' : ''} ${lv ? 'lit' : ''}" data-meridian="${item.id}" style="left:${pos[0]}%;top:${pos[1]}%"><b>${item.name}</b><small>${lv}/${MERIDIAN_MAX}</small></button>`;
         }).join('')}
       </div>
       <div class="meridian-detail">
@@ -607,10 +606,13 @@ function gearPanel(): string {
           <span>${realm.name}</span>
         </div>
       </div>
-      <div class="gear-grid">
+      <div class="inv-grid">
         ${GEAR_SLOTS.map((slot) => {
           const item = state.gear[slot.id];
-          return `<button class="gear-slot" data-gear-slot="${slot.id}"><small>${slot.label}</small><b>${item ? item.name : '空'}</b><em>${item ? `+${item.enhance ?? 0}` : '未裝備'}</em></button>`;
+          return `<button class="inv-tile ${item ? 'filled' : 'empty'}" data-gear-slot="${slot.id}">
+            <span class="inv-art"><img src="${gearIcon(slot.id)}" alt="${slot.label}" />${item ? `<i class="inv-badge">+${item.enhance ?? 0}</i>` : ''}</span>
+            <em>${item ? item.name : slot.label}</em>
+          </button>`;
         }).join('')}
       </div>
       <div class="gear-stats">
@@ -706,80 +708,88 @@ function campaignView(): string {
 }
 
 function backpackView(): string {
-  const gearItems = [...Object.values(state.gear).filter(Boolean), ...state.bag] as Array<NonNullable<GameState['gear'][GearSlot]>>;
   return `
     <section class="panel" data-view="backpack">
       ${panelHead('行囊背包', '囊')}
-      <p class="muted">銀兩 ${state.silver} · 玄鐵 ${packCount(state, 'iron')} · 可開箱、使用道具與強化裝備。</p>
+      <p class="muted">銀兩 ${state.silver} · 玄鐵 ${packCount(state, 'iron')} · 點選格子查看詳情。</p>
       <h3>寶箱與道具</h3>
-      <div class="pack-grid">
+      <div class="inv-grid">
         ${state.pack.filter((item) => item.kind !== 'gear').map((item) => `
-          <button class="pack-item" data-pack="${item.kind}">
-            <b>${item.name}</b>
-            <span>×${item.count}</span>
-            <em>${PACK_META[item.kind].desc}</em>
+          <button class="inv-tile filled rarity-gold" data-pack="${item.kind}">
+            <span class="inv-art"><img src="${PACK_ICON[item.kind]}" alt="${item.name}" /><i class="inv-badge">×${item.count}</i></span>
+            <em>${item.name}</em>
           </button>
         `).join('') || '<p class="muted">行囊空空。</p>'}
       </div>
-      ${packPick === 'pill_break' ? `<div class="shop-pick">${state.build.map((skill, i) => `<button data-break-skill="${i}">${skill.name} Lv.${skill.level}</button>`).join('')}</div>` : ''}
-      <h3>裝備強化 · +1～+10</h3>
-      <div class="gear-grid">
+      <h3>已裝備</h3>
+      <div class="inv-grid">
         ${GEAR_SLOTS.map((slot) => {
           const item = state.gear[slot.id];
-          const enhance = item?.enhance ?? 0;
-          const cost = enhanceCost(enhance);
-          return `<div class="gear-slot pack-gear">
-            <small>${slot.label}</small>
-            <b>${item ? item.name : '空'}</b>
-            <em>${item ? `強化 +${enhance}` : '未裝備'}</em>
-            ${item ? `<button class="primary" data-enhance="${slot.id}" ${enhance >= 10 ? 'disabled' : ''}>強化 ${cost.silver}銀 · ${cost.iron}玄鐵</button>` : ''}
-          </div>`;
+          return `<button class="inv-tile ${item ? 'filled rarity-purple' : 'empty'}" data-gear-slot="${slot.id}">
+            <span class="inv-art"><img src="${gearIcon(slot.id)}" alt="${slot.label}" />${item ? `<i class="inv-badge">+${item.enhance ?? 0}</i>` : ''}</span>
+            <em>${item ? item.name : slot.label}</em>
+          </button>`;
         }).join('')}
       </div>
       <h3>未裝備</h3>
-      <div class="pack-grid">
-        ${state.bag.map((item) => `<button class="pack-item" data-equip-bag="${item.id}"><b>${item.name}</b><span>${item.slot} · +${item.enhance ?? 0}</span></button>`).join('') || '<p class="muted">沒有閒置裝備。</p>'}
+      <div class="inv-grid">
+        ${state.bag.map((item) => `
+          <button class="inv-tile filled rarity-green" data-equip-bag="${item.id}">
+            <span class="inv-art"><img src="${gearIcon(item.slot)}" alt="${item.name}" /><i class="inv-badge">+${item.enhance ?? 0}</i></span>
+            <em>${item.name}</em>
+          </button>
+        `).join('') || '<p class="muted">沒有閒置裝備。</p>'}
       </div>
-      ${gearItems.length ? '' : ''}
     </section>
   `;
 }
 
 function sectView(): string {
   state = refreshSectDay(state);
-  const current = CLASSIC_SECTS.find((sect) => sect.full === state.playerSect) ?? CLASSIC_SECTS[5];
+  const preview = CLASSIC_SECTS.find((sect) => sect.full === selectedSectFull) ?? CLASSIC_SECTS.find((sect) => sect.full === state.playerSect) ?? CLASSIC_SECTS[5];
+  const joinedHere = state.sectJoined && state.playerSect === preview.full;
   return `
     <section class="panel" data-view="sects">
       ${panelHead('十二大門派', '派')}
-      <p class="muted">目前門派：${state.sectJoined ? current.full : '尚未拜師'} · 師門貢獻 ${state.sectContribution}</p>
-      <div class="sect-grid">
+      <div class="sect-showcase" style="background-image:linear-gradient(90deg, rgba(18,12,9,0.82), rgba(18,12,9,0.28) 46%, rgba(18,12,9,0.72)), url('${preview.backdrop}')">
+        <div class="sect-showcase-copy">
+          <strong>${preview.name}</strong>
+          <span>${preview.motto}</span>
+          <em>${preview.specialty}</em>
+        </div>
+        <img class="sect-showcase-fighter" src="${preview.fighter}" alt="${preview.name}代表" />
+        <div class="sect-showcase-skills">
+          ${preview.skills.map((src, i) => `<figure><img src="${src}" alt="${preview.skillNames[i]}" /><figcaption>${preview.skillNames[i]}</figcaption></figure>`).join('')}
+        </div>
+      </div>
+      <div class="sect-strip">
         ${CLASSIC_SECTS.map((sect) => `
-          <button class="sect-card ${state.playerSect === sect.full ? 'on' : ''}" data-join-sect="${sect.full}">
-            <b>${sect.name}</b>
-            <span>${sect.motto}</span>
-            <em>${sect.specialty}</em>
-            <i>${state.playerSect === sect.full ? '本門' : state.sectJoined ? '轉投' : '拜師'}</i>
+          <button class="sect-crest ${selectedSectFull === sect.full ? 'on' : ''} ${state.playerSect === sect.full ? 'joined' : ''}" data-preview-sect="${sect.full}" title="${sect.full}">
+            <img src="${sect.fighter}" alt="${sect.name}" />
+            <span>${sect.name}</span>
           </button>
         `).join('')}
       </div>
+      <div class="actions">
+        <button class="primary" data-join-sect="${preview.full}">${joinedHere ? '本門弟子' : state.sectJoined ? '轉投此派' : '拜師此派'}</button>
+      </div>
+      <p class="muted">目前門派：${state.sectJoined ? state.playerSect : '尚未拜師'} · 師門貢獻 ${state.sectContribution}</p>
       <h3>每日師門任務</h3>
-      <div class="quest-list">
+      <div class="quest-list painted-quests">
         ${SECT_QUESTS.map((quest) => {
           const done = state.sectQuestsDone.includes(quest.id);
-          return `<button class="quest-item" data-sect-quest="${quest.id}" ${done ? 'disabled' : ''}>
-            <b>${quest.name}</b>
-            <span>${quest.desc}</span>
-            <em>${done ? '已完成' : `貢獻 ${quest.contribution} · 閱歷 ${quest.exp} · 銀兩 ${quest.silver}`}</em>
+          return `<button class="quest-item painted-row" data-sect-quest="${quest.id}" ${done ? 'disabled' : ''}>
+            <img src="./assets/items/exp_pill.jpg" alt="" />
+            <span><b>${quest.name}</b><small>${done ? '已完成' : `貢獻 ${quest.contribution} · 閱歷 ${quest.exp} · 銀兩 ${quest.silver}`}</small></span>
           </button>`;
         }).join('')}
       </div>
       <h3>師門貢獻堂</h3>
-      <div class="shop-list">
+      <div class="inv-grid shop-icons">
         ${SECT_SHOP.map((item) => `
-          <button class="shop-item" data-sect-shop="${item.id}">
-            <strong>${item.name}</strong>
-            <span>${item.cost} 師門貢獻</span>
-            <em>${item.desc}</em>
+          <button class="inv-tile filled rarity-gold" data-sect-shop="${item.id}">
+            <span class="inv-art"><img src="${item.id === 'sect-pill' ? './assets/items/breakthrough_pill.jpg' : './assets/items/skill_scroll.jpg'}" alt="${item.name}" /><i class="inv-badge">${item.cost}</i></span>
+            <em>${item.name}</em>
           </button>
         `).join('')}
       </div>
@@ -855,9 +865,57 @@ function victoryHtml(): string {
   `;
 }
 
+function itemDetailHtml(): string {
+  const inspect = itemInspect;
+  if (!inspect) return '';
+  if (inspect.type === 'pack') {
+    const kind = inspect.kind;
+    const count = packCount(state, kind);
+    const action = kind.startsWith('chest') ? '開啟寶箱' : kind === 'pill_exp' || kind === 'pill_break' ? '服用' : kind === 'scroll' ? '研讀' : '';
+    return `
+      <div class="modal-back" data-act="close-item">
+        <div class="modal item-modal" data-view="item-detail" data-stop>
+          <h3>物品詳情</h3>
+          <img class="item-hero" src="${PACK_ICON[kind]}" alt="${PACK_META[kind].name}" />
+          <strong>${PACK_META[kind].name}</strong>
+          <p class="muted">持有 ×${count}</p>
+          <p>${PACK_META[kind].desc}</p>
+          ${packPick === 'pill_break' ? `<div class="shop-pick">${state.build.map((skill, i) => `<button data-break-skill="${i}">${skill.name} Lv.${skill.level}</button>`).join('')}</div>` : ''}
+          <div class="actions">
+            ${action ? `<button class="primary" data-item-act="use-pack">${action}</button>` : ''}
+            <button class="ghost" data-act="close-item">關閉</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  const bagItem = inspect.bagId ? state.bag.find((item) => item.id === inspect.bagId) : undefined;
+  const item = bagItem ?? state.gear[inspect.slot];
+  const slot = inspect.slot;
+  const enhance = item?.enhance ?? 0;
+  const cost = enhanceCost(enhance);
+  return `
+    <div class="modal-back" data-act="close-item">
+      <div class="modal item-modal" data-view="item-detail" data-stop>
+        <h3>物品詳情</h3>
+        <img class="item-hero" src="${gearIcon(slot)}" alt="${item?.name ?? slot}" />
+        <strong>${item?.name ?? '空格'}</strong>
+        <p class="muted">${slot} · 強化 +${enhance}</p>
+        <p>${item ? `攻擊 ${item.atk} · 防禦 ${item.def} · 生命 ${item.hp} · 內力 ${item.mp}` : '此格尚未裝備。'}</p>
+        <div class="actions">
+          ${bagItem ? `<button class="primary" data-item-act="equip-bag">裝備</button>` : ''}
+          ${item && !bagItem ? `<button class="primary" data-enhance="${slot}" ${enhance >= 10 ? 'disabled' : ''}>強化 +1 · ${cost.silver}銀 · ${cost.iron}玄鐵</button>` : ''}
+          <button class="ghost" data-act="close-item">關閉</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function modalHtml(): string {
   if (previewFoe) return stagePreviewHtml();
   if (victoryOpen) return victoryHtml();
+  if (itemInspect) return itemDetailHtml();
   if (chestReward) {
     return `
       <div class="modal-back" data-act="close-chest">
@@ -1573,9 +1631,16 @@ function bind(): void {
     persist();
     render();
   });
+  app!.querySelectorAll<HTMLElement>('[data-preview-sect]').forEach((el) => {
+    el.addEventListener('click', () => {
+      selectedSectFull = el.dataset.previewSect || selectedSectFull;
+      render();
+    });
+  });
   app!.querySelectorAll<HTMLElement>('[data-join-sect]').forEach((el) => {
     el.addEventListener('click', () => {
       state = joinSect(state, el.dataset.joinSect || state.playerSect);
+      selectedSectFull = state.playerSect;
       persist();
       render();
     });
@@ -1596,17 +1661,45 @@ function bind(): void {
   });
   app!.querySelectorAll<HTMLElement>('[data-pack]').forEach((el) => {
     el.addEventListener('click', () => {
-      const kind = el.dataset.pack as PackKind;
-      if (kind === 'chest_copper' || kind === 'chest_silver' || kind === 'chest_gold') {
-        const opened = openChest(state, kind);
-        state = opened.state;
-        chestReward = opened.reward;
-      } else if (kind === 'pill_break') {
-        packPick = 'pill_break';
-      } else if (kind === 'pill_exp' || kind === 'scroll') {
-        state = useConsumable(state, kind);
-      }
-      persist();
+      itemInspect = { type: 'pack', kind: el.dataset.pack as PackKind };
+      packPick = null;
+      render();
+    });
+  });
+  app!.querySelector('[data-item-act="use-pack"]')?.addEventListener('click', () => {
+    if (!itemInspect || itemInspect.type !== 'pack') return;
+    const kind = itemInspect.kind;
+    if (kind === 'chest_copper' || kind === 'chest_silver' || kind === 'chest_gold') {
+      const opened = openChest(state, kind);
+      state = opened.state;
+      chestReward = opened.reward;
+      itemInspect = null;
+    } else if (kind === 'pill_break') {
+      packPick = 'pill_break';
+    } else if (kind === 'pill_exp' || kind === 'scroll') {
+      state = useConsumable(state, kind);
+      itemInspect = null;
+    }
+    persist();
+    render();
+  });
+  app!.querySelector('[data-item-act="equip-bag"]')?.addEventListener('click', () => {
+    if (!itemInspect || itemInspect.type !== 'gear' || !itemInspect.bagId) return;
+    const found = state.bag.find((item) => item.id === (itemInspect && itemInspect.type === 'gear' ? itemInspect.bagId : undefined));
+    if (!found) return;
+    const previous = state.gear[found.slot];
+    state.gear = { ...state.gear, [found.slot]: found };
+    state.bag = state.bag.filter((item) => item.id !== found.id);
+    if (previous) state.bag = [...state.bag, previous];
+    itemInspect = null;
+    persist();
+    render();
+  });
+  app!.querySelectorAll<HTMLElement>('[data-act="close-item"]').forEach((el) => {
+    el.addEventListener('click', (ev) => {
+      if (el.classList.contains('modal-back') && (ev.target as HTMLElement).closest('[data-stop]')) return;
+      itemInspect = null;
+      packPick = null;
       render();
     });
   });
@@ -1614,6 +1707,7 @@ function bind(): void {
     el.addEventListener('click', () => {
       state = useConsumable(state, 'pill_break', Number(el.dataset.breakSkill));
       packPick = null;
+      itemInspect = null;
       persist();
       render();
     });
@@ -1630,11 +1724,7 @@ function bind(): void {
     el.addEventListener('click', () => {
       const found = state.bag.find((item) => item.id === el.dataset.equipBag);
       if (!found) return;
-      const previous = state.gear[found.slot];
-      state.gear = { ...state.gear, [found.slot]: found };
-      state.bag = state.bag.filter((item) => item.id !== found.id);
-      if (previous) state.bag = [...state.bag, previous];
-      persist();
+      itemInspect = { type: 'gear', slot: found.slot, bagId: found.id };
       render();
     });
   });
@@ -1648,17 +1738,7 @@ function bind(): void {
   app!.querySelectorAll<HTMLElement>('[data-gear-slot]').forEach((el) => {
     el.addEventListener('click', () => {
       const slot = el.dataset.gearSlot as GearSlot;
-      const equipped = state.gear[slot];
-      if (equipped) {
-        setScreen('backpack');
-        return;
-      }
-      const found = state.bag.find((item) => item.slot === slot);
-      if (found) {
-        state.gear = { ...state.gear, [slot]: found };
-        state.bag = state.bag.filter((item) => item.id !== found.id);
-      }
-      persist();
+      itemInspect = { type: 'gear', slot };
       render();
     });
   });
