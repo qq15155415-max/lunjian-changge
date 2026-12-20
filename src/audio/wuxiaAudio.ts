@@ -7,9 +7,6 @@ type AudioContextCtor = typeof AudioContext;
 let ctx: AudioContext | null = null;
 let enabled = readEnabled();
 let unlocked = false;
-let lastVoiceAt = 0;
-let lastGenericVoiceAt = 0;
-let cachedVoice: SpeechSynthesisVoice | null = null;
 
 function readEnabled(): boolean {
   try {
@@ -40,7 +37,6 @@ export function isAudioEnabled(): boolean {
 export function setAudioEnabled(next: boolean): void {
   enabled = next;
   persistEnabled();
-  if (!enabled) stopVoice();
 }
 
 export function toggleAudio(): boolean {
@@ -54,9 +50,6 @@ export function unlockAudio(): void {
   if (Ctor && !ctx) ctx = new Ctor();
   if (ctx?.state === 'suspended') void ctx.resume();
   unlocked = true;
-  if (typeof window !== 'undefined' && window.speechSynthesis) {
-    window.speechSynthesis.getVoices();
-  }
 }
 
 export function bindAudioUnlock(target: Document | HTMLElement = document): void {
@@ -69,48 +62,6 @@ export function bindAudioUnlock(target: Document | HTMLElement = document): void
   target.addEventListener('pointerdown', once, { passive: true });
   target.addEventListener('touchstart', once, { passive: true });
   target.addEventListener('keydown', once);
-  if (typeof window !== 'undefined' && window.speechSynthesis) {
-    window.speechSynthesis.addEventListener('voiceschanged', () => {
-      cachedVoice = pickVoice();
-    });
-  }
-}
-
-function pickVoice(): SpeechSynthesisVoice | null {
-  if (typeof window === 'undefined' || !window.speechSynthesis) return null;
-  const voices = window.speechSynthesis.getVoices();
-  return voices.find((voice) => voice.lang === 'zh-TW')
-    || voices.find((voice) => voice.lang.toLowerCase().startsWith('zh-hk'))
-    || voices.find((voice) => voice.lang.toLowerCase().startsWith('zh-cn'))
-    || voices.find((voice) => voice.lang.toLowerCase().startsWith('zh'))
-    || null;
-}
-
-export function stopVoice(): void {
-  if (typeof window === 'undefined' || !window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-}
-
-function speak(line: string, signature: boolean): void {
-  if (!enabled || typeof window === 'undefined' || !window.speechSynthesis) return;
-  const now = performance.now();
-  if (signature) {
-    if (now - lastVoiceAt < 700) return;
-    lastVoiceAt = now;
-  } else {
-    if (now - lastGenericVoiceAt < 2400 || now - lastVoiceAt < 900) return;
-    lastGenericVoiceAt = now;
-    lastVoiceAt = now;
-  }
-  window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(line);
-  cachedVoice = cachedVoice ?? pickVoice();
-  if (cachedVoice) utter.voice = cachedVoice;
-  utter.lang = cachedVoice?.lang || 'zh-TW';
-  utter.rate = signature ? 1.02 : 1.08;
-  utter.pitch = signature ? 0.86 : 0.94;
-  utter.volume = 1;
-  window.speechSynthesis.speak(utter);
 }
 
 function envGain(duration: number, peak = 0.18): GainNode | null {
@@ -124,20 +75,21 @@ function envGain(duration: number, peak = 0.18): GainNode | null {
   return gain;
 }
 
-function tone(freq: number, duration: number, type: OscillatorType, peak = 0.16, slideTo?: number): void {
+function tone(freq: number, duration: number, type: OscillatorType, peak = 0.16, slideTo?: number, delay = 0): void {
   if (!ctx) return;
   const osc = ctx.createOscillator();
   const gain = envGain(duration, peak);
   if (!gain) return;
+  const start = ctx.currentTime + delay;
   osc.type = type;
-  osc.frequency.setValueAtTime(freq, ctx.currentTime);
-  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + duration);
+  osc.frequency.setValueAtTime(freq, start);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), start + duration);
   osc.connect(gain);
-  osc.start();
-  osc.stop(ctx.currentTime + duration + 0.02);
+  osc.start(start);
+  osc.stop(start + duration + 0.02);
 }
 
-function noiseBurst(duration: number, peak: number, highpass = 800): void {
+function noiseBurst(duration: number, peak: number, highpass = 800, band = 0): void {
   if (!ctx) return;
   const length = Math.max(1, Math.floor(ctx.sampleRate * duration));
   const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
@@ -148,8 +100,9 @@ function noiseBurst(duration: number, peak: number, highpass = 800): void {
   const gain = envGain(duration, peak);
   if (!gain) return;
   src.buffer = buffer;
-  filter.type = 'highpass';
+  filter.type = band > 0 ? 'bandpass' : 'highpass';
   filter.frequency.value = highpass;
+  if (band > 0) filter.Q.value = band;
   src.connect(filter);
   filter.connect(gain);
   src.start();
@@ -160,44 +113,50 @@ function playSfx(kind: SfxKind): void {
   unlockAudio();
   if (!ctx) return;
   if (kind === 'sword') {
-    tone(1860, 0.16, 'triangle', 0.12, 920);
-    noiseBurst(0.08, 0.08, 1800);
+    tone(2140, 0.14, 'triangle', 0.11, 980);
+    tone(3280, 0.09, 'sine', 0.05, 1640);
+    noiseBurst(0.07, 0.07, 2200, 8);
   } else if (kind === 'palm') {
-    tone(92, 0.28, 'sine', 0.22, 48);
-    noiseBurst(0.12, 0.1, 200);
+    tone(86, 0.32, 'sine', 0.24, 42);
+    tone(48, 0.38, 'triangle', 0.12, 32);
+    noiseBurst(0.14, 0.09, 180);
   } else if (kind === 'dragon') {
-    tone(78, 0.55, 'sawtooth', 0.14, 42);
-    tone(156, 0.42, 'triangle', 0.08, 90);
-    noiseBurst(0.3, 0.07, 120);
+    tone(72, 0.58, 'sawtooth', 0.12, 38);
+    tone(144, 0.44, 'triangle', 0.08, 84);
+    noiseBurst(0.32, 0.07, 140);
+    tone(520, 0.22, 'sine', 0.04, 240);
   } else if (kind === 'whoosh') {
-    noiseBurst(0.18, 0.12, 600);
-    tone(420, 0.16, 'sine', 0.06, 180);
+    noiseBurst(0.2, 0.13, 700, 3);
+    tone(460, 0.16, 'sine', 0.05, 160);
   } else if (kind === 'needle') {
-    tone(2400, 0.07, 'square', 0.05, 1400);
-    noiseBurst(0.06, 0.07, 2400);
+    tone(2480, 0.06, 'triangle', 0.05, 1500);
+    noiseBurst(0.05, 0.06, 2600, 10);
   } else if (kind === 'bell') {
-    tone(660, 0.4, 'sine', 0.12, 640);
-    tone(990, 0.32, 'triangle', 0.06);
+    tone(784, 0.42, 'sine', 0.11, 760);
+    tone(1176, 0.3, 'triangle', 0.05);
   } else {
-    tone(320, 0.22, 'sine', 0.1, 180);
-    tone(640, 0.18, 'triangle', 0.05);
+    noiseBurst(0.28, 0.05, 420, 2);
+    tone(280, 0.26, 'sine', 0.08, 160);
+    tone(560, 0.2, 'triangle', 0.04);
   }
 }
 
 export function playCritChime(): void {
   if (!enabled) return;
   unlockAudio();
-  tone(1320, 0.18, 'triangle', 0.1, 1760);
-  tone(1980, 0.22, 'sine', 0.06);
+  tone(1318, 0.16, 'triangle', 0.1, 1760);
+  tone(1976, 0.22, 'sine', 0.06);
+  tone(2637, 0.18, 'sine', 0.03);
 }
 
 export function playVictoryGong(): void {
   if (!enabled) return;
   unlockAudio();
-  stopVoice();
-  tone(196, 0.9, 'sine', 0.2, 180);
-  tone(392, 0.7, 'triangle', 0.08);
-  tone(98, 1.1, 'sine', 0.12);
+  const notes = [392, 440, 523.25, 587.33, 659.25, 784];
+  notes.forEach((freq, index) => {
+    tone(freq, 0.42, 'triangle', 0.09, freq * 0.98, index * 0.09);
+    tone(freq * 2, 0.28, 'sine', 0.03, undefined, index * 0.09);
+  });
 }
 
 export function playSkillCast(skill: SkillCueInput, opts: { crit?: boolean; hit?: boolean } = {}): void {
@@ -206,8 +165,7 @@ export function playSkillCast(skill: SkillCueInput, opts: { crit?: boolean; hit?
   const cue = resolveSkillCue(skill);
   playSfx(cue.sfx);
   if (opts.hit !== false) {
-    if (cue.sfx === 'sword') tone(1480, 0.1, 'triangle', 0.08, 760);
+    if (cue.sfx === 'sword') tone(1560, 0.09, 'triangle', 0.07, 780);
     if (opts.crit) playCritChime();
   }
-  speak(cue.voice, cue.signature);
 }
