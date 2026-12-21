@@ -406,3 +406,72 @@ export function drawCombatVfx(
   if (/天罡|陣法/.test(cue.skillName)) drawFormation(ctx, cue, width, height, t);
   drawStatusBurst(ctx, cue, width, height, t);
 }
+
+const SLASH_COLORS: Record<'flame' | 'gold' | 'jade', [string, string, string]> = {
+  flame: ['#ff4d1a', '#ffb347', '#fff1c2'],
+  gold: ['#f59e0b', '#ffe08a', '#fffdf2'],
+  jade: ['#14b8a6', '#5eead4', '#ecfdf5'],
+};
+
+export function drawMeleeSlashArc(
+  ctx: CanvasRenderingContext2D,
+  cue: CombatVfxCue | null,
+  width: number,
+  height: number,
+  now: number,
+  opts: { channel?: boolean; freeze?: boolean; palette?: 'flame' | 'gold' | 'jade' } = {},
+): void {
+  if (!cue || opts.channel) return;
+  const t = opts.freeze ? 0.42 : (now - cue.startedAt) / 1000;
+  if (!opts.freeze && (t < 0.14 || t > 0.58)) return;
+  const palette = opts.palette ?? 'gold';
+  const [outer, mid, core] = SLASH_COLORS[palette];
+  const dir = cue.actor === 'left' ? 1 : -1;
+  const cx = width * (cue.actor === 'left' ? 0.58 : 0.42);
+  const cy = height * 0.52;
+  const swing = opts.freeze ? 1 : clamp01((t - 0.14) / 0.22);
+  const fade = opts.freeze ? 1 : t > 0.48 ? 1 - clamp01((t - 0.48) / 0.1) : swing;
+  if (fade <= 0.02) return;
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.lineCap = 'round';
+  ctx.globalAlpha = 0.95 * fade;
+  const stroke = ctx.createLinearGradient(cx - dir * 80, cy + 40, cx + dir * 90, cy - 20);
+  stroke.addColorStop(0, outer);
+  stroke.addColorStop(0.45, mid);
+  stroke.addColorStop(1, core);
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = 16;
+  ctx.shadowColor = mid;
+  ctx.shadowBlur = 18;
+  ctx.beginPath();
+  ctx.moveTo(cx - dir * 78, cy + 42);
+  ctx.quadraticCurveTo(cx + dir * 8, cy - 78 * swing, cx + dir * 92, cy + 6);
+  ctx.stroke();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = core;
+  ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.moveTo(cx - dir * 70, cy + 36);
+  ctx.quadraticCurveTo(cx + dir * 6, cy - 64 * swing, cx + dir * 84, cy + 2);
+  ctx.stroke();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(cx - dir * 48, cy + 18);
+  ctx.quadraticCurveTo(cx + dir * 18, cy - 28 * swing, cx + dir * 62, cy - 4);
+  ctx.stroke();
+  if (t >= 0.34 || opts.freeze) {
+    const spark = opts.freeze ? 1 : clamp01((t - 0.34) / 0.06);
+    ctx.globalAlpha = spark;
+    ctx.fillStyle = '#fff8dc';
+    for (let i = 0; i < 7; i += 1) {
+      const p = hash(i + 19.4);
+      ctx.beginPath();
+      ctx.arc(cx + dir * (20 + p * 48), cy - 8 + (p - 0.5) * 36, 1.6 + p * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}

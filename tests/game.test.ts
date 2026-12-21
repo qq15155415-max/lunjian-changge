@@ -15,6 +15,23 @@ import {
   spriteCountByAppearance,
 } from '../src/data';
 import { oddsFor, simulateCombat } from '../src/combat';
+import {
+  COMBO_HOLD_MS,
+  MAX_DASH_HOP_PX,
+  MELEE_ACTION_MS,
+  PHASE_IMPACT_MS,
+  PHASE_RETURN_MS,
+  PHASE_SWING_MS,
+  audioCueSchedule,
+  isChannelCast,
+  isComboChain,
+  isHeavyImpact,
+  phaseAt,
+  presentSidePopups,
+  slashPaletteFor,
+} from '../src/combatChoreo';
+import { moveBannerLabel, subMoveList } from '../src/data/subMoves';
+import { formationForFighter, formationMatchup } from '../src/formations';
 import { createInitialState } from '../src/state';
 import { CHAPTERS } from '../src/data';
 import { PORTRAIT_CHOICES, STORY_CHAPTERS } from '../src/story';
@@ -536,5 +553,112 @@ describe('論劍長歌 core rules', () => {
     expect(poseCss).toContain('object-position: bottom center');
     expect(mainSrc).toContain('preloadFighterPoseImages');
     expect(mainSrc).toContain('setLivingFighterActionPose');
+  });
+
+  it('maps every martial art onto rotating sub-move banner labels', () => {
+    expect(moveBannerLabel({ id: 'basic', name: '普通攻擊' })).toBe('普通攻擊');
+    expect(moveBannerLabel({ id: 'sk-13', name: '獨孤九劍' }, 0)).toBe('「獨孤九劍 · 破劍式」');
+    expect(moveBannerLabel({ id: 'sk-09', name: '降龍十八掌' }, 0)).toBe('「降龍十八掌 · 亢龍有悔」');
+    expect(moveBannerLabel({ id: 'sk-32', name: '凌波微步' }, 0)).toBe('「凌波微步 · 羅襪生塵」');
+    expect(moveBannerLabel({ id: 'sk-29', name: '紫霞神功' }, 0)).toBe('「紫霞神功 · 紫氣東來」');
+    expect(moveBannerLabel({ id: 'sk-23', name: '暴雨梨花針' }, 0)).toBe('「暴雨梨花針 · 漫天花雨」');
+    expect(moveBannerLabel({ id: 'sk-36', name: '鐵布衫' }, 0)).toBe('「鐵布衫 · 金鐘護體」');
+    expect(moveBannerLabel({ id: 'sk-14', name: '太極劍法' }, 0)).toBe('「太極劍法 · 燕子抄水」');
+    expect(moveBannerLabel({ id: 'sk-22', name: '打狗棒法' }, 0)).toBe('「打狗棒法 · 天下無狗」');
+    expect(moveBannerLabel({ id: 'sk-28', name: '北冥神功' }, 0)).toBe('「北冥神功 · 鯨吞萬里」');
+    expect(moveBannerLabel({ id: 'sk-09', name: '降龍十八掌' }, 1)).toBe('「降龍十八掌 · 飛龍在天」');
+    for (const skill of SKILL_CATALOG) {
+      expect(subMoveList(skill).length).toBeGreaterThanOrEqual(2);
+      expect(moveBannerLabel(skill, 0)).toContain(skill.name);
+    }
+  });
+
+  it('resolves formation counters from sect and stance data', () => {
+    const ours = formationForFighter({
+      sect: '華山派',
+      sectIndex: 0,
+      build: [{ id: 'sk-13', name: '獨孤九劍' }, { id: 'sk-32', name: '凌波微步' }],
+    });
+    const theirs = formationForFighter({
+      sect: '青嵐劍廬',
+      sectIndex: 1,
+      build: [{ id: 'sk-02', name: '劍法', kind: 'sword' }],
+    });
+    expect(ours.name).toBe('絕情漁網陣');
+    expect(theirs.name).toBe('八卦劍陣');
+    const matchup = formationMatchup(
+      { sect: '華山派', build: [{ id: 'sk-13', name: '獨孤九劍' }, { id: 'sk-32', name: '凌波微步' }] },
+      { sect: '青嵐劍廬', build: [{ id: 'sk-02', name: '劍法', kind: 'sword' }] },
+    );
+    expect(matchup.relation).toBe('counter');
+    expect(matchup.lines).toEqual([
+      '我方【絕情漁網陣】剋制對方【八卦劍陣】，',
+      '我方啟用 +8% 增減傷效果！',
+    ]);
+    expect(matchup.dealtByLeft).toBe(1.08);
+    expect(matchup.dealtByRight).toBe(0.92);
+    const masters = createMasters();
+    const result = simulateCombat(playerFighter(createInitialState()), masters[0], 'formation');
+    expect(result.formation?.lines).toHaveLength(2);
+    expect(result.formation?.ours.length).toBeGreaterThan(0);
+  });
+
+  it('times the four-phase ground dash and keeps ranged arts planted', () => {
+    expect(MELEE_ACTION_MS).toBeGreaterThanOrEqual(650);
+    expect(MELEE_ACTION_MS).toBeLessThanOrEqual(850);
+    expect(PHASE_SWING_MS).toBe(140);
+    expect(PHASE_IMPACT_MS).toBe(360);
+    expect(PHASE_RETURN_MS).toBe(540);
+    expect(COMBO_HOLD_MS).toBe(540);
+    expect(MAX_DASH_HOP_PX).toBe(4);
+    expect(phaseAt(0)).toBe('windup');
+    expect(phaseAt(139)).toBe('windup');
+    expect(phaseAt(140)).toBe('leap');
+    expect(phaseAt(359)).toBe('leap');
+    expect(phaseAt(360)).toBe('impact');
+    expect(phaseAt(539)).toBe('impact');
+    expect(phaseAt(540)).toBe('return');
+    expect(phaseAt(760)).toBe('idle');
+    expect(phaseAt(540, true)).toBe('idle');
+    expect(actionPoseForPhase('melee', phaseAt(80), true)).toBe('idle');
+    expect(actionPoseForPhase('melee', phaseAt(200), true)).toBe('attack');
+    expect(actionPoseForPhase('melee', phaseAt(400), true)).toBe('attack');
+    expect(actionPoseForPhase('cast', phaseAt(80), true)).toBe('cast');
+    expect(isChannelCast({ id: 'sk-32', name: '凌波微步', kind: 'qinggong' })).toBe(true);
+    expect(isChannelCast({ id: 'sk-36', name: '鐵布衫', kind: 'guard' })).toBe(true);
+    expect(isChannelCast({ id: 'sk-29', name: '紫霞神功', kind: 'neigong' })).toBe(true);
+    expect(isChannelCast({ id: 'sk-23', name: '暴雨梨花針', kind: 'qimen' })).toBe(true);
+    expect(isChannelCast({ id: 'sk-13', name: '獨孤九劍', kind: 'sword' })).toBe(true);
+    expect(isChannelCast({ id: 'sk-09', name: '降龍十八掌', kind: 'fist' })).toBe(false);
+    expect(isChannelCast({ id: 'basic', name: '普通攻擊', kind: 'fist' })).toBe(false);
+    expect(isComboChain({ actor: 'left' }, { actor: 'left', combo: true })).toBe(true);
+    expect(isComboChain({ actor: 'right' }, { actor: 'left', combo: true })).toBe(false);
+    expect(isHeavyImpact({ crit: true, damage: 40, skillName: '劍法' }, 1000)).toBe(true);
+    expect(slashPaletteFor({ id: 'sk-20', name: '火焰刀', kind: 'blade' })).toBe('flame');
+    expect(slashPaletteFor({ id: 'sk-02', name: '劍法', kind: 'sword' })).toBe('gold');
+    expect(slashPaletteFor({ id: 'sk-40', name: '寒冰真氣', kind: 'ultimate' })).toBe('jade');
+    expect(audioCueSchedule(false)).toEqual({ voice: 0, whoosh: 140, impact: 360 });
+    expect(audioCueSchedule(true)).toEqual({ voice: 0, channel: 16, impact: 360 });
+    const view = presentSidePopups([
+      { side: 'right', text: '會心', tone: 'crit' },
+      { side: 'right', text: '-15243', tone: 'crit' },
+      { side: 'right', text: '-80 流血', tone: 'bleed' },
+      { side: 'left', text: '+6038', tone: 'qi' },
+      { side: 'left', text: '回內', tone: 'status' },
+    ], 'right');
+    expect(view.callouts.flat()).toEqual(expect.arrayContaining(['會心', '流血']));
+    expect(view.numbers.map((item) => item.text)).toEqual(['-15243', '-80']);
+    expect(view.numbers[0].tone).toBe('crit');
+    const v14css = readFileSync(resolve(fileURLToPath(new URL('.', import.meta.url)), '../src/styles.css'), 'utf8');
+    const dash = v14css.slice(v14css.indexOf('@keyframes v14-dash-left {'), v14css.indexOf('@keyframes v14-dash-left-hold'));
+    expect(dash).toContain('-4px');
+    expect(dash).not.toMatch(/-\d{2,}px/);
+    expect(v14css).toContain('writing-mode: vertical-rl');
+    expect(v14css).toContain('cast-arrow');
+    expect(v14css).toContain('foot-aura');
+    expect(v14css).toContain('formation-popup');
+    expect(mainSrc).toContain('playSwingWhoosh');
+    expect(mainSrc).toContain('playChannelChime');
+    expect(mainSrc).toContain('moveBannerLabel');
   });
 });

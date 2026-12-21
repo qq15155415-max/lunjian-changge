@@ -183,15 +183,36 @@ export function playVictoryGong(): void {
   void playVoiceCallout(ctx, { victory: true }, enabled);
 }
 
-export function playSkillCast(skill: SkillCueInput, opts: { crit?: boolean; hit?: boolean } = {}): void {
+export function playSwingWhoosh(skill: SkillCueInput): void {
   if (!enabled) return;
   if (!unlocked) unlockAudio();
   const cue = resolveSkillCue(skill);
-  playSfx(cue.sfx);
-  if (opts.hit !== false) {
-    if (cue.sfx === 'sword') tone(1560, 0.09, 'triangle', 0.07, 780);
-    if (opts.crit) playCritChime();
+  if (cue.sfx === 'palm' || cue.sfx === 'dragon') {
+    noiseBurst(0.12, 0.1, 480, 2);
+    tone(210, 0.1, 'sine', 0.06, 80);
+  } else if (cue.sfx === 'needle') {
+    tone(1760, 0.07, 'triangle', 0.05, 2400);
+    noiseBurst(0.05, 0.05, 2200, 6);
+  } else {
+    noiseBurst(0.16, 0.14, 860, 4);
+    tone(620, 0.12, 'sine', 0.06, 200);
   }
+}
+
+export function playChannelChime(skill: SkillCueInput): void {
+  if (!enabled) return;
+  if (!unlocked) unlockAudio();
+  const cue = resolveSkillCue(skill);
+  if (cue.sfx === 'bell') playSfx('bell');
+  else {
+    playSfx('qi');
+    tone(988, 0.16, 'sine', 0.05, 740);
+  }
+}
+
+export function playSkillCast(skill: SkillCueInput, opts: { crit?: boolean; hit?: boolean } = {}): void {
+  playSwingWhoosh(skill);
+  playImpactSfx(skill, opts);
 }
 
 export function playCombatVoice(input: VoiceResolveInput): void {
@@ -201,8 +222,28 @@ export function playCombatVoice(input: VoiceResolveInput): void {
 }
 
 export function playImpactSfx(skill: SkillCueInput, opts: { crit?: boolean; hit?: boolean } = {}): void {
-  playSkillCast(skill, opts);
-  if (opts.crit && opts.hit !== false) playCombatVoice({ crit: true });
+  if (!enabled) return;
+  if (!unlocked) unlockAudio();
+  const cue = resolveSkillCue(skill);
+  if (opts.hit === false) {
+    noiseBurst(0.08, 0.04, 1400, 3);
+  } else if (cue.sfx === 'palm' || cue.sfx === 'dragon') {
+    tone(88, 0.18, 'sine', 0.24, 38);
+    noiseBurst(0.1, 0.12, 180);
+    if (cue.sfx === 'dragon') tone(520, 0.16, 'sine', 0.04, 240);
+  } else if (cue.sfx === 'needle') {
+    tone(2480, 0.05, 'triangle', 0.06, 1200);
+    noiseBurst(0.04, 0.07, 2800, 8);
+  } else if (cue.sfx === 'sword' || cue.sfx === 'whoosh') {
+    tone(1480, 0.07, 'triangle', 0.1, 640);
+    noiseBurst(0.06, 0.1, 1800, 6);
+  } else {
+    playSfx(cue.sfx);
+  }
+  if (opts.crit && opts.hit !== false) {
+    playCritChime();
+    playCombatVoice({ crit: true });
+  }
 }
 
 export function preloadFightVoices(
