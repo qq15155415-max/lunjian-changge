@@ -101,7 +101,7 @@ export interface Fighter {
   portraitId?: string;
 }
 
-export type CombatPopupTone = 'damage' | 'crit' | 'combo' | 'dodge' | 'counter' | 'lifesteal' | 'bleed' | 'poison' | 'heal' | 'status' | 'immune';
+export type CombatPopupTone = 'damage' | 'crit' | 'combo' | 'dodge' | 'counter' | 'lifesteal' | 'bleed' | 'poison' | 'heal' | 'qi' | 'status' | 'immune';
 
 export interface CombatPopup {
   side: 'left' | 'right';
@@ -152,6 +152,15 @@ export interface SkillDamageRow {
   combos: number;
 }
 
+export interface CombatFormationSnapshot {
+  ours: string;
+  theirs: string;
+  emblem: string;
+  lines: [string, string];
+  bonusPct: number;
+  relation: 'counter' | 'countered' | 'even';
+}
+
 export interface CombatResult {
   winner: 'left' | 'right';
   left: Fighter;
@@ -163,6 +172,7 @@ export interface CombatResult {
   rightDamage: SkillDamageRow[];
   diagnosis: string;
   advice: string;
+  formation?: CombatFormationSnapshot;
 }
 
 export interface BetMatch {

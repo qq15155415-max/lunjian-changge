@@ -18,9 +18,25 @@ import {
   skillIcon,
 } from './data';
 import { currencyBadge, silverIcon } from './currency';
-import { isRangedVfx, resolveCombatVfxFamily } from './combatCanvasVfx';
-import { STATUS_META, fighterGender, skillEffectSummary, statusPillsHtml, type StatusId } from './status';
-import { bindAudioUnlock, isAudioEnabled, playCombatVoice, playImpactSfx, playVictoryGong, preloadFightVoices, toggleAudio } from './audio/wuxiaAudio';
+import { drawMeleeSlashArc, isRangedVfx, resolveCombatVfxFamily } from './combatCanvasVfx';
+import { STATUS_META, fighterGender, skillEffectSummary, statusColumnHtml, type StatusId } from './status';
+import { bindAudioUnlock, isAudioEnabled, playChannelChime, playCombatVoice, playImpactSfx, playSwingWhoosh, playVictoryGong, preloadFightVoices, toggleAudio } from './audio/wuxiaAudio';
+import {
+  CHANNEL_ACTION_MS,
+  COMBO_HOLD_MS,
+  FORMATION_MS,
+  MELEE_ACTION_MS,
+  PHASE_IMPACT_MS,
+  PHASE_RETURN_MS,
+  PHASE_SWING_MS,
+  isChannelCast,
+  isComboChain,
+  isHeavyImpact,
+  presentSidePopups,
+  slashPaletteFor,
+} from './combatChoreo';
+import { moveBannerLabel } from './data/subMoves';
+import { formationMatchup } from './formations';
 import { livingFighterHtml, setLivingFighterActionPose } from './components/LivingFighter';
 import {
   actionPoseForPhase,
@@ -124,10 +140,8 @@ let combatTrigger: 'idle' | 'windup' | 'leap' | 'impact' | 'return' = 'idle';
 let statusInspect: { side: 'left' | 'right'; id: StatusId } | null = null;
 let combatActionStartedAt = 0;
 let combatVfxCue: CombatVfxCue | null = null;
-const ACTION_MS = 1350;
-const PHASE_LEAP_MS = 220;
-const PHASE_IMPACT_MS = 520;
-const PHASE_RETURN_MS = 900;
+let combatOpenedAt = 0;
+let combatFreeze: '' | 'formation' | 'melee' | 'calligraphy' | 'channel' = '';
 
 function makeMatch(left: Fighter, right: Fighter): BetMatch {
   const odds = oddsFor(left, right);
@@ -177,6 +191,7 @@ function skillHtml(skill: OwnedSkill, compact = false, extras: { assist?: boolea
         <span class="kind-badge">${KIND_BADGE[skill.kind] ?? '武'}</span>
         <span class="lv-badge">${skill.level}</span>
         ${extras.assist ? '<span class="assist-badge">助</span>' : ''}
+        ${extras.casting ? '<span class="cast-arrow" aria-hidden="true"><svg viewBox="0 0 22 16"><path d="M11 15 L1 2 H21 Z" fill="#ffe14a" stroke="#5a3208" stroke-width="1.2"/></svg></span>' : ''}
         ${sparks}
       </div>
       ${compact ? '' : `<div class="skill-meta" style="color:${RARITY_META[skill.rarity].color}">${skill.name}</div><div class="skill-effect">${skillEffectSummary(skill)}</div>`}
@@ -465,29 +480,66 @@ function skillKindForRound(round: CombatRound, fighter: Fighter): string | undef
   return fighter.build.find((skill) => skill.id === round.skillId || skill.name === round.skillName)?.kind;
 }
 
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[char] ?? char));
+}
+
+function roundSkill(round: CombatRound): { id: string; name: string; kind?: string } {
+  const fighter = round.actor === 'left' ? (state.lastCombat?.left ?? player()) : (state.lastCombat?.right ?? currentFoe);
+  return { id: round.skillId, name: round.skillName, kind: skillKindForRound(round, fighter) };
+}
+
+function previousCombatRound(): CombatRound | undefined {
+  const rounds = playedRounds();
+  return rounds[rounds.length - 2];
+}
+
+function combatFxHtml(round: CombatRound | undefined, side: 'left' | 'right', show: boolean): string {
+  if (!show || !round) return '';
+  const view = presentSidePopups(round.popups, side);
+  const brushes = view.callouts.length
+    ? `<div class="brush-popups ${side}">${view.callouts.map((column) => `<div class="brush-col"><i class="brush-ribbon" aria-hidden="true"></i><b>${column.map((word) => escapeHtml(word)).join('')}</b></div>`).join('')}</div>`
+    : '';
+  const numbers = view.numbers.map((item, index) => `<div class="dmg-pop floater tone-${item.tone}" style="bottom:${16 + index * 7}%">${escapeHtml(item.text)}</div>`).join('');
+  return `${brushes}${numbers}`;
+}
+
 function fighterBlock(fighter: Fighter, side: 'left' | 'right'): string {
   const facing = side === 'left' ? 'right' : 'left';
   const last = currentCombatRound();
   const acting = Boolean(last) && combatTrigger !== 'idle';
   const attacking = acting && last?.actor === side;
   const hit = Boolean(acting && last && last.damage > 0 && last.actor !== side && (combatTrigger === 'impact' || combatTrigger === 'return'));
+  const skill = last ? roundSkill(last) : null;
+  const channel = Boolean(attacking && skill && isChannelCast(skill));
+  const melee = Boolean(attacking && skill && !channel);
+  const chain = melee && isComboChain(last, previousCombatRound());
+  const hold = melee && Boolean(last?.combo);
+  const heavy = hit && last ? isHeavyImpact(last, fighter.stats.hp) : false;
+  const flashHold = hit && (combatFreeze === 'melee' || combatFreeze === 'calligraphy');
   const pose = attacking ? 'attack' : hit ? 'hit' : 'idle';
-  const style = last ? combatPoseStyle({ id: last.skillId, name: last.skillName, kind: skillKindForRound(last, last.actor === 'left' ? (state.lastCombat?.left ?? player()) : (state.lastCombat?.right ?? currentFoe)) }) : 'melee';
+  const style = skill ? combatPoseStyle(skill) : 'melee';
   const actionPose = actionPoseForPhase(style, combatTrigger, Boolean(attacking));
+  const showFx = Boolean(acting && last && (combatTrigger === 'impact' || combatTrigger === 'return' || combatFreeze === 'melee' || combatFreeze === 'calligraphy'));
   return `
-    <div class="fighter ${side} ${attacking ? `striking phase-${combatTrigger}` : ''} ${hit ? 'recoil' : ''}" data-side="${side}" data-appearance="${fighter.appearance}">
-      ${acting && last && (combatTrigger === 'impact' || combatTrigger === 'return') ? (last.popups ?? []).filter((popup) => popup.side === side).map((popup, index) => `<div class="dmg-pop tone-${popup.tone}" style="top:${8 + index * 18}px">${popup.tone === 'crit' && popup.text === '會心' ? '<b class="crit-badge">會心</b>' : popup.text}</div>`).join('') : ''}
-      ${livingFighterHtml({
-        src: APPEARANCES[fighter.appearance].sprite,
-        facing,
-        pose,
-        alt: fighter.name,
-        scale: 1,
-        filter: fighter.filter,
-        combatPoses: true,
-        actionPose: hit ? 'idle' : actionPose,
-        afterimagePose: style === 'cast' ? 'cast' : 'attack',
-      })}
+    <div class="fighter ${side} ${melee ? `striking melee-dash phase-${combatTrigger}` : ''} ${channel ? `striking channeling phase-${combatTrigger}` : ''} ${chain ? 'combo-chain' : ''} ${hold ? 'combo-hold' : ''} ${hit ? 'recoil' : ''} ${heavy ? 'heavy' : ''} ${flashHold ? 'hit-flash-hold' : ''}" data-side="${side}" data-appearance="${fighter.appearance}">
+      <span class="foot-aura ${side === 'left' ? 'aura-blue' : 'aura-jade'} ${channel ? 'channel-pulse' : ''}" aria-hidden="true"></span>
+      <div class="fighter-body">
+        <span class="dust-puff" aria-hidden="true"></span>
+        <span class="hit-burst" aria-hidden="true"></span>
+        ${livingFighterHtml({
+          src: APPEARANCES[fighter.appearance].sprite,
+          facing,
+          pose,
+          alt: fighter.name,
+          scale: 1,
+          filter: fighter.filter,
+          combatPoses: true,
+          actionPose: hit ? 'idle' : actionPose,
+          afterimagePose: style === 'cast' ? 'cast' : 'attack',
+        })}
+      </div>
+      ${combatFxHtml(last, side, showFx)}
     </div>
   `;
 }
@@ -499,7 +551,6 @@ function hudSide(fighter: Fighter, side: 'left' | 'right'): string {
   const maxMp = fighter.stats.mp;
   const last = visibleCombatRound();
   const atb = last ? (side === 'left' ? (last.leftQi ?? 38) : (last.rightQi ?? 38)) : 38;
-  const inspect = statusInspect?.side === side ? STATUS_META[statusInspect.id] : null;
   return `
     <div class="hud-side ${side}">
       <div class="hud-face-wrap">
@@ -509,8 +560,6 @@ function hudSide(fighter: Fighter, side: 'left' | 'right'): string {
         <div class="gauge hp" title="生命"><i style="width:${Math.max(0, (hp / maxHp) * 100)}%"></i><span>${hp}/${maxHp}</span></div>
         <div class="gauge qi" title="內力"><i style="width:${Math.max(0, (mp / maxMp) * 100)}%"></i><span>${mp}/${maxMp}</span></div>
         <div class="gauge act" title="聚氣"><i style="width:${atb}%"></i></div>
-        ${statusPillsHtml(combatStatuses(side), side)}
-        ${inspect ? `<div class="status-readout">${inspect.name} · ${inspect.desc}</div>` : ''}
       </div>
     </div>
   `;
@@ -545,6 +594,14 @@ function combatView(): string {
     return foeIndex >= c.start && foeIndex < c.start + c.count;
   }) ?? CHAPTERS[5];
   const modeLabel = right.chapterId ? '劇情對戰' : '江湖切磋';
+  const formation = result?.formation ?? (() => {
+    const matchup = formationMatchup(left, right);
+    return { ours: matchup.ours.name, theirs: matchup.theirs.name, emblem: matchup.ours.emblem, lines: matchup.lines, bonusPct: matchup.bonusPct, relation: matchup.relation };
+  })();
+  const formationElapsed = combatOpenedAt ? Math.max(0, performance.now() - combatOpenedAt) : FORMATION_MS;
+  const showFormation = combatFreeze === 'formation' || (combatOpenedAt > 0 && formationElapsed < FORMATION_MS && !victoryOpen);
+  const inspect = statusInspect ? STATUS_META[statusInspect.id] : null;
+  const banner = last && combatTrigger !== 'idle' ? moveBannerLabel({ id: last.skillId, name: last.skillName }, Math.max(0, last.round - 1)) : '';
   return `
     <section class="combat-panel" data-view="combat">
       <div class="combat-ribbon">${modeLabel}</div>
@@ -554,11 +611,20 @@ function combatView(): string {
         <div class="round-diamond"><b>${roundNo}</b></div>
         ${hudSide(right, 'right')}
       </div>
-      <div class="arena combat-arena ${ranged ? 'ranged-cast' : ''}" data-combat-phase="${combatTrigger}" data-vfx-family="${family}" data-skill-name="${last && combatTrigger !== 'idle' ? last.skillName : ''}" data-crit="${last?.crit ? '1' : '0'}" data-trigger="${last?.combo ? 'combo' : last?.counter ? 'counter' : last?.dodge ? 'dodge' : last?.lifesteal ? 'lifesteal' : last?.immune?.length ? 'immune' : ''}" style="background-image:url('${chapter.map}')">
+      <div class="arena combat-arena ${ranged ? 'ranged-cast' : ''}" data-combat-phase="${combatTrigger}" data-freeze="${combatFreeze}" data-vfx-family="${family}" data-skill-name="${last && combatTrigger !== 'idle' ? last.skillName : ''}" data-crit="${last?.crit ? '1' : '0'}" data-trigger="${last?.combo ? 'combo' : last?.counter ? 'counter' : last?.dodge ? 'dodge' : last?.lifesteal ? 'lifesteal' : last?.immune?.length ? 'immune' : ''}" style="background-image:url('${chapter.map}')">
         <canvas class="combat-fx combat-fx-back" data-combat-fx-back></canvas>
+        ${showFormation ? `<div class="formation-popup" style="animation-delay:-${combatFreeze === 'formation' ? 0 : formationElapsed}ms">
+          <div class="formation-emblem"><img src="${left.portrait}" alt="" /></div>
+          <div class="formation-title">陣法</div>
+          <p>${formation.lines[0]}</p>
+          <p>${formation.lines[1]}</p>
+        </div>` : ''}
+        ${statusColumnHtml(combatStatuses('left'), 'left')}
+        ${statusColumnHtml(combatStatuses('right'), 'right')}
+        ${inspect ? `<div class="status-readout edge">${inspect.name} · ${inspect.desc}</div>` : ''}
         ${fighterBlock(left, 'left')}
         ${fighterBlock(right, 'right')}
-        ${last && combatTrigger !== 'idle' ? `<div class="move-banner from-${last.actor}"><i class="ink-dragon" aria-hidden="true"></i>${last.skillName}</div>` : ''}
+        ${banner ? `<div class="move-banner from-${last!.actor}"><span>${banner}</span></div>` : ''}
         <canvas class="combat-fx combat-vfx" data-combat-vfx></canvas>
         <div class="ink-seam" aria-hidden="true">
           <svg viewBox="0 0 390 54" preserveAspectRatio="none">
@@ -1321,12 +1387,23 @@ function startCombatLoop(): void {
       front.height = height;
       frontCtx.clearRect(0, 0, width, height);
       drawAirMotes(frontCtx, combatMotes, 'front', width, height);
+      const freeze = stage?.dataset.freeze ?? '';
+      const last = currentCombatRound();
+      const channel = Boolean(last && isChannelCast(roundSkill(last)));
+      const drawNow = freeze ? combatActionStartedAt + (freeze === 'channel' ? 520 : freeze === 'melee' ? 300 : 360) : now;
+      drawMeleeSlashArc(frontCtx, combatVfxCue, width, height, drawNow, {
+        channel,
+        freeze: freeze === 'melee',
+        palette: last ? slashPaletteFor(roundSkill(last)) : 'gold',
+      });
     }
     if (vfx && vfxCtx) {
       vfx.width = width;
       vfx.height = height;
       vfxCtx.clearRect(0, 0, width, height);
-      drawCombatVfx(vfxCtx, combatVfxCue, width, height, now);
+      const freeze = stage?.dataset.freeze ?? '';
+      const drawNow = freeze ? combatActionStartedAt + (freeze === 'channel' ? 520 : freeze === 'melee' ? 300 : 360) : now;
+      drawCombatVfx(vfxCtx, combatVfxCue, width, height, drawNow);
     }
     combatLoop = requestAnimationFrame(tick);
   };
@@ -1396,19 +1473,23 @@ function applyImpactFrame(round: CombatRound): void {
   setCombatPhase('impact');
   const defender = round.actor === 'left' ? 'right' : 'left';
   const foeEl = app!.querySelector<HTMLElement>(`.fighter.${defender}`);
-  app!.querySelectorAll('.dmg-pop').forEach((el) => el.remove());
-  (round.popups ?? []).forEach((popup, index) => {
-    const host = app!.querySelector<HTMLElement>(`.fighter.${popup.side}`);
+  const foe = defender === 'left' ? (state.lastCombat?.left ?? player()) : (state.lastCombat?.right ?? currentFoe);
+  const heavy = round.damage > 0 && isHeavyImpact(round, foe.stats.hp);
+  app!.querySelectorAll('.dmg-pop, .brush-popups').forEach((el) => el.remove());
+  (['left', 'right'] as const).forEach((side) => {
+    const host = app!.querySelector<HTMLElement>(`.fighter.${side}`);
     if (!host) return;
-    const pop = document.createElement('div');
-    pop.className = `dmg-pop tone-${popup.tone}`;
-    pop.style.top = `${8 + index * 18}px`;
-    pop.innerHTML = popup.tone === 'crit' && popup.text === '會心' ? '<b class="crit-badge">會心</b>' : popup.text;
-    host.prepend(pop);
+    host.insertAdjacentHTML('beforeend', combatFxHtml(round, side, true));
   });
-  if (foeEl) {
+  if (foeEl && round.damage > 0) {
     foeEl.classList.add('recoil');
+    if (heavy) foeEl.classList.add('heavy');
     setLivingFighterActionPose(foeEl, 'idle', { hit: true });
+  }
+  if (heavy) {
+    const arena = app!.querySelector<HTMLElement>('.combat-arena');
+    arena?.classList.add('micro-shake');
+    window.setTimeout(() => arena?.classList.remove('micro-shake'), 100);
   }
   syncCombatFighterPoses('impact');
   (['left', 'right'] as const).forEach((side) => {
@@ -1419,8 +1500,13 @@ function applyImpactFrame(round: CombatRound): void {
     const label = bar?.querySelector('span');
     if (fill) fill.style.width = `${Math.max(0, (hp / fighter.stats.hp) * 100)}%`;
     if (label) label.textContent = `${hp}/${fighter.stats.hp}`;
-    const pills = app!.querySelector(`.hud-side.${side} .status-pills`);
-    if (pills) pills.outerHTML = statusPillsHtml(side === 'left' ? (round.leftStatuses ?? []) as Array<{ id: StatusId; turns: number }> : (round.rightStatuses ?? []) as Array<{ id: StatusId; turns: number }>, side);
+    const column = app!.querySelector(`.status-col.${side}`);
+    if (column) {
+      column.outerHTML = statusColumnHtml(
+        ((side === 'left' ? round.leftStatuses : round.rightStatuses) ?? []) as Array<{ id: StatusId; turns: number }>,
+        side,
+      );
+    }
   });
   bindStatusPills();
   playImpactSfx(
@@ -1433,6 +1519,8 @@ function applyImpactFrame(round: CombatRound): void {
 function finishCombat(foe: Fighter, result: NonNullable<GameState['lastCombat']>): void {
   combatTrigger = 'idle';
   combatVfxCue = null;
+  combatOpenedAt = 0;
+  combatFreeze = '';
   liveRound = result.rounds.length;
   if (result.winner === 'left') {
     const firstClear = Boolean(foe.chapterId) && !state.campaignCleared.includes(foe.id);
@@ -1469,32 +1557,47 @@ function playCombatStep(foe: Fighter, result: NonNullable<GameState['lastCombat'
       basic: !round.skillId || round.skillName === '普通攻擊',
       gender: fighterGender(actorFighter.appearance),
     });
+    const skill = { id: round.skillId, name: round.skillName, kind: skillKindForRound(round, actorFighter) };
+    const channel = isChannelCast(skill);
+    if (channel) {
+      combatPhaseTimers.push(window.setTimeout(() => playChannelChime(skill), 16));
+    } else {
+      combatPhaseTimers.push(window.setTimeout(() => playSwingWhoosh(skill), PHASE_SWING_MS));
+    }
   }
   render();
   if (!round) {
     finishCombat(foe, result);
     return;
   }
-  combatPhaseTimers.push(window.setTimeout(() => setCombatPhase('leap'), PHASE_LEAP_MS));
+  const actorFighter = round.actor === 'left' ? (result.left ?? player()) : (result.right ?? foe);
+  const channel = isChannelCast({ id: round.skillId, name: round.skillName, kind: skillKindForRound(round, actorFighter) });
+  const hold = !channel && Boolean(round.combo);
+  combatPhaseTimers.push(window.setTimeout(() => setCombatPhase('leap'), PHASE_SWING_MS));
   combatPhaseTimers.push(window.setTimeout(() => {
     if (state.screen !== 'combat' || victoryOpen) return;
     applyImpactFrame(round);
   }, PHASE_IMPACT_MS));
-  combatPhaseTimers.push(window.setTimeout(() => {
-    if (state.screen !== 'combat' || victoryOpen) return;
-    setCombatPhase('return');
-  }, PHASE_RETURN_MS));
+  if (!hold) {
+    combatPhaseTimers.push(window.setTimeout(() => {
+      if (state.screen !== 'combat' || victoryOpen) return;
+      setCombatPhase('return');
+    }, PHASE_RETURN_MS));
+  }
+  const actionMs = channel ? CHANNEL_ACTION_MS : hold ? COMBO_HOLD_MS : MELEE_ACTION_MS;
   const done = () => {
     if (liveRound >= result.rounds.length) finishCombat(foe, result);
     else playCombatStep(foe, result);
   };
-  combatStrikeTimer = window.setTimeout(done, ACTION_MS);
+  combatStrikeTimer = window.setTimeout(done, actionMs);
 }
 
 function startFight(foe: Fighter): void {
   currentFoe = foe;
   combatTrigger = 'idle';
   combatVfxCue = null;
+  combatFreeze = '';
+  combatOpenedAt = performance.now();
   previewFoe = null;
   victoryOpen = false;
   const self = player();
@@ -2078,8 +2181,108 @@ window.setInterval(() => {
   host.prepend(bubble);
 }, 4200);
 
+function presentV14Frame(mode: 'formation' | 'melee' | 'calligraphy' | 'channel'): void {
+  stopCombatPlayback();
+  combatFreeze = mode;
+  const base = masters.find((master) => master.sect.includes('劍')) ?? masters[6];
+  const swordArts = state.library.filter((skill) => ['sk-02', 'sk-15', 'sk-17'].includes(skill.id));
+  const foe: Fighter = {
+    ...base,
+    sect: '青嵐劍廬',
+    build: swordArts.length ? swordArts : base.build.slice(0, 1),
+  };
+  currentFoe = foe;
+  const self = player();
+  const result = simulateCombat(self, foe, `v14-${mode}`);
+  const matchup = formationMatchup(self, foe);
+  result.formation = {
+    ours: matchup.ours.name,
+    theirs: matchup.theirs.name,
+    emblem: matchup.ours.emblem,
+    lines: matchup.lines,
+    bonusPct: matchup.bonusPct,
+    relation: matchup.relation,
+  };
+  state = { ...state, created: true, lastCombat: result, screen: 'combat' };
+  victoryOpen = false;
+  combatOpenedAt = mode === 'formation' ? performance.now() : 0;
+  if (mode === 'formation') {
+    liveRound = 0;
+    combatTrigger = 'idle';
+    combatVfxCue = null;
+    render();
+    return;
+  }
+  const skill = mode === 'channel' ? { id: 'sk-13', name: '獨孤九劍' } : { id: 'sk-09', name: '降龍十八掌' };
+  const round: CombatRound = {
+    round: 1,
+    actor: 'left',
+    skillName: skill.name,
+    skillId: skill.id,
+    damage: mode === 'channel' ? 860 : 15243,
+    crit: mode !== 'channel',
+    combo: false,
+    text: '展示',
+    leftHp: self.stats.hp,
+    rightHp: Math.max(1, foe.stats.hp - (mode === 'channel' ? 860 : 15243)),
+    leftMp: self.stats.mp,
+    rightMp: foe.stats.mp,
+    leftQi: 62,
+    rightQi: 40,
+    leftStatuses: [
+      { id: 'qi_boost', turns: 3 },
+      { id: 'dmg_reduce', turns: 2 },
+      { id: 'regen', turns: 2 },
+    ],
+    rightStatuses: [
+      { id: 'bleed', turns: 2 },
+      { id: 'poison', turns: 3 },
+      { id: 'seal', turns: 1 },
+      { id: 'frost', turns: 2 },
+    ],
+    popups: mode === 'channel'
+      ? [
+          { side: 'left', text: '提氣', tone: 'status' },
+          { side: 'left', text: '回內', tone: 'status' },
+          { side: 'left', text: '+6038', tone: 'qi' },
+          { side: 'right', text: '-860', tone: 'damage' },
+        ]
+      : [
+          { side: 'right', text: '會心', tone: 'crit' },
+          { side: 'right', text: '暴擊', tone: 'crit' },
+          { side: 'right', text: '-15243', tone: 'crit' },
+          { side: 'right', text: '-80 流血', tone: 'bleed' },
+          { side: 'right', text: '破甲', tone: 'status' },
+          { side: 'right', text: '中毒', tone: 'status' },
+          { side: 'left', text: '連擊', tone: 'combo' },
+          { side: 'left', text: '反擊', tone: 'counter' },
+          { side: 'left', text: '回內', tone: 'status' },
+          { side: 'left', text: '+6038', tone: 'qi' },
+          { side: 'left', text: '提氣', tone: 'status' },
+        ],
+  };
+  result.rounds = [round, ...result.rounds];
+  liveRound = 1;
+  combatTrigger = 'impact';
+  combatActionStartedAt = performance.now() - (mode === 'channel' ? 520 : 420);
+  combatVfxCue = {
+    family: resolveCombatVfxFamily(skill),
+    actor: 'left',
+    startedAt: combatActionStartedAt,
+    crit: round.crit,
+    hit: true,
+    skillName: skill.name,
+  };
+  render();
+}
+
 bindAudioUnlock();
 render();
+
+const v14shot = new URLSearchParams(location.search).get('v14shot');
+if (v14shot === 'formation' || v14shot === 'melee' || v14shot === 'calligraphy' || v14shot === 'channel') {
+  presentV14Frame(v14shot);
+}
 
 void combatTimer;
 void MASTERS;

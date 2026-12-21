@@ -153,6 +153,19 @@ export function tickStatuses(list: ActiveStatus[]): ActiveStatus[] {
     .filter((item) => item.turns > 0);
 }
 
+const PURPLE_STATUS = new Set<StatusId>(['poison', 'disperse_qi', 'frost']);
+const GOLD_STATUS = new Set<StatusId>(['qi_boost', 'immune_control', 'dmg_reduce']);
+
+export function statusColumnHtml(list: ActiveStatus[], side: 'left' | 'right'): string {
+  return `<div class="status-col ${side}" data-status-col="${side}">${list.map((item) => {
+    const meta = STATUS_META[item.id];
+    const hue = PURPLE_STATUS.has(item.id) ? 'purple' : GOLD_STATUS.has(item.id) ? 'gold' : '';
+    return `<button type="button" class="status-orb ${meta.kind} ${hue}" data-status-pill="${item.id}" data-status-side="${side}" title="${meta.name}：${meta.desc}" style="--status:${meta.color}">
+      <b>${meta.short}</b><em>${item.turns}</em>
+    </button>`;
+  }).join('')}</div>`;
+}
+
 export function statusPillsHtml(list: ActiveStatus[], side: 'left' | 'right'): string {
   if (!list.length) return `<div class="status-pills ${side}" data-status-side="${side}"></div>`;
   return `<div class="status-pills ${side}" data-status-side="${side}">${list.map((item) => {

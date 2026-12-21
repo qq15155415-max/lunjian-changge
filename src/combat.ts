@@ -8,6 +8,7 @@ import {
   type DebuffId,
   type StatusId,
 } from './status';
+import { formationMatchup } from './formations';
 import type { CombatResult, CombatRound, Fighter, OwnedSkill, SkillDamageRow } from './types';
 
 function hash(text: string): number {
@@ -155,6 +156,7 @@ export function simulateCombat(leftFighter: Fighter, rightFighter: Fighter, salt
     rows: emptyRows(rightFighter),
   };
   const rounds: CombatRound[] = [];
+  const matchup = formationMatchup(leftFighter, rightFighter);
 
   const strike = (
     round: number,
@@ -201,6 +203,7 @@ export function simulateCombat(leftFighter: Fighter, rightFighter: Fighter, salt
     if (hasStatus(foe.statuses, 'dmg_reduce')) raw *= 0.7;
     let damage = Math.max(18, Math.round(raw * (crit ? 1.55 : 1) * (opts.comboFollow ? 0.72 : 1)));
     if (skill.kind === 'guard') damage = Math.round(damage * 0.55);
+    damage = Math.max(1, Math.round(damage * (actor === 'left' ? matchup.dealtByLeft : matchup.dealtByRight)));
     foe.hp -= damage;
 
     const row = self.rows.find((item) => item.skillId === skill.id);
@@ -210,10 +213,19 @@ export function simulateCombat(leftFighter: Fighter, rightFighter: Fighter, salt
       if (combo || opts.comboFollow) row.combos += 1;
     }
 
-    if (crit) popups.push({ side: foeSide, text: '會心', tone: 'crit' });
+    if (crit) {
+      popups.push({ side: foeSide, text: '會心', tone: 'crit' });
+      popups.push({ side: foeSide, text: '暴擊', tone: 'crit' });
+    }
     popups.push({ side: foeSide, text: `-${damage}`, tone: crit ? 'crit' : 'damage' });
     if (opts.comboFollow) popups.push({ side: actor, text: '連擊', tone: 'combo' });
     if (opts.counter) popups.push({ side: actor, text: '反擊', tone: 'counter' });
+    if (!opts.comboFollow && !opts.counter && (skill.kind === 'neigong' || skill.kind === 'qinggong')) {
+      const qiGain = Math.max(24, Math.round(self.fighter.stats.mp * 0.04));
+      self.mp = Math.min(self.fighter.stats.mp, self.mp + qiGain);
+      popups.push({ side: actor, text: `+${qiGain}`, tone: 'qi' });
+      popups.push({ side: actor, text: '回內', tone: 'status' });
+    }
 
     let lifesteal = 0;
     if (profile.lifesteal && damage > 0) {
@@ -227,6 +239,7 @@ export function simulateCombat(leftFighter: Fighter, rightFighter: Fighter, salt
         self.statuses = upsertStatus(self.statuses, grant.id, grant.turns);
         applied.push(grant.id);
         popups.push({ side: actor, text: `${grant.id === 'dmg_reduce' ? '傷害減免' : grant.id === 'regen' ? '回血' : grant.id === 'qi_boost' ? '聚氣提升' : grant.id === 'immune_combo' ? '免疫連擊' : grant.id === 'immune_dot' ? '免疫毒血' : '免疫控制'}!`, tone: 'status' });
+        if (grant.id === 'qi_boost') popups.push({ side: actor, text: '提氣', tone: 'status' });
       }
       for (const inflict of profile.inflict) {
         if (rand() > inflict.chance) continue;
@@ -336,6 +349,14 @@ export function simulateCombat(leftFighter: Fighter, rightFighter: Fighter, salt
     advice: playerWon
       ? '可維持目前九宮，並把主力絕學突破至一百五十級。'
       : '建議提高輕功與奇門比重，並把金、紅階武學放入前排。',
+    formation: {
+      ours: matchup.ours.name,
+      theirs: matchup.theirs.name,
+      emblem: matchup.ours.emblem,
+      lines: matchup.lines,
+      bonusPct: matchup.bonusPct,
+      relation: matchup.relation,
+    },
   };
 }
 
