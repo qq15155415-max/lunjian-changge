@@ -120,3 +120,5 @@ export function resolveSkillCue(skill: SkillCueInput): SkillCue {
 export function catalogSkillCue(id: string, name: string, kind: SkillKind): SkillCue {
   return resolveSkillCue({ id, name, kind });
 }
+
+export { resolveCombatVfxFamily, type CombatVfxFamily } from './combatCanvasVfx';

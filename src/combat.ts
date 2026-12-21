@@ -1,4 +1,14 @@
-import type { CombatResult, CombatRound, Fighter, SkillDamageRow } from './types';
+import {
+  hasStatus,
+  immunityFor,
+  skillProfile,
+  tickStatuses,
+  upsertStatus,
+  type ActiveStatus,
+  type DebuffId,
+  type StatusId,
+} from './status';
+import type { CombatResult, CombatRound, Fighter, OwnedSkill, SkillDamageRow } from './types';
 
 function hash(text: string): number {
   let h = 2166136261;
@@ -31,66 +41,275 @@ function emptyRows(fighter: Fighter): SkillDamageRow[] {
   }));
 }
 
-export function simulateCombat(left: Fighter, right: Fighter, salt = 'huashan'): CombatResult {
-  const rand = rng(hash(`${left.id}:${right.id}:${salt}:${left.power}:${right.power}`));
-  let leftHp = left.stats.hp;
-  let rightHp = right.stats.hp;
+interface SideState {
+  fighter: Fighter;
+  hp: number;
+  mp: number;
+  qi: number;
+  statuses: ActiveStatus[];
+  rows: SkillDamageRow[];
+}
+
+function snapshot(round: number, actor: 'left' | 'right', skill: OwnedSkill, left: SideState, right: SideState, extra: Partial<CombatRound>): CombatRound {
+  return {
+    round,
+    actor,
+    skillName: skill.name,
+    skillId: skill.id,
+    damage: 0,
+    crit: false,
+    combo: false,
+    text: '',
+    leftHp: Math.max(0, Math.round(left.hp)),
+    rightHp: Math.max(0, Math.round(right.hp)),
+    leftMp: Math.max(0, Math.round(left.mp)),
+    rightMp: Math.max(0, Math.round(right.mp)),
+    leftQi: Math.max(0, Math.min(100, Math.round(left.qi))),
+    rightQi: Math.max(0, Math.min(100, Math.round(right.qi))),
+    leftStatuses: left.statuses.map((item) => ({ ...item })),
+    rightStatuses: right.statuses.map((item) => ({ ...item })),
+    popups: [],
+    applied: [],
+    immune: [],
+    ...extra,
+  };
+}
+
+function livingAtk(side: SideState): number {
+  return side.fighter.stats.atk * (hasStatus(side.statuses, 'weaken') ? 0.75 : 1);
+}
+
+function livingDef(side: SideState): number {
+  return side.fighter.stats.def * (hasStatus(side.statuses, 'armor_break') ? 0.7 : 1);
+}
+
+function qiGain(side: SideState): number {
+  let gain = 18 + side.fighter.stats.qi * 0.08;
+  if (hasStatus(side.statuses, 'frost')) gain *= 0.7;
+  if (hasStatus(side.statuses, 'qi_boost')) gain *= 1.3;
+  return gain;
+}
+
+function applyTick(side: SideState, tag: 'left' | 'right'): NonNullable<CombatRound['popups']> {
+  const popups: NonNullable<CombatRound['popups']> = [];
+  const maxHp = side.fighter.stats.hp;
+  if (hasStatus(side.statuses, 'bleed')) {
+    const dmg = Math.max(8, Math.round(maxHp * 0.045));
+    side.hp -= dmg;
+    popups.push({ side: tag, text: `-${dmg} 流血`, tone: 'bleed' });
+  }
+  if (hasStatus(side.statuses, 'poison')) {
+    const dmg = Math.max(8, Math.round(maxHp * 0.05));
+    side.hp -= dmg;
+    popups.push({ side: tag, text: `-${dmg} 中毒`, tone: 'poison' });
+  }
+  if (hasStatus(side.statuses, 'regen')) {
+    const heal = Math.max(10, Math.round(maxHp * 0.04));
+    side.hp = Math.min(maxHp, side.hp + heal);
+    popups.push({ side: tag, text: `+${heal}`, tone: 'heal' });
+  }
+  if (hasStatus(side.statuses, 'disperse_qi')) {
+    side.mp = Math.max(0, side.mp - 18);
+  } else {
+    side.mp = Math.min(side.fighter.stats.mp, side.mp + 10);
+  }
+  return popups;
+}
+
+function tryApplyDebuff(target: SideState, id: DebuffId, turns: number): { applied: boolean; immune: boolean } {
+  const immuneId = immunityFor(id);
+  if (immuneId && hasStatus(target.statuses, immuneId)) return { applied: false, immune: true };
+  target.statuses = upsertStatus(target.statuses, id, turns);
+  return { applied: true, immune: false };
+}
+
+function basicSkill(): OwnedSkill {
+  return {
+    id: 'basic',
+    name: '普通攻擊',
+    kind: 'fist',
+    rarity: 'white',
+    power: 8,
+    desc: '封穴之下只能普通攻擊。',
+    icon: './assets/skills/skill_01.jpg',
+    level: 1,
+  };
+}
+
+export function simulateCombat(leftFighter: Fighter, rightFighter: Fighter, salt = 'huashan'): CombatResult {
+  const rand = rng(hash(`${leftFighter.id}:${rightFighter.id}:${salt}:${leftFighter.power}:${rightFighter.power}`));
+  const left: SideState = {
+    fighter: leftFighter,
+    hp: leftFighter.stats.hp,
+    mp: leftFighter.stats.mp,
+    qi: 36,
+    statuses: [],
+    rows: emptyRows(leftFighter),
+  };
+  const right: SideState = {
+    fighter: rightFighter,
+    hp: rightFighter.stats.hp,
+    mp: rightFighter.stats.mp,
+    qi: 36,
+    statuses: [],
+    rows: emptyRows(rightFighter),
+  };
   const rounds: CombatRound[] = [];
-  const leftRows = emptyRows(left);
-  const rightRows = emptyRows(right);
+
+  const strike = (
+    round: number,
+    actor: 'left' | 'right',
+    skill: OwnedSkill,
+    opts: { comboFollow?: boolean; counter?: boolean; allowTriggers: boolean },
+  ): void => {
+    const self = actor === 'left' ? left : right;
+    const foe = actor === 'left' ? right : left;
+    const foeSide: 'left' | 'right' = actor === 'left' ? 'right' : 'left';
+    const profile = skillProfile(skill);
+    const popups: CombatRound['popups'] = [];
+    const applied: StatusId[] = [];
+    const immune: StatusId[] = [];
+
+    const dodgeChance = Math.min(0.42, Math.max(0.06, (foe.fighter.stats.dodge - self.fighter.stats.hit * 0.15) / 100 + 0.08 + (skillProfile(skill).dodgeBonus ?? 0) * 0));
+    const selfDodge = Math.min(0.5, foe.fighter.stats.dodge / 140 + (opts.counter ? 0 : 0));
+    void dodgeChance;
+    const hitChance = Math.min(0.95, Math.max(0.5, (self.fighter.stats.hit - foe.fighter.stats.dodge) / 100 + 0.58));
+    if (!opts.comboFollow && !opts.counter && rand() > hitChance) {
+      rounds.push(snapshot(round, actor, skill, left, right, {
+        dodge: true,
+        text: `${self.fighter.name}使出「${skill.name}」，被${foe.fighter.name}閃過。`,
+        popups: [{ side: foeSide, text: '閃避', tone: 'dodge' }],
+      }));
+      return;
+    }
+    void selfDodge;
+
+    const crit = rand() * 100 < self.fighter.stats.crit;
+    let combo = false;
+    if (opts.allowTriggers && !opts.comboFollow && !opts.counter) {
+      const wantsCombo = rand() * 100 < self.fighter.stats.combo || Boolean(profile.combo && rand() < 0.45);
+      if (wantsCombo && hasStatus(foe.statuses, 'immune_combo')) {
+        immune.push('immune_combo');
+        popups.push({ side: foeSide, text: '免疫', tone: 'immune' });
+      } else {
+        combo = wantsCombo;
+      }
+    }
+
+    let raw = livingAtk(self) + skill.power + skill.level * 0.35 - livingDef(foe) * 0.45;
+    if (hasStatus(foe.statuses, 'dmg_amplify')) raw *= 1.25;
+    if (hasStatus(foe.statuses, 'dmg_reduce')) raw *= 0.7;
+    let damage = Math.max(18, Math.round(raw * (crit ? 1.55 : 1) * (opts.comboFollow ? 0.72 : 1)));
+    if (skill.kind === 'guard') damage = Math.round(damage * 0.55);
+    foe.hp -= damage;
+
+    const row = self.rows.find((item) => item.skillId === skill.id);
+    if (row) {
+      row.damage += damage;
+      if (crit) row.crits += 1;
+      if (combo || opts.comboFollow) row.combos += 1;
+    }
+
+    if (crit) popups.push({ side: foeSide, text: '會心', tone: 'crit' });
+    popups.push({ side: foeSide, text: `-${damage}`, tone: crit ? 'crit' : 'damage' });
+    if (opts.comboFollow) popups.push({ side: actor, text: '連擊', tone: 'combo' });
+    if (opts.counter) popups.push({ side: actor, text: '反擊', tone: 'counter' });
+
+    let lifesteal = 0;
+    if (profile.lifesteal && damage > 0) {
+      lifesteal = Math.max(6, Math.round(damage * profile.lifesteal));
+      self.hp = Math.min(self.fighter.stats.hp, self.hp + lifesteal);
+      popups.push({ side: actor, text: `+${lifesteal} 吸血`, tone: 'lifesteal' });
+    }
+
+    if (!opts.comboFollow && !opts.counter) {
+      for (const grant of profile.grant) {
+        self.statuses = upsertStatus(self.statuses, grant.id, grant.turns);
+        applied.push(grant.id);
+        popups.push({ side: actor, text: `${grant.id === 'dmg_reduce' ? '傷害減免' : grant.id === 'regen' ? '回血' : grant.id === 'qi_boost' ? '聚氣提升' : grant.id === 'immune_combo' ? '免疫連擊' : grant.id === 'immune_dot' ? '免疫毒血' : '免疫控制'}!`, tone: 'status' });
+      }
+      for (const inflict of profile.inflict) {
+        if (rand() > inflict.chance) continue;
+        const result = tryApplyDebuff(foe, inflict.id, inflict.turns);
+        if (result.immune) {
+          immune.push(inflict.id);
+          popups.push({ side: foeSide, text: '免疫', tone: 'immune' });
+        } else if (result.applied) {
+          applied.push(inflict.id);
+          const label = inflict.id === 'bleed' ? '流血' : inflict.id === 'poison' ? '中毒' : inflict.id === 'seal' ? '封穴' : inflict.id === 'armor_break' ? '破甲' : inflict.id === 'disperse_qi' ? '散功' : inflict.id === 'frost' ? '霜寒' : inflict.id === 'weaken' ? '虛弱' : '傷害加深';
+          popups.push({ side: foeSide, text: `${label}!`, tone: 'status' });
+        }
+      }
+    }
+
+    const textBits = [
+      `${self.fighter.name}「${skill.name}」擊中${foe.fighter.name}，造成 ${damage} 傷害`,
+      crit ? '會心' : '',
+      combo ? '連擊' : '',
+      opts.counter ? '反擊' : '',
+      lifesteal ? `吸血 ${lifesteal}` : '',
+    ].filter(Boolean);
+
+    rounds.push(snapshot(round, actor, skill, left, right, {
+      damage,
+      crit,
+      combo,
+      counter: Boolean(opts.counter),
+      lifesteal,
+      sealed: skill.id === 'basic',
+      applied,
+      immune,
+      popups,
+      text: `${textBits.join('，')}。`,
+    }));
+
+    if (combo) {
+      strike(round, actor, skill, { comboFollow: true, allowTriggers: false });
+    }
+
+    if (opts.allowTriggers && !opts.counter && foe.hp > 0 && self.hp > 0) {
+      const counterChance = 0.16 + (skillProfile(foe.fighter.build[0] ?? skill).counterBonus ?? 0) + (hasStatus(foe.statuses, 'dmg_reduce') ? 0.06 : 0);
+      if (rand() < counterChance) {
+        const counterSkill = hasStatus(foe.statuses, 'seal') ? basicSkill() : foe.fighter.build[round % foe.fighter.build.length];
+        strike(round, foeSide, counterSkill, { counter: true, allowTriggers: false });
+      }
+    }
+  };
 
   for (let round = 1; round <= 10; round += 1) {
-    const order: Array<'left' | 'right'> = left.stats.qi + left.stats.dodge >= right.stats.qi + right.stats.dodge
+    const order: Array<'left' | 'right'> = left.qi + leftFighter.stats.dodge >= right.qi + rightFighter.stats.dodge
       ? ['left', 'right']
       : ['right', 'left'];
     for (const actor of order) {
-      if (leftHp <= 0 || rightHp <= 0) break;
+      if (left.hp <= 0 || right.hp <= 0) break;
       const self = actor === 'left' ? left : right;
       const foe = actor === 'left' ? right : left;
-      const skill = self.build[(round + (actor === 'left' ? 0 : 2)) % self.build.length];
-      const hitChance = Math.min(0.95, Math.max(0.45, (self.stats.hit - foe.stats.dodge) / 100 + 0.55));
-      if (rand() > hitChance) {
-        rounds.push({
-          round,
-          actor,
-          skillName: skill.name,
-          skillId: skill.id,
-          damage: 0,
-          crit: false,
-          combo: false,
-          text: `${self.name}使出「${skill.name}」，被${foe.name}閃過。`,
-        });
-        continue;
+      const tickPopups = applyTick(self, actor);
+      self.qi = Math.min(100, self.qi + qiGain(self));
+      if (left.hp <= 0 || right.hp <= 0) {
+        const skill = self.fighter.build[0];
+        rounds.push(snapshot(round, actor, skill, left, right, {
+          text: `${self.fighter.name}的異常狀態發作。`,
+          popups: tickPopups,
+        }));
+        break;
       }
-      const crit = rand() * 100 < self.stats.crit;
-      const combo = rand() * 100 < self.stats.combo;
-      const raw = self.stats.atk + skill.power + skill.level * 0.35 - foe.stats.def * 0.45;
-      let damage = Math.max(18, Math.round(raw * (crit ? 1.55 : 1) * (combo ? 1.28 : 1)));
-      if (skill.kind === 'guard') damage = Math.round(damage * 0.55);
-      if (actor === 'left') rightHp -= damage;
-      else leftHp -= damage;
-      const rows = actor === 'left' ? leftRows : rightRows;
-      const row = rows.find((r) => r.skillId === skill.id);
-      if (row) {
-        row.damage += damage;
-        if (crit) row.crits += 1;
-        if (combo) row.combos += 1;
+      const sealed = hasStatus(self.statuses, 'seal');
+      const skill = sealed
+        ? basicSkill()
+        : self.fighter.build[(round + (actor === 'left' ? 0 : 2)) % self.fighter.build.length];
+      const before = rounds.length;
+      strike(round, actor, skill, { allowTriggers: true });
+      if (rounds[before] && tickPopups.length) {
+        rounds[before] = { ...rounds[before], popups: [...tickPopups, ...(rounds[before].popups ?? [])] };
       }
-      rounds.push({
-        round,
-        actor,
-        skillName: skill.name,
-        skillId: skill.id,
-        damage,
-        crit,
-        combo,
-        text: `${self.name}「${skill.name}」擊中${foe.name}，造成 ${damage} 傷害${crit ? '，暴擊！' : ''}${combo ? '，連擊！' : ''}`,
-      });
+      self.statuses = tickStatuses(self.statuses);
+      if (rounds.length > 48) break;
     }
-    if (leftHp <= 0 || rightHp <= 0) break;
+    if (left.hp <= 0 || right.hp <= 0 || rounds.length > 48) break;
   }
 
-  const winner: 'left' | 'right' = leftHp === rightHp ? (left.power >= right.power ? 'left' : 'right') : leftHp > rightHp ? 'left' : 'right';
+  const winner: 'left' | 'right' = left.hp === right.hp ? (leftFighter.power >= rightFighter.power ? 'left' : 'right') : left.hp > right.hp ? 'left' : 'right';
   const fillShare = (rows: SkillDamageRow[]) => {
     const total = rows.reduce((s, r) => s + r.damage, 0) || 1;
     rows.forEach((r) => {
@@ -98,28 +317,25 @@ export function simulateCombat(left: Fighter, right: Fighter, salt = 'huashan'):
     });
     rows.sort((a, b) => b.damage - a.damage);
   };
-  fillShare(leftRows);
-  fillShare(rightRows);
+  fillShare(left.rows);
+  fillShare(right.rows);
 
   const playerWon = winner === 'left';
-  const diagnosis = playerWon
-    ? `${left.name}以更高的命中與絕學爆發壓過${right.name}。`
-    : `${right.name}的防禦與閃避化解了多數攻勢，${left.name}需要改走剋制流派。`;
-  const advice = playerWon
-    ? '可維持目前九宮，並把主力絕學突破至一百五十級。'
-    : '建議提高輕功與奇門比重，並把金、紅階武學放入前排。';
-
   return {
     winner,
-    left,
-    right,
-    leftHp: Math.max(0, leftHp),
-    rightHp: Math.max(0, rightHp),
+    left: leftFighter,
+    right: rightFighter,
+    leftHp: Math.max(0, Math.round(left.hp)),
+    rightHp: Math.max(0, Math.round(right.hp)),
     rounds,
-    leftDamage: leftRows,
-    rightDamage: rightRows,
-    diagnosis,
-    advice,
+    leftDamage: left.rows,
+    rightDamage: right.rows,
+    diagnosis: playerWon
+      ? `${leftFighter.name}以武學搭配與異常狀態壓過${rightFighter.name}。`
+      : `${rightFighter.name}的防禦、免疫與閃避化解了多數攻勢，${leftFighter.name}需要改走剋制流派。`,
+    advice: playerWon
+      ? '可維持目前九宮，並把主力絕學突破至一百五十級。'
+      : '建議提高輕功與奇門比重，並把金、紅階武學放入前排。',
   };
 }
 

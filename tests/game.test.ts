@@ -21,11 +21,25 @@ import { PORTRAIT_CHOICES, STORY_CHAPTERS } from '../src/story';
 import { MIN_SEPARATION, depthScale, spawnActors } from '../src/town25d';
 import { currencyBadge, ingotIcon, silverIcon } from '../src/currency';
 import { resolveSkillCue } from '../src/combatVfx';
+import { resolveCombatVfxFamily } from '../src/combatCanvasVfx';
+import { ALL_BUFFS, ALL_DEBUFFS, SKILL_PROFILES, fighterGender, immunityFor, skillProfile } from '../src/status';
+import { voicePlaybackRate } from '../src/audio/voiceManifest';
+import {
+  ALL_VOICE_FILES,
+  combatPreloadFiles,
+  resolveVoiceFile,
+  skillIdToManifestKey,
+  type VoiceManifest,
+} from '../src/audio/voiceManifest';
 import audioSrc from '../src/audio/wuxiaAudio.ts?raw';
+import voicePlayerSrc from '../src/audio/voicePlayer.ts?raw';
 import meshSrc from '../src/spriteMesh.ts?raw';
 import livingSrc from '../src/components/LivingFighter.ts?raw';
 import cssSrc from '../src/styles.css?raw';
 import mainSrc from '../src/main.ts?raw';
+import { readdirSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { MERIDIAN_POS, PACK_ICON, gearIcon } from '../src/systems';
 import {
   CLASSIC_SECTS,
@@ -255,43 +269,147 @@ describe('論劍長歌 core rules', () => {
     expect(ingotIcon()).toContain('ingot-icon');
   });
 
-  it('maps all 40 skills onto the six painted additive VFX sprites', () => {
+  it('maps all 40 skills onto canvas combat VFX families and keeps SFX cues', () => {
     expect(SKILL_CATALOG).toHaveLength(40);
     const cues = SKILL_CATALOG.map((skill) => resolveSkillCue(skill));
-    expect(cues.every((cue) => cue.painted && cue.src.includes('/assets/vfx/vfx_') && cue.sfx)).toBe(true);
-    expect(new Set(cues.map((cue) => cue.painted)).size).toBe(6);
-    expect(resolveSkillCue({ id: 'sk-09', name: '降龍十八掌', kind: 'fist' })).toMatchObject({
-      painted: 'dragon',
-      src: './assets/vfx/vfx_dragon_palm.jpg',
-      signature: true,
+    expect(cues.every((cue) => cue.sfx)).toBe(true);
+    expect(resolveCombatVfxFamily({ id: 'sk-13', name: '獨孤九劍', kind: 'sword' })).toBe('sword_rain');
+    expect(resolveCombatVfxFamily({ id: 'sk-18', name: '血刀大法', kind: 'blade' })).toBe('fire');
+    expect(resolveCombatVfxFamily({ id: 'sk-09', name: '降龍十八掌', kind: 'fist' })).toBe('gold_ring');
+    expect(resolveCombatVfxFamily({ id: 'sk-21', name: '狂風刀法', kind: 'blade' })).toBe('whirlwind');
+    expect(resolveCombatVfxFamily({ id: 'sk-28', name: '北冥神功', kind: 'neigong' })).toBe('vortex');
+    expect(resolveCombatVfxFamily({ id: 'sk-40', name: '寒冰真氣', kind: 'ultimate' })).toBe('frost');
+    expect(resolveCombatVfxFamily({ id: 'sk-10', name: '黯然銷魂掌', kind: 'fist' })).toBe('palm');
+    expect(resolveCombatVfxFamily({ id: 'sk-20', name: '火焰刀', kind: 'blade' })).toBe('fire');
+    expect(resolveCombatVfxFamily({ id: 'sk-22', name: '打狗棒法', kind: 'qimen' })).toBe('fire');
+    expect(resolveCombatVfxFamily({ id: 'sk-27', name: '九陽神功', kind: 'neigong' })).toBe('fire');
+    expect(resolveCombatVfxFamily({ id: 'sk-14', name: '太極劍法', kind: 'sword' })).toBe('slash');
+    expect(resolveCombatVfxFamily({ id: 'sk-29', name: '紫霞神功', kind: 'neigong' })).toBe('vortex');
+    expect(resolveCombatVfxFamily({ id: 'sk-32', name: '凌波微步', kind: 'qinggong' })).toBe('frost');
+    expect(new Set(SKILL_CATALOG.map((skill) => resolveCombatVfxFamily(skill))).size).toBeGreaterThanOrEqual(4);
+  });
+
+  it('ships eight painted V12 combat VFX textures', () => {
+    const dir = resolve(fileURLToPath(new URL('.', import.meta.url)), '../public/assets/vfx_v12');
+    const files = readdirSync(dir).filter((file) => file.endsWith('.png')).sort();
+    expect(files).toEqual([
+      'vfx_bagua_array.png',
+      'vfx_flame_slash.png',
+      'vfx_frost_lotus.png',
+      'vfx_golden_dragon.png',
+      'vfx_ink_slash.png',
+      'vfx_purple_vortex.png',
+      'vfx_spirit_sword.png',
+      'vfx_whirlwind.png',
+    ]);
+  });
+
+  it('bundles 49 mandarin voice clips and resolves skill callouts from the manifest', () => {
+    const voiceDir = resolve(fileURLToPath(new URL('.', import.meta.url)), '../public/assets/voices');
+    const manifest = JSON.parse(readFileSync(resolve(voiceDir, 'manifest.json'), 'utf8')) as VoiceManifest;
+    const mp3s = readdirSync(voiceDir).filter((file) => file.endsWith('.mp3')).sort();
+    expect(mp3s).toHaveLength(49);
+    expect(ALL_VOICE_FILES).toHaveLength(49);
+    expect(mp3s).toEqual([...ALL_VOICE_FILES].sort());
+    expect(Object.keys(manifest.skills)).toHaveLength(40);
+    expect(skillIdToManifestKey('sk-09')).toBe('sk-09');
+    expect(skillIdToManifestKey('sk_13')).toBe('sk-13');
+    SKILL_CATALOG.forEach((skill, index) => {
+      const file = `sk_${String(index + 1).padStart(2, '0')}.mp3`;
+      expect(manifest.skills[skill.id]?.file).toBe(file);
+      expect(resolveVoiceFile(manifest, { skillId: skill.id, skillName: skill.name })).toBe(file);
+      expect(manifest.byName[skill.name]).toBe(file);
     });
-    expect(resolveSkillCue({ id: 'sk-13', name: '獨孤九劍', kind: 'sword' }).painted).toBe('sword');
-    expect(resolveSkillCue({ id: 'sk-25', name: '六脈神劍', kind: 'qimen' }).painted).toBe('sword');
-    expect(resolveSkillCue({ name: '如來神掌', kind: 'fist' }).painted).toBe('buddha');
-    expect(resolveSkillCue({ name: '太祖長拳', kind: 'fist' }).painted).toBe('buddha');
-    expect(resolveSkillCue({ id: 'sk-10', name: '黯然銷魂掌', kind: 'fist' }).painted).toBe('buddha');
-    expect(resolveSkillCue({ id: 'sk-31', name: '吸星大法', kind: 'neigong' }).painted).toBe('vortex');
-    expect(resolveSkillCue({ id: 'sk-14', name: '太極劍法', kind: 'sword' }).painted).toBe('taiji');
-    expect(resolveSkillCue({ id: 'sk-23', name: '暴雨梨花針', kind: 'qimen' }).painted).toBe('vortex');
-    expect(resolveSkillCue({ id: 'sk-18', name: '血刀大法', kind: 'blade' }).painted).toBe('crimson');
-    expect(resolveSkillCue({ name: '九陰白骨爪', kind: 'qimen' }).painted).toBe('crimson');
-    expect(resolveSkillCue({ id: 'sk-19', name: '胡家刀法', kind: 'blade' }).painted).toBe('crimson');
-    expect(resolveSkillCue({ id: 'sk-29', name: '紫霞神功', kind: 'neigong' }).painted).toBe('vortex');
-    expect(resolveSkillCue({ id: 'sk-35', name: '乾坤大挪移', kind: 'guard' }).painted).toBe('taiji');
-    expect(resolveSkillCue({ id: 'sk-30', name: '易筋經', kind: 'neigong' }).painted).toBe('taiji');
-    expect(resolveSkillCue({ id: 'sk-32', name: '凌波微步', kind: 'qinggong' }).painted).toBe('taiji');
-    expect(resolveSkillCue({ id: 'sk-28', name: '北冥神功', kind: 'neigong' }).painted).toBe('vortex');
-    expect(resolveSkillCue({ id: 'sk-15', name: '辟邪劍法', kind: 'sword' }).painted).toBe('sword');
+    expect(resolveVoiceFile(manifest, { skillName: '降龍十八掌' })).toBe('sk_09.mp3');
+    expect(resolveVoiceFile(manifest, { skillId: 'custom-1', skillName: '長歌自創劍', custom: true })).toBe('custom_default.mp3');
+    expect(resolveVoiceFile(manifest, { skillId: 'custom-2', skillName: '自創掌法', custom: true })).toBe('custom_shop.mp3');
+    expect(resolveVoiceFile(manifest, { basic: true }, () => 0)).toBe('cry_attack_1.mp3');
+    expect(resolveVoiceFile(manifest, { skillName: '普通攻擊' }, () => 0.99)).toBe('basic_attack.mp3');
+    expect(resolveVoiceFile(manifest, { crit: true })).toBe('cry_crit.mp3');
+    expect(resolveVoiceFile(manifest, { victory: true })).toBe('cry_victory.mp3');
+    expect(resolveVoiceFile(manifest, { dodge: true })).toBe('cry_dodge.mp3');
+    const preload = combatPreloadFiles(
+      manifest,
+      [{ id: 'sk-13', name: '獨孤九劍' }, { id: 'sk-09', name: '降龍十八掌' }],
+      [{ id: 'sk-18', name: '血刀大法' }],
+    );
+    expect(preload).toEqual(expect.arrayContaining(['sk_13.mp3', 'sk_09.mp3', 'sk_18.mp3', 'cry_crit.mp3', 'cry_victory.mp3']));
   });
 
   it('keeps combat and town fighters intact and never uses browser TTS', () => {
     expect(audioSrc).not.toMatch(/speechSynthesis|SpeechSynthesisUtterance/);
+    expect(voicePlayerSrc).not.toMatch(/speechSynthesis|SpeechSynthesisUtterance/);
+    expect(voicePlayerSrc).toContain('decodeAudioData');
+    expect(voicePlayerSrc).toContain('AudioBufferSourceNode');
+    expect(audioSrc).toContain('pointerdown');
+    expect(audioSrc).toContain('touchstart');
+    expect(audioSrc).toContain('click');
     expect(meshSrc).not.toMatch(/sliceH|strips/);
     expect(livingSrc).toContain('sprite-intact');
     expect(livingSrc).not.toMatch(/clip-path/);
     expect(cssSrc).not.toMatch(/clip-path/);
     expect(mainSrc).toContain('livingFighterHtml');
+    expect(mainSrc).toContain('data-combat-vfx');
+    expect(mainSrc).not.toContain('sig-vfx-host');
     expect(mainSrc).not.toContain('data-fighter-canvas');
     expect(mainSrc).not.toContain('data-town-canvas');
+    const cssText = readFileSync(resolve(fileURLToPath(new URL('.', import.meta.url)), '../src/styles.css'), 'utf8');
+    expect(cssText).not.toMatch(/arena-shake/);
+    expect(cssText).toContain('writing-mode: horizontal-tb');
+    expect(cssText).toContain('.skip-btn::before');
+  });
+
+  it('assigns authentic status effects across all 40 skills and models 8 debuffs plus 6 buffs', () => {
+    expect(ALL_DEBUFFS).toHaveLength(8);
+    expect(ALL_BUFFS).toHaveLength(6);
+    expect(Object.keys(SKILL_PROFILES)).toHaveLength(40);
+    expect(skillProfile({ id: 'sk-24', name: '五毒神掌', kind: 'qimen' }).inflict.some((item) => item.id === 'poison')).toBe(true);
+    expect(skillProfile({ id: 'sk-26', name: '一陽指', kind: 'qimen' }).inflict.some((item) => item.id === 'seal')).toBe(true);
+    expect(skillProfile({ id: 'sk-38', name: '葵花寶典', kind: 'ultimate' }).inflict.some((item) => item.id === 'seal')).toBe(true);
+    expect(skillProfile({ id: 'sk-40', name: '寒冰真氣', kind: 'ultimate' }).inflict.some((item) => item.id === 'frost')).toBe(true);
+    expect(skillProfile({ id: 'sk-28', name: '北冥神功', kind: 'neigong' }).lifesteal).toBeGreaterThan(0);
+    expect(skillProfile({ id: 'sk-36', name: '鐵布衫', kind: 'guard' }).grant.map((item) => item.id)).toEqual(expect.arrayContaining(['dmg_reduce', 'immune_combo']));
+    expect(skillProfile({ id: 'sk-27', name: '九陽神功', kind: 'neigong' }).grant.map((item) => item.id)).toEqual(expect.arrayContaining(['immune_dot', 'immune_control', 'regen']));
+    expect(immunityFor('poison')).toBe('immune_dot');
+    expect(immunityFor('seal')).toBe('immune_control');
+    expect(fighterGender('heroine')).toBe('female');
+    expect(fighterGender('sword')).toBe('male');
+    expect(voicePlaybackRate('sk_09.mp3', 'female')).toBeGreaterThan(1);
+    expect(voicePlaybackRate('sk_16.mp3', 'male')).toBeLessThan(1);
+    expect(voicePlaybackRate('sk_09.mp3', 'male')).toBe(1);
+  });
+
+  it('simulates seal silence, immunity, combo, counter, and lifesteal triggers', () => {
+    const masters = createMasters();
+    const seen = {
+      seal: false,
+      basicAfterSeal: false,
+      immune: false,
+      combo: false,
+      counter: false,
+      lifesteal: false,
+      poison: false,
+      bleed: false,
+    };
+    for (let i = 0; i < 80; i += 1) {
+      const result = simulateCombat(masters[i % masters.length], masters[(i + 7) % masters.length], `status-${i}`);
+      for (let r = 0; r < result.rounds.length; r += 1) {
+        const round = result.rounds[r];
+        if (round.applied?.includes('seal') || round.leftStatuses?.some((s) => s.id === 'seal') || round.rightStatuses?.some((s) => s.id === 'seal')) seen.seal = true;
+        if (round.skillName === '普通攻擊' && round.sealed) seen.basicAfterSeal = true;
+        if (round.immune?.length || round.popups?.some((p) => p.text === '免疫')) seen.immune = true;
+        if (round.combo || round.popups?.some((p) => p.text === '連擊')) seen.combo = true;
+        if (round.counter || round.popups?.some((p) => p.text === '反擊')) seen.counter = true;
+        if ((round.lifesteal ?? 0) > 0 || round.popups?.some((p) => p.tone === 'lifesteal')) seen.lifesteal = true;
+        if (round.applied?.includes('poison') || round.popups?.some((p) => p.text.includes('中毒'))) seen.poison = true;
+        if (round.applied?.includes('bleed') || round.popups?.some((p) => p.text.includes('流血'))) seen.bleed = true;
+      }
+    }
+    expect(seen.seal).toBe(true);
+    expect(seen.basicAfterSeal).toBe(true);
+    expect(seen.combo).toBe(true);
+    expect(seen.counter).toBe(true);
+    expect(seen.poison || seen.bleed).toBe(true);
+    expect(seen.lifesteal || seen.immune).toBe(true);
   });
 });

@@ -18,10 +18,11 @@ import {
   skillIcon,
 } from './data';
 import { currencyBadge, silverIcon } from './currency';
-import { resolveSkillCue } from './combatVfx';
-import { bindAudioUnlock, isAudioEnabled, playSkillCast, playVictoryGong, toggleAudio } from './audio/wuxiaAudio';
+import { isRangedVfx, resolveCombatVfxFamily } from './combatCanvasVfx';
+import { STATUS_META, fighterGender, skillEffectSummary, statusPillsHtml, type StatusId } from './status';
+import { bindAudioUnlock, isAudioEnabled, playCombatVoice, playImpactSfx, playVictoryGong, preloadFightVoices, toggleAudio } from './audio/wuxiaAudio';
 import { livingFighterHtml } from './components/LivingFighter';
-import { mountSkillVfx, unmountSkillVfx } from './vfxMount';
+import { drawCombatVfx, preloadCombatVfxTextures, type CombatVfxCue } from './combatCanvasVfx';
 import {
   CLASSIC_SECTS,
   MERIDIANS,
@@ -82,6 +83,7 @@ let studioTab: 'gear' | 'meridians' | 'looks' = 'gear';
 let lunjianTab: 'arena' | 'betting' | 'shop' = 'arena';
 let lastReward: { ingots: number; silver: number; exp: number; drop: string } | null = null;
 let combatStrikeTimer: number | null = null;
+let combatPhaseTimers: number[] = [];
 let combatLoop = 0;
 const townMotes = makeAirMotes(24);
 const combatMotes = makeAirMotes(18);
@@ -113,7 +115,14 @@ let studioDraft = {
   auraStyle: state.auraStyle,
   frame: state.frame,
 };
-let combatTrigger: 'idle' | 'dash' | 'hit' | 'ultimate' = 'idle';
+let combatTrigger: 'idle' | 'windup' | 'leap' | 'impact' | 'return' = 'idle';
+let statusInspect: { side: 'left' | 'right'; id: StatusId } | null = null;
+let combatActionStartedAt = 0;
+let combatVfxCue: CombatVfxCue | null = null;
+const ACTION_MS = 1350;
+const PHASE_LEAP_MS = 220;
+const PHASE_IMPACT_MS = 520;
+const PHASE_RETURN_MS = 850;
 
 function makeMatch(left: Fighter, right: Fighter): BetMatch {
   const odds = oddsFor(left, right);
@@ -165,7 +174,7 @@ function skillHtml(skill: OwnedSkill, compact = false, extras: { assist?: boolea
         ${extras.assist ? '<span class="assist-badge">助</span>' : ''}
         ${sparks}
       </div>
-      ${compact ? '' : `<div class="skill-meta" style="color:${RARITY_META[skill.rarity].color}">${skill.name}</div>`}
+      ${compact ? '' : `<div class="skill-meta" style="color:${RARITY_META[skill.rarity].color}">${skill.name}</div><div class="skill-effect">${skillEffectSummary(skill)}</div>`}
     </div>
   `;
 }
@@ -181,16 +190,25 @@ function currentCombatRound(): CombatRound | undefined {
   return rounds[rounds.length - 1];
 }
 
-function combatHp(side: 'left' | 'right'): number {
+function combatHp(side: 'left' | 'right', includeCurrent = combatTrigger === 'idle' || combatTrigger === 'impact' || combatTrigger === 'return'): number {
   const result = state.lastCombat;
   if (!result) return side === 'left' ? player().stats.hp : currentFoe.stats.hp;
-  let hp = side === 'left' ? result.left.stats.hp : result.right.stats.hp;
-  playedRounds().forEach((round) => {
-    if (round.damage <= 0) return;
-    if (side === 'left' && round.actor === 'right') hp -= round.damage;
-    if (side === 'right' && round.actor === 'left') hp -= round.damage;
-  });
-  return Math.max(0, hp);
+  const rounds = includeCurrent ? playedRounds() : playedRounds().slice(0, -1);
+  const last = rounds[rounds.length - 1];
+  if (last) return side === 'left' ? (last.leftHp ?? result.left.stats.hp) : (last.rightHp ?? result.right.stats.hp);
+  return side === 'left' ? result.left.stats.hp : result.right.stats.hp;
+}
+
+function visibleCombatRound(): CombatRound | undefined {
+  const rounds = playedRounds();
+  if (combatTrigger === 'windup' || combatTrigger === 'leap') return rounds[rounds.length - 2];
+  return rounds[rounds.length - 1];
+}
+
+function combatStatuses(side: 'left' | 'right') {
+  const last = visibleCombatRound();
+  const list = side === 'left' ? last?.leftStatuses : last?.rightStatuses;
+  return (list ?? []) as Array<{ id: StatusId; turns: number }>;
 }
 
 function masteryLayer(kind: string): number {
@@ -433,8 +451,9 @@ function bettingView(): string {
 function combatMp(side: 'left' | 'right'): number {
   const result = state.lastCombat;
   const fighter = side === 'left' ? (result?.left ?? player()) : (result?.right ?? currentFoe);
-  const spent = playedRounds().filter((round) => round.actor === side).length * 8;
-  return Math.max(0, fighter.stats.mp - spent);
+  const last = visibleCombatRound();
+  if (last) return side === 'left' ? (last.leftMp ?? fighter.stats.mp) : (last.rightMp ?? fighter.stats.mp);
+  return fighter.stats.mp;
 }
 
 function fighterBlock(fighter: Fighter, side: 'left' | 'right'): string {
@@ -442,11 +461,11 @@ function fighterBlock(fighter: Fighter, side: 'left' | 'right'): string {
   const last = currentCombatRound();
   const acting = Boolean(last) && combatTrigger !== 'idle';
   const attacking = acting && last?.actor === side;
-  const hit = Boolean(acting && last && last.damage > 0 && last.actor !== side);
+  const hit = Boolean(acting && last && last.damage > 0 && last.actor !== side && (combatTrigger === 'impact' || combatTrigger === 'return'));
   const pose = attacking ? 'attack' : hit ? 'hit' : 'idle';
   return `
-    <div class="fighter ${side} ${attacking ? 'striking' : ''} ${hit ? 'recoil' : ''}" data-side="${side}" data-appearance="${fighter.appearance}">
-      ${hit && last ? `<div class="dmg-pop ${last.crit ? 'crit' : ''}">-${last.damage}${last.crit ? '<em>暴擊!</em>' : ''}</div>` : ''}
+    <div class="fighter ${side} ${attacking ? `striking phase-${combatTrigger}` : ''} ${hit ? 'recoil' : ''}" data-side="${side}" data-appearance="${fighter.appearance}">
+      ${acting && last && (combatTrigger === 'impact' || combatTrigger === 'return') ? (last.popups ?? []).filter((popup) => popup.side === side).map((popup, index) => `<div class="dmg-pop tone-${popup.tone}" style="top:${8 + index * 18}px">${popup.tone === 'crit' && popup.text === '會心' ? '<b class="crit-badge">會心</b>' : popup.text}</div>`).join('') : ''}
       ${livingFighterHtml({
         src: APPEARANCES[fighter.appearance].sprite,
         facing,
@@ -464,7 +483,9 @@ function hudSide(fighter: Fighter, side: 'left' | 'right'): string {
   const maxHp = fighter.stats.hp;
   const mp = combatMp(side);
   const maxMp = fighter.stats.mp;
-  const atb = combatTrigger === 'idle' ? 38 : 100;
+  const last = visibleCombatRound();
+  const atb = last ? (side === 'left' ? (last.leftQi ?? 38) : (last.rightQi ?? 38)) : 38;
+  const inspect = statusInspect?.side === side ? STATUS_META[statusInspect.id] : null;
   return `
     <div class="hud-side ${side}">
       <div class="hud-face-wrap">
@@ -474,6 +495,8 @@ function hudSide(fighter: Fighter, side: 'left' | 'right'): string {
         <div class="gauge hp" title="生命"><i style="width:${Math.max(0, (hp / maxHp) * 100)}%"></i><span>${hp}/${maxHp}</span></div>
         <div class="gauge qi" title="內力"><i style="width:${Math.max(0, (mp / maxMp) * 100)}%"></i><span>${mp}/${maxMp}</span></div>
         <div class="gauge act" title="聚氣"><i style="width:${atb}%"></i></div>
+        ${statusPillsHtml(combatStatuses(side), side)}
+        ${inspect ? `<div class="status-readout">${inspect.name} · ${inspect.desc}</div>` : ''}
       </div>
     </div>
   `;
@@ -501,13 +524,13 @@ function combatView(): string {
   const right = result?.right ?? currentFoe;
   const last = currentCombatRound();
   const roundNo = last?.round ?? 1;
-  const cue = last && combatTrigger !== 'idle' ? resolveSkillCue({ id: last.skillId, name: last.skillName }) : null;
+  const family = last && combatTrigger !== 'idle' ? resolveCombatVfxFamily({ id: last.skillId, name: last.skillName }) : '';
+  const ranged = family ? isRangedVfx(family) : false;
   const chapter = CHAPTERS.find((c) => c.id === right.chapterId) ?? CHAPTERS.find((c) => {
     const foeIndex = masters.findIndex((m) => m.id === right.id);
     return foeIndex >= c.start && foeIndex < c.start + c.count;
   }) ?? CHAPTERS[5];
   const modeLabel = right.chapterId ? '劇情對戰' : '江湖切磋';
-  const shaking = Boolean(last && last.damage > 0 && combatTrigger !== 'idle');
   return `
     <section class="combat-panel" data-view="combat">
       <div class="combat-ribbon">${modeLabel}</div>
@@ -517,12 +540,12 @@ function combatView(): string {
         <div class="round-diamond"><b>${roundNo}</b></div>
         ${hudSide(right, 'right')}
       </div>
-      <div class="arena combat-arena ${shaking ? 'arena-shake' : ''}" style="background-image:url('${chapter.map}')">
+      <div class="arena combat-arena ${ranged ? 'ranged-cast' : ''}" data-combat-phase="${combatTrigger}" data-vfx-family="${family}" data-skill-name="${last && combatTrigger !== 'idle' ? last.skillName : ''}" data-crit="${last?.crit ? '1' : '0'}" data-trigger="${last?.combo ? 'combo' : last?.counter ? 'counter' : last?.dodge ? 'dodge' : last?.lifesteal ? 'lifesteal' : last?.immune?.length ? 'immune' : ''}" style="background-image:url('${chapter.map}')">
         <canvas class="combat-fx combat-fx-back" data-combat-fx-back></canvas>
         ${fighterBlock(left, 'left')}
         ${fighterBlock(right, 'right')}
-        ${cue && last ? `<div class="sig-vfx-host" data-skill-vfx-host data-painted="${cue.painted}" data-side="${last.actor}" data-skill-name="${last.skillName}"></div>` : ''}
-        ${last && combatTrigger !== 'idle' ? `<div class="move-banner"><i class="ink-dragon" aria-hidden="true"></i>${last.skillName}</div>` : ''}
+        ${last && combatTrigger !== 'idle' ? `<div class="move-banner from-${last.actor}"><i class="ink-dragon" aria-hidden="true"></i>${last.skillName}</div>` : ''}
+        <canvas class="combat-fx combat-vfx" data-combat-vfx></canvas>
         <div class="ink-seam" aria-hidden="true">
           <svg viewBox="0 0 390 54" preserveAspectRatio="none">
             <path d="M0 30 C28 10 54 42 86 24 C118 8 146 40 180 22 C214 6 246 38 280 20 C314 4 348 36 390 18 L390 54 L0 54 Z" fill="#16100c"/>
@@ -1102,7 +1125,6 @@ function render(): void {
   const combatScreen = state.screen === 'combat' && !victoryOpen;
   app!.innerHTML = `<div class="shell ${combatScreen ? 'combat-shell' : ''}">${combatScreen ? '' : topbar()}${body}${combatScreen ? '' : nav()}${modalHtml()}</div>`;
   bind();
-  mountSkillVfx(app!);
   startTownLoop();
   startCombatLoop();
   startIdleLoop();
@@ -1252,10 +1274,13 @@ function startTownLoop(): void {
 function startCombatLoop(): void {
   if (combatLoop) cancelAnimationFrame(combatLoop);
   if (state.screen !== 'combat') return;
+  preloadCombatVfxTextures();
   const back = app!.querySelector<HTMLCanvasElement>('[data-combat-fx-back]');
   const front = app!.querySelector<HTMLCanvasElement>('[data-combat-fx-front]');
+  const vfx = app!.querySelector<HTMLCanvasElement>('[data-combat-vfx]');
   const backCtx = back?.getContext('2d');
   const frontCtx = front?.getContext('2d');
+  const vfxCtx = vfx?.getContext('2d');
   let last = performance.now();
   const tick = (now: number) => {
     if (state.screen !== 'combat') return;
@@ -1276,6 +1301,12 @@ function startCombatLoop(): void {
       front.height = height;
       frontCtx.clearRect(0, 0, width, height);
       drawAirMotes(frontCtx, combatMotes, 'front', width, height);
+    }
+    if (vfx && vfxCtx) {
+      vfx.width = width;
+      vfx.height = height;
+      vfxCtx.clearRect(0, 0, width, height);
+      drawCombatVfx(vfxCtx, combatVfxCue, width, height, now);
     }
     combatLoop = requestAnimationFrame(tick);
   };
@@ -1307,10 +1338,63 @@ function creditVictory(foe: Fighter, firstClear: boolean): void {
 function stopCombatPlayback(): void {
   if (combatStrikeTimer) window.clearTimeout(combatStrikeTimer);
   combatStrikeTimer = null;
+  combatPhaseTimers.forEach((id) => window.clearTimeout(id));
+  combatPhaseTimers = [];
+  combatVfxCue = null;
+}
+
+function setCombatPhase(phase: typeof combatTrigger): void {
+  combatTrigger = phase;
+  const arena = app!.querySelector<HTMLElement>('.combat-arena');
+  if (arena) arena.dataset.combatPhase = phase;
+  app!.querySelectorAll<HTMLElement>('.fighter.striking').forEach((el) => {
+    el.classList.remove('phase-windup', 'phase-leap', 'phase-impact', 'phase-return');
+    if (phase !== 'idle') el.classList.add(`phase-${phase}`);
+  });
+}
+
+function applyImpactFrame(round: CombatRound): void {
+  setCombatPhase('impact');
+  const defender = round.actor === 'left' ? 'right' : 'left';
+  const foeEl = app!.querySelector<HTMLElement>(`.fighter.${defender}`);
+  app!.querySelectorAll('.dmg-pop').forEach((el) => el.remove());
+  (round.popups ?? []).forEach((popup, index) => {
+    const host = app!.querySelector<HTMLElement>(`.fighter.${popup.side}`);
+    if (!host) return;
+    const pop = document.createElement('div');
+    pop.className = `dmg-pop tone-${popup.tone}`;
+    pop.style.top = `${8 + index * 18}px`;
+    pop.innerHTML = popup.tone === 'crit' && popup.text === '會心' ? '<b class="crit-badge">會心</b>' : popup.text;
+    host.prepend(pop);
+  });
+  if (foeEl) {
+    foeEl.classList.add('recoil');
+    const body = foeEl.querySelector('.living-fighter');
+    body?.classList.remove('pose-idle', 'pose-attack');
+    body?.classList.add('pose-hit');
+  }
+  (['left', 'right'] as const).forEach((side) => {
+    const fighter = side === 'left' ? (state.lastCombat?.left ?? player()) : (state.lastCombat?.right ?? currentFoe);
+    const hp = combatHp(side, true);
+    const bar = app!.querySelector<HTMLElement>(`.hud-side.${side} .gauge.hp`);
+    const fill = bar?.querySelector('i');
+    const label = bar?.querySelector('span');
+    if (fill) fill.style.width = `${Math.max(0, (hp / fighter.stats.hp) * 100)}%`;
+    if (label) label.textContent = `${hp}/${fighter.stats.hp}`;
+    const pills = app!.querySelector(`.hud-side.${side} .status-pills`);
+    if (pills) pills.outerHTML = statusPillsHtml(side === 'left' ? (round.leftStatuses ?? []) as Array<{ id: StatusId; turns: number }> : (round.rightStatuses ?? []) as Array<{ id: StatusId; turns: number }>, side);
+  });
+  bindStatusPills();
+  playImpactSfx(
+    { id: round.skillId, name: round.skillName },
+    { crit: round.crit, hit: round.damage > 0 },
+  );
+  if (round.damage <= 0) playCombatVoice({ dodge: true });
 }
 
 function finishCombat(foe: Fighter, result: NonNullable<GameState['lastCombat']>): void {
   combatTrigger = 'idle';
+  combatVfxCue = null;
   liveRound = result.rounds.length;
   if (result.winner === 'left') {
     const firstClear = Boolean(foe.chapterId) && !state.campaignCleared.includes(foe.id);
@@ -1324,32 +1408,78 @@ function finishCombat(foe: Fighter, result: NonNullable<GameState['lastCombat']>
 
 function playCombatStep(foe: Fighter, result: NonNullable<GameState['lastCombat']>): void {
   if (state.screen !== 'combat' || victoryOpen) return;
+  combatPhaseTimers.forEach((id) => window.clearTimeout(id));
+  combatPhaseTimers = [];
   liveRound += 1;
   const round = result.rounds[liveRound - 1];
   if (round) {
-    combatTrigger = 'dash';
-    playSkillCast({ id: round.skillId, name: round.skillName }, { crit: round.crit, hit: round.damage > 0 });
+    combatTrigger = 'windup';
+    combatActionStartedAt = performance.now();
+    combatVfxCue = {
+      family: resolveCombatVfxFamily({ id: round.skillId, name: round.skillName }),
+      actor: round.actor,
+      startedAt: combatActionStartedAt,
+      crit: round.crit,
+      hit: round.damage > 0,
+      skillName: round.skillName,
+      applied: round.applied,
+    };
+    const actorFighter = round.actor === 'left' ? (result.left ?? player()) : (result.right ?? foe);
+    playCombatVoice({
+      skillId: round.skillId,
+      skillName: round.skillName,
+      basic: !round.skillId || round.skillName === '普通攻擊',
+      gender: fighterGender(actorFighter.appearance),
+    });
   }
   render();
-  if (liveRound >= result.rounds.length) {
-    combatStrikeTimer = window.setTimeout(() => finishCombat(foe, result), 980);
+  if (!round) {
+    finishCombat(foe, result);
     return;
   }
-  combatStrikeTimer = window.setTimeout(() => playCombatStep(foe, result), 920);
+  combatPhaseTimers.push(window.setTimeout(() => setCombatPhase('leap'), PHASE_LEAP_MS));
+  combatPhaseTimers.push(window.setTimeout(() => {
+    if (state.screen !== 'combat' || victoryOpen) return;
+    applyImpactFrame(round);
+  }, PHASE_IMPACT_MS));
+  combatPhaseTimers.push(window.setTimeout(() => {
+    if (state.screen !== 'combat' || victoryOpen) return;
+    setCombatPhase('return');
+  }, PHASE_RETURN_MS));
+  const done = () => {
+    if (liveRound >= result.rounds.length) finishCombat(foe, result);
+    else playCombatStep(foe, result);
+  };
+  combatStrikeTimer = window.setTimeout(done, ACTION_MS);
 }
 
 function startFight(foe: Fighter): void {
   currentFoe = foe;
   combatTrigger = 'idle';
+  combatVfxCue = null;
   previewFoe = null;
   victoryOpen = false;
-  const result = simulateCombat(player(), foe, `fight-${Date.now()}`);
+  const self = player();
+  const result = simulateCombat(self, foe, `fight-${Date.now()}`);
   state = { ...state, lastCombat: result, screen: 'combat' };
   liveRound = 0;
   persist();
   stopCombatPlayback();
+  preloadFightVoices(self.build, foe.build);
   render();
   combatStrikeTimer = window.setTimeout(() => playCombatStep(foe, result), 780);
+}
+
+function bindStatusPills(): void {
+  app!.querySelectorAll<HTMLElement>('[data-status-pill]').forEach((el) => {
+    el.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const id = el.dataset.statusPill as StatusId;
+      const side = el.dataset.statusSide === 'right' ? 'right' : 'left';
+      statusInspect = statusInspect?.id === id && statusInspect.side === side ? null : { side, id };
+      render();
+    });
+  });
 }
 
 function bind(): void {
@@ -1365,6 +1495,7 @@ function bind(): void {
     toggleAudio();
     render();
   });
+  bindStatusPills();
   app!.querySelector('[data-act="studio"]')?.addEventListener('click', () => {
     studioTab = state.created ? 'gear' : 'looks';
     studioDraft = {
@@ -1909,5 +2040,4 @@ bindAudioUnlock();
 render();
 
 void combatTimer;
-void unmountSkillVfx;
 void MASTERS;

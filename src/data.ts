@@ -2,6 +2,7 @@ import type { AppearanceId, Fighter, GearItem, GearSlot, MeridianId, OwnedSkill,
 import { APPEARANCE_ORDER, STORY_CHAPTERS, appearanceForOpponent, chapterBackground, diversifyAppearance, paletteForChapter, visualForStage } from './story';
 import { meridianBonus, sectBonus } from './systems';
 import skillManifest from './data/skill-manifest.json';
+import { skillEffectSummary } from './status';
 
 export { APPEARANCE_ORDER };
 
@@ -111,6 +112,12 @@ export const SKILL_CATALOG: SkillDef[] = skillManifest.icons.map((icon, index) =
   desc: `${icon.label}，傳統水墨武學。`,
   icon: `./assets/skills/${icon.file}`,
 }));
+
+SKILL_CATALOG.forEach((skill) => {
+  skill.desc = `${skill.name}。${skillEffectSummary(skill)}`;
+});
+
+
 
 export const SKILL_ICON = Object.fromEntries(SKILL_CATALOG.map((skill) => [skill.id, skill.icon]));
 

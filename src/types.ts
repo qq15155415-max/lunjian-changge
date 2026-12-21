@@ -101,6 +101,19 @@ export interface Fighter {
   portraitId?: string;
 }
 
+export type CombatPopupTone = 'damage' | 'crit' | 'combo' | 'dodge' | 'counter' | 'lifesteal' | 'bleed' | 'poison' | 'heal' | 'status' | 'immune';
+
+export interface CombatPopup {
+  side: 'left' | 'right';
+  text: string;
+  tone: CombatPopupTone;
+}
+
+export interface CombatStatusSnapshot {
+  id: string;
+  turns: number;
+}
+
 export interface CombatRound {
   round: number;
   actor: 'left' | 'right';
@@ -110,6 +123,21 @@ export interface CombatRound {
   crit: boolean;
   combo: boolean;
   text: string;
+  dodge?: boolean;
+  counter?: boolean;
+  lifesteal?: number;
+  sealed?: boolean;
+  applied?: string[];
+  immune?: string[];
+  leftHp?: number;
+  rightHp?: number;
+  leftMp?: number;
+  rightMp?: number;
+  leftQi?: number;
+  rightQi?: number;
+  leftStatuses?: CombatStatusSnapshot[];
+  rightStatuses?: CombatStatusSnapshot[];
+  popups?: CombatPopup[];
 }
 
 export interface SkillDamageRow {
