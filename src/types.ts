@@ -140,6 +140,8 @@ export interface CombatRound {
   leftStatuses?: CombatStatusSnapshot[];
   rightStatuses?: CombatStatusSnapshot[];
   popups?: CombatPopup[];
+  passive?: 'neigong' | 'qinggong';
+  buffLabel?: string;
 }
 
 export interface SkillDamageRow {

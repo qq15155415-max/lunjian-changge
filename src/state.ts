@@ -1,9 +1,11 @@
 import { createMasters, defaultBuild, defaultLibrary } from './data';
+import { BUILD_SIZE, normalizeBuild } from './deck';
 import { emptyMeridians, starterPack, todayKey } from './systems';
 import { migrateAppearance } from './story';
 import type { AppearanceId, GameState, GearItem, OwnedSkill } from './types';
 
-const KEY = 'lunjian-changge-v3';
+const KEY = 'lunjian-changge-v16';
+const LEGACY_KEYS = ['lunjian-changge-v3', 'lunjian-changge-v15'];
 
 function migrateGear(item: GearItem): GearItem {
   return { ...item, enhance: item.enhance ?? 0 };
@@ -32,7 +34,7 @@ export function createInitialState(): GameState {
     atkBonus: 0,
     powerBonus: 0,
     skillPowerBonus: 0,
-    realmExp: 40,
+    realmExp: 0,
     gear: {},
     bag: [],
     pack: starterPack(),
@@ -64,25 +66,20 @@ export function loadState(): GameState {
     const parsed = JSON.parse(raw) as GameState;
     const fresh = createInitialState();
     const customs = (parsed.library ?? []).filter((skill) => skill.custom);
+    const extras = (parsed.library ?? []).filter((skill) => !fresh.library.some((item) => item.id === skill.id) && !skill.custom);
     const library = [
       ...customs,
       ...fresh.library.map((skill) => {
         const old = parsed.library?.find((item) => item.id === skill.id);
         return old ? { ...skill, level: old.level ?? skill.level } : skill;
       }),
+      ...extras,
     ];
-    const sourceBuild = parsed.build?.length === 9 ? parsed.build : fresh.build;
-    const used = new Set<string>();
-    const build = sourceBuild.map((skill) => {
-      const found = library.find((item) => item.id === skill.id) ?? library.find((item) => !used.has(item.icon)) ?? fresh.build[0];
-      if (used.has(found.icon)) {
-        const replacement = library.find((item) => !used.has(item.icon)) ?? found;
-        used.add(replacement.icon);
-        return { ...replacement };
-      }
-      used.add(found.icon);
+    const sourceBuild = parsed.build?.length ? parsed.build : fresh.build;
+    const build = normalizeBuild(sourceBuild.map((skill) => {
+      const found = library.find((item) => item.id === skill.id) ?? skill;
       return { ...found, level: skill.level ?? found.level };
-    });
+    }), library);
     const gear = Object.fromEntries(
       Object.entries(parsed.gear ?? {}).map(([slot, item]) => [slot, item ? migrateGear(item) : item]),
     ) as GameState['gear'];
@@ -92,7 +89,7 @@ export function loadState(): GameState {
       appearance: migrateAppearance(parsed.appearance),
       hue: 'origin',
       library,
-      build: build.length === 9 ? build : fresh.build,
+      build: build.length === BUILD_SIZE ? build : fresh.build,
       ingots: parsed.ingots ?? fresh.ingots,
       duelPoints: parsed.duelPoints ?? fresh.duelPoints,
       inventory: parsed.inventory ?? [],
@@ -125,6 +122,13 @@ export function saveState(state: GameState): void {
   const persist = { ...state, screen: state.created ? ('town' as const) : ('studio' as const) };
   localStorage.setItem(KEY, JSON.stringify(persist));
 }
+
+export function resetSave(): void {
+  localStorage.removeItem(KEY);
+  LEGACY_KEYS.forEach((key) => localStorage.removeItem(key));
+}
+
+export const SAVE_KEY = KEY;
 
 export function setAppearance(state: GameState, appearance: AppearanceId): GameState {
   return { ...state, appearance };
