@@ -36,13 +36,48 @@ import {
   slashPaletteFor,
 } from './combatChoreo';
 import { moveBannerLabel } from './data/subMoves';
-import { formationMatchup } from './formations';
+import { FORMATION_LIST, formationActiveBonus, formationMatchup } from './formations';
+import { WULIN_SYSTEMS } from './data/wulinDatabase';
+import {
+  LAUNCH_CODES,
+  POWER_MILESTONES,
+  REALM_MILESTONES,
+  SIGN_REWARDS,
+  TRIAL_CHESTS,
+  TRIAL_TASKS,
+  buyHalfPriceBun,
+  bumpLaunchCounter,
+  canClaimSign,
+  claimFirstLogin,
+  claimLunjianReward,
+  claimPowerMilestone,
+  claimRealmMilestone,
+  claimSignIn,
+  claimSparReward,
+  claimTrialChest,
+  claimTrialTask,
+  ensureLaunchState,
+  exchangePullReward,
+  freeTenPull,
+  goldChoices,
+  importOpponentCode,
+  launchDay,
+  launchPhase,
+  purpleChoices,
+  redChoices,
+  redeemLaunchCode,
+  taskProgress,
+  trialPoints,
+  unclaimedLaunchCount,
+} from './launchEvents';
 import { livingFighterHtml, setLivingFighterActionPose } from './components/LivingFighter';
 import {
   actionPoseForPhase,
   combatPoseStyle,
   preloadFighterPoseImages,
 } from './data/fighterPoses';
+import { allSpriteSheetUrls, preloadSpriteSheets } from './data/fighterSprites';
+import { bindPaintedCombatSprites, tickPaintedCombatSprites } from './spriteSheetAnimator';
 import { drawCombatVfx, preloadCombatVfxTextures, type CombatVfxCue } from './combatCanvasVfx';
 import {
   CLASSIC_SECTS,
@@ -115,6 +150,11 @@ let packPick: PackKind | null = null;
 let selectedSectFull = '華山派';
 let itemInspect: { type: 'pack'; kind: PackKind } | { type: 'gear'; slot: GearSlot; bagId?: string } | null = null;
 let packFilter: 'all' | 'consumable' | 'material' | 'gear' = 'all';
+let libraryRarity: 'all' | 'white' | 'green' | 'blue' | 'purple' | 'gold' | 'red' | 'mythic' = 'all';
+let launchOpen = false;
+let launchTab: 'sign' | 'trial' | 'power' | 'lunjian' | 'cangjing' | 'gather' = 'sign';
+let launchNotice = '';
+let launchChoice = '';
 let bagNotice = '';
 
 let townHeroes = pickTownHeroes(masters);
@@ -322,8 +362,139 @@ function townView(): string {
           </button>
         `).join('')}
         <canvas class="town-fx town-fx-front" data-town-fx-front></canvas>
+        <button class="launch-banner" data-act="open-launch" type="button">
+          <b>開服慶典</b>
+          <span>開服慶典・江湖告示牌</span>
+          ${unclaimedLaunchCount(state) ? `<i class="launch-dot">${unclaimedLaunchCount(state)}</i>` : ''}
+        </button>
       </div>
+      ${launchOpen ? launchFestivalHtml() : ''}
     </section>
+  `;
+}
+
+function launchFestivalHtml(): string {
+  const ready = ensureLaunchState(state);
+  const launch = ready.launch;
+  const day = launch ? launchDay(launch) : 1;
+  const phase = launch ? launchPhase(launch) : 'active';
+  const tabs: Array<[typeof launchTab, string]> = [
+    ['sign', '七日簽到'],
+    ['trial', '七日試煉'],
+    ['power', '戰力閱歷'],
+    ['lunjian', '論劍大會'],
+    ['cangjing', '藏經閣'],
+    ['gather', '俠客集結'],
+  ];
+  return `
+    <div class="launch-modal" data-launch-modal>
+      <div class="launch-panel">
+        <div class="launch-head">
+          <strong>開服慶典</strong>
+          <small>第 ${day} 日 · ${phase === 'active' ? '七日主活動' : phase === 'grace' ? '領獎寬限期' : '已結束'} · 可領 ${unclaimedLaunchCount(ready)}</small>
+          <button class="ghost" data-act="close-launch">關閉</button>
+        </div>
+        <div class="launch-tabs">
+          ${tabs.map(([id, label]) => `<button class="${launchTab === id ? 'primary' : 'ghost'}" data-launch-tab="${id}">${label}</button>`).join('')}
+        </div>
+        ${launchNotice ? `<p class="launch-notice">${launchNotice}</p>` : ''}
+        <div class="launch-body">${launchTabBody(ready)}</div>
+      </div>
+    </div>
+  `;
+}
+
+function launchTabBody(ready: typeof state): string {
+  const launch = ready.launch;
+  if (!launch) return '<p class="muted">建立角色後開啟開服慶典。</p>';
+  if (launchTab === 'sign') {
+    return SIGN_REWARDS.map((row) => `
+      <div class="launch-card">
+        <b>第 ${row.day} 日 · ${row.title}</b>
+        <span>${row.note} · 元寶 ${row.ingots}</span>
+        ${row.day === 1 || row.day === 6 || row.day === 7 ? `<select data-launch-choice="${row.day}">${(row.day === 1 ? purpleChoices() : row.day === 6 ? goldChoices() : redChoices()).map((skill) => `<option value="${skill.id}" ${launchChoice === skill.id ? 'selected' : ''}>${skill.name}</option>`).join('')}</select>` : ''}
+        <button class="primary" data-claim-sign="${row.day}" ${canClaimSign(ready, row.day) ? '' : 'disabled'}>${launch.signClaimed.includes(row.day) ? '已領' : '領取／補簽'}</button>
+      </div>
+    `).join('');
+  }
+  if (launchTab === 'trial') {
+    const points = trialPoints(launch);
+    return `
+      <p class="muted">試煉積分 ${points} · 第 8～14 日仍可補做。</p>
+      ${TRIAL_TASKS.map((task) => `
+        <div class="launch-card">
+          <b>第 ${task.day} 日 · ${task.name}</b>
+          <span>進度 ${Math.min(task.need, taskProgress(ready, task))}/${task.need} · ${task.points} 分</span>
+          <button class="primary" data-claim-trial="${task.id}" ${launch.trialDone.includes(task.id) ? 'disabled' : ''}>${launch.trialDone.includes(task.id) ? '已領' : '領取'}</button>
+        </div>
+      `).join('')}
+      <div class="launch-card">
+        <b>階段寶箱</b>
+        ${TRIAL_CHESTS.map((chest) => `<button class="ghost" data-claim-chest="${chest.points}" ${launch.trialChests.includes(chest.points) ? 'disabled' : ''}>${chest.points}分</button>`).join('')}
+      </div>
+      <button class="primary" data-act="buy-bun">半價體力包子 · 銀兩 500</button>
+    `;
+  }
+  if (launchTab === 'power') {
+    const power = player().power;
+    return `
+      <p class="muted">當前戰力 ${power} · 閱歷 ${ready.realmExp}</p>
+      ${POWER_MILESTONES.map((row) => `
+        <div class="launch-card">
+          <b>戰力 ${row.power.toLocaleString('zh-Hant')}</b>
+          <span>${row.note} · 元寶 ${row.ingots}</span>
+          <button class="primary" data-claim-power="${row.power}" ${launch.powerClaimed.includes(row.power) ? 'disabled' : ''}>領取</button>
+        </div>
+      `).join('')}
+      ${REALM_MILESTONES.map((row) => `
+        <div class="launch-card">
+          <b>閱歷 ${row.exp}</b>
+          <span>元寶 ${row.ingots}</span>
+          <button class="primary" data-claim-realm="${row.exp}" ${launch.realmClaimed.includes(row.exp) ? 'disabled' : ''}>領取</button>
+        </div>
+      `).join('')}
+    `;
+  }
+  if (launchTab === 'lunjian') {
+    return `
+      <p class="muted">開服期間華山論劍獎勵加倍，押中高倍可領爆冷寶箱。第 7 晚與第 14 晚另有大會賞賜。</p>
+      <button class="primary" data-claim-lunjian="buff">領取論劍雙倍犒賞</button>
+      <button class="ghost" data-claim-lunjian="upset">50倍爆冷寶箱</button>
+      <button class="ghost" data-claim-lunjian="night7">第 7 晚大會</button>
+      <button class="ghost" data-claim-lunjian="night14">第 14 晚總決賽</button>
+      <button class="primary" data-screen="tournament">前往華山論劍</button>
+    `;
+  }
+  if (launchTab === 'cangjing') {
+    return `
+      <p class="muted">開服七日每日免費十連 · 保底 ${launch.pity}/30 · 積分 ${launch.pullPoints}</p>
+      <button class="primary" data-act="free-pull">每日免費十連</button>
+      <div class="launch-card">
+        <b>積分兌換</b>
+        <button class="ghost" data-exchange="gold">金色武學 · 25</button>
+        <button class="ghost" data-exchange="red">紅色武學 · 40</button>
+        <select data-formation-pick>${FORMATION_LIST.map((item) => `<option value="${item.name}">${item.name}</option>`).join('')}</select>
+        <button class="ghost" data-exchange="formation">陣法書 · 20</button>
+      </div>
+    `;
+  }
+  return `
+    <p class="muted">可測試禮包碼：${Object.keys(LAUNCH_CODES).join('、')}</p>
+    <div class="launch-card">
+      <b>江湖召集令</b>
+      <button class="primary" data-act="first-login" ${launch.firstLoginClaimed ? 'disabled' : ''}>${launch.firstLoginClaimed ? '已領首登禮' : '領取首登禮'}</button>
+    </div>
+    <div class="launch-card">
+      <b>禮包碼</b>
+      <input id="launch-code" maxlength="16" placeholder="輸入 LUNJIAN888" />
+      <button class="primary" data-act="redeem-code">兌換</button>
+    </div>
+    <div class="launch-card">
+      <b>我的對手碼 ${launch.myCode}</b>
+      <input id="opponent-code" maxlength="8" placeholder="匯入 XK-1234" />
+      <button class="ghost" data-act="import-code">匯入對手碼</button>
+      <button class="primary" data-act="claim-spar">領取切磋禮</button>
+    </div>
   `;
 }
 
@@ -345,6 +516,11 @@ function shopPanel(): string {
       ${shopPick === 'pill' ? `<div class="shop-pick">${state.build.map((skill, i) => `<button data-pill="${i}">${skill.name} Lv.${skill.level}</button>`).join('')}</div>` : ''}
     </div>
   `;
+}
+
+function filteredLibrary(): OwnedSkill[] {
+  if (libraryRarity === 'all') return state.library;
+  return state.library.filter((skill) => skill.rarity === libraryRarity);
 }
 
 function libraryView(): string {
@@ -386,9 +562,17 @@ function libraryView(): string {
         <button class="primary" data-act="break150">突破至 150 級</button>
         <button class="primary" data-act="custom">自創功法</button>
       </div>
+      <h3>陣法</h3>
+      <div class="formation-switch" data-formation-switch>
+        ${FORMATION_LIST.map((item) => `<button class="${state.formationId === item.name ? 'primary' : 'ghost'}" data-formation="${item.name}">${item.name}</button>`).join('')}
+      </div>
+      <p class="muted">當前陣法：${state.formationId} ${state.formationLevel}級 · ${formationActiveBonus(state.formationId, state.formationLevel)}</p>
       <h3>武學庫</h3>
-      <div class="skill-grid">
-        ${state.library.map((skill) => skillHtml(skill)).join('')}
+      <div class="pack-tabs library-filters">
+        ${['all', 'white', 'green', 'blue', 'purple', 'gold', 'red', 'mythic'].map((rarity) => `<button class="${libraryRarity === rarity ? 'on' : ''}" data-library-rarity="${rarity}">${rarity === 'all' ? '全部' : RARITY_META[rarity as keyof typeof RARITY_META].label}</button>`).join('')}
+      </div>
+      <div class="skill-grid" data-library-grid>
+        ${filteredLibrary().map((skill) => skillHtml(skill)).join('')}
       </div>
     </section>
   `;
@@ -751,6 +935,8 @@ function meridiansPanel(): string {
         <span>聚氣 ${p.stats.qi}</span>
         <span>暴擊 ${p.stats.crit}</span>
       </div>
+      <p class="muted">奇針：${String(WULIN_SYSTEMS.meridians.needle_types_total ?? '')} · ${String(WULIN_SYSTEMS.meridians.needle_fusion ?? '')}</p>
+      <p class="muted">經脈穴位：${Array.isArray(WULIN_SYSTEMS.meridians.named_meridians_mentioned) ? (WULIN_SYSTEMS.meridians.named_meridians_mentioned as string[]).join('、') : ''}</p>
     </section>
   `;
 }
@@ -791,6 +977,11 @@ function gearPanel(): string {
         <span>防禦 ${p.stats.def}</span>
       </div>
       <div class="realm-bar"><i style="width:${realm.progress}%"></i><span>閱歷 ${state.realmExp} / ${realm.next}</span></div>
+      <div class="late-ref">
+        <h3>化宗 ${WULIN_SYSTEMS.huazong.realms} 階</h3>
+        <p class="muted">${WULIN_SYSTEMS.huazong.unlock}</p>
+        <div class="sect-arts">${WULIN_SYSTEMS.huazong.realm_stats.map((row) => `<span class="sect-art"><b>${row[0]}</b>${row[1]} ${row[2]} · ${row[3]} ${row[4]}</span>`).join('')}</div>
+      </div>
     </section>
   `;
 }
@@ -897,6 +1088,7 @@ function backpackView(): string {
       </div>
       ${bagNotice ? `<div class="pack-toast" data-view="pack-toast">${bagNotice}</div>` : ''}
       <p class="muted currency-line">${currencyBadge('silver', state.silver)} · 玄鐵 ${packCount(state, 'iron')} · 點選格子查看詳情。</p>
+      <p class="muted">熔煉：${Array.isArray(WULIN_SYSTEMS.equipment.notes) ? (WULIN_SYSTEMS.equipment.notes as string[]).find((note) => note.includes('熔煉')) ?? '' : ''} 八卦：裝備可變卦淬煉，湊齊四象啟動組合。</p>
       ${showConsumable ? `<h3>寶箱與道具</h3>
       <div class="inv-grid">
         ${consumables.map((item) => `
@@ -944,7 +1136,7 @@ function sectView(): string {
   const joinedHere = state.sectJoined && state.playerSect === preview.full;
   return `
     <section class="panel" data-view="sects">
-      ${panelHead('十二大門派', '派')}
+      ${panelHead('十六大門派', '派')}
       <div class="sect-showcase" style="background-image:linear-gradient(90deg, rgba(18,12,9,0.82), rgba(18,12,9,0.28) 46%, rgba(18,12,9,0.72)), url('${preview.backdrop}')">
         <div class="sect-showcase-copy">
           <strong>${preview.name}</strong>
@@ -955,6 +1147,11 @@ function sectView(): string {
         <div class="sect-showcase-skills">
           ${preview.skills.map((src, i) => `<figure><img src="${src}" alt="${preview.skillNames[i]}" /><figcaption>${preview.skillNames[i]}</figcaption></figure>`).join('')}
         </div>
+      </div>
+      <p class="muted">${preview.description ?? preview.motto}</p>
+      <p class="muted">兵器傾向：${preview.specialty} · 鎮派絕學：${preview.ultimate ?? preview.skillNames[1] ?? ''}</p>
+      <div class="sect-arts" data-sect-arts="${preview.name}">
+        ${(preview.martialArts ?? []).map((art) => `<span class="sect-art"><b>${art.tier}</b>${art.name}</span>`).join('')}
       </div>
       <div class="sect-strip">
         ${CLASSIC_SECTS.map((sect) => `
@@ -1202,6 +1399,7 @@ function render(): void {
   if (state.screen === 'campaign') body = campaignView();
   if (state.screen === 'backpack') body = backpackView();
   if (state.screen === 'sect') body = sectView();
+  if (state.created) state = ensureLaunchState(state);
   const combatScreen = state.screen === 'combat' && !victoryOpen;
   app!.innerHTML = `<div class="shell ${combatScreen ? 'combat-shell' : ''}">${combatScreen ? '' : topbar()}${body}${combatScreen ? '' : nav()}${modalHtml()}</div>`;
   bind();
@@ -1361,6 +1559,8 @@ function startCombatLoop(): void {
     APPEARANCES[left.appearance].sprite,
     APPEARANCES[right.appearance].sprite,
   ]);
+  void preloadSpriteSheets(allSpriteSheetUrls());
+  bindPaintedCombatSprites(app!);
   const back = app!.querySelector<HTMLCanvasElement>('[data-combat-fx-back]');
   const front = app!.querySelector<HTMLCanvasElement>('[data-combat-fx-front]');
   const vfx = app!.querySelector<HTMLCanvasElement>('[data-combat-vfx]');
@@ -1405,6 +1605,20 @@ function startCombatLoop(): void {
       const drawNow = freeze ? combatActionStartedAt + (freeze === 'channel' ? 520 : freeze === 'melee' ? 300 : 360) : now;
       drawCombatVfx(vfxCtx, combatVfxCue, width, height, drawNow);
     }
+    const freeze = stage?.dataset.freeze ?? '';
+    const lastRound = currentCombatRound();
+    const channel = Boolean(lastRound && isChannelCast(roundSkill(lastRound)));
+    const drawNow = freeze ? combatActionStartedAt + (freeze === 'channel' ? 520 : freeze === 'melee' ? 420 : 360) : now;
+    const elapsedMs = combatActionStartedAt ? Math.max(0, drawNow - combatActionStartedAt) : 0;
+    const acting = Boolean(lastRound) && combatTrigger !== 'idle';
+    tickPaintedCombatSprites(app!, {
+      now,
+      elapsedMs,
+      actor: acting && lastRound ? lastRound.actor : null,
+      kind: !acting ? 'idle' : channel ? 'cast' : 'melee',
+      hold: Boolean(acting && lastRound?.combo && !channel),
+      freeze: Boolean(freeze),
+    });
     combatLoop = requestAnimationFrame(tick);
   };
   combatLoop = requestAnimationFrame(tick);
@@ -1429,6 +1643,7 @@ function creditVictory(foe: Fighter, firstClear: boolean): void {
   }
   state = addPackItem(state, firstClear ? 'chest_copper' : 'iron', firstClear ? 1 : 1);
   if (firstClear && foe.highTier) state = addPackItem(state, 'chest_silver', 1);
+  state = bumpLaunchCounter(state, 'stages');
   lastReward = { ingots, silver, exp, drop: firstClear ? drop.name : '銅寶箱' };
 }
 
@@ -1593,6 +1808,9 @@ function playCombatStep(foe: Fighter, result: NonNullable<GameState['lastCombat'
 }
 
 function startFight(foe: Fighter): void {
+  state = bumpLaunchCounter(state, 'fights');
+  if (state.launch?.importedCode) state = bumpLaunchCounter(state, 'sparWins');
+  if (state.launch) state = { ...state, launch: { ...state.launch, sparWins: state.launch.counters.sparWins ?? state.launch.sparWins } };
   currentFoe = foe;
   combatTrigger = 'idle';
   combatVfxCue = null;
@@ -1611,6 +1829,7 @@ function startFight(foe: Fighter): void {
     APPEARANCES[self.appearance].sprite,
     APPEARANCES[foe.appearance].sprite,
   ]);
+  void preloadSpriteSheets(allSpriteSheetUrls());
   render();
   combatStrikeTimer = window.setTimeout(() => playCombatStep(foe, result), 780);
 }
@@ -1838,6 +2057,7 @@ function bind(): void {
       const side = el.dataset.bet as 'left' | 'right';
       if (state.ingots < chip) return;
       state.ingots -= chip;
+      state = bumpLaunchCounter(state, 'bets');
       state.pendingBet = {
         matchId: betMatch.id,
         side,
@@ -1855,6 +2075,7 @@ function bind(): void {
     if (won) {
       state.ingots += Math.round(state.pendingBet.amount * state.pendingBet.odds);
       state.duelPoints += 12;
+      state = bumpLaunchCounter(state, 'betWins');
     }
     state.pendingBet = null;
     state.lastCombat = result;
@@ -1868,6 +2089,74 @@ function bind(): void {
     betMatch = makeMatch(a, b);
     render();
   });
+  app!.querySelector('[data-act="open-launch"]')?.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    launchOpen = true;
+    launchNotice = '';
+    render();
+  });
+  app!.querySelector('[data-act="close-launch"]')?.addEventListener('click', () => {
+    launchOpen = false;
+    render();
+  });
+  app!.querySelectorAll<HTMLElement>('[data-launch-tab]').forEach((el) => {
+    el.addEventListener('click', () => {
+      launchTab = (el.dataset.launchTab as typeof launchTab) || 'sign';
+      render();
+    });
+  });
+  app!.querySelectorAll<HTMLSelectElement>('[data-launch-choice]').forEach((el) => {
+    el.addEventListener('change', () => {
+      launchChoice = el.value;
+    });
+  });
+  const applyLaunch = (result: { state: typeof state; message: string }) => {
+    state = result.state;
+    launchNotice = result.message;
+    persist();
+    render();
+  };
+  app!.querySelectorAll<HTMLElement>('[data-claim-sign]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const day = Number(el.dataset.claimSign);
+      const select = app!.querySelector<HTMLSelectElement>(`[data-launch-choice="${day}"]`);
+      applyLaunch(claimSignIn(state, day, select?.value || launchChoice));
+    });
+  });
+  app!.querySelectorAll<HTMLElement>('[data-claim-trial]').forEach((el) => {
+    el.addEventListener('click', () => applyLaunch(claimTrialTask(state, el.dataset.claimTrial || '')));
+  });
+  app!.querySelectorAll<HTMLElement>('[data-claim-chest]').forEach((el) => {
+    el.addEventListener('click', () => applyLaunch(claimTrialChest(state, Number(el.dataset.claimChest))));
+  });
+  app!.querySelector('[data-act="buy-bun"]')?.addEventListener('click', () => applyLaunch(buyHalfPriceBun(state)));
+  app!.querySelectorAll<HTMLElement>('[data-claim-power]').forEach((el) => {
+    el.addEventListener('click', () => applyLaunch(claimPowerMilestone(state, Number(el.dataset.claimPower), launchChoice)));
+  });
+  app!.querySelectorAll<HTMLElement>('[data-claim-realm]').forEach((el) => {
+    el.addEventListener('click', () => applyLaunch(claimRealmMilestone(state, Number(el.dataset.claimRealm))));
+  });
+  app!.querySelectorAll<HTMLElement>('[data-claim-lunjian]').forEach((el) => {
+    el.addEventListener('click', () => applyLaunch(claimLunjianReward(state, el.dataset.claimLunjian || '')));
+  });
+  app!.querySelector('[data-act="free-pull"]')?.addEventListener('click', () => applyLaunch(freeTenPull(state)));
+  app!.querySelectorAll<HTMLElement>('[data-exchange]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const kind = (el.dataset.exchange as 'gold' | 'red' | 'formation') || 'gold';
+      const formation = app!.querySelector<HTMLSelectElement>('[data-formation-pick]')?.value || state.formationId;
+      applyLaunch(exchangePullReward(state, kind, kind === 'formation' ? formation : launchChoice));
+    });
+  });
+  app!.querySelector('[data-act="first-login"]')?.addEventListener('click', () => applyLaunch(claimFirstLogin(state)));
+  app!.querySelector('[data-act="redeem-code"]')?.addEventListener('click', () => {
+    const input = app!.querySelector<HTMLInputElement>('#launch-code');
+    applyLaunch(redeemLaunchCode(state, input?.value || ''));
+  });
+  app!.querySelector('[data-act="import-code"]')?.addEventListener('click', () => {
+    const input = app!.querySelector<HTMLInputElement>('#opponent-code');
+    applyLaunch(importOpponentCode(state, input?.value || ''));
+  });
+  app!.querySelector('[data-act="claim-spar"]')?.addEventListener('click', () => applyLaunch(claimSparReward(state)));
   app!.querySelector('[data-act="to-analytics"]')?.addEventListener('click', () => setScreen('analytics'));
   app!.querySelector('[data-act="open-shop"]')?.addEventListener('click', () => {
     drawer = 'shop';
@@ -1930,6 +2219,7 @@ function bind(): void {
       frame: studioDraft.frame,
       screen: 'town',
     };
+    state = ensureLaunchState(state);
     studioTab = 'gear';
     townActors = [];
     persist();
@@ -2017,7 +2307,7 @@ function bind(): void {
   });
   app!.querySelector('[data-act="smelt-all"]')?.addEventListener('click', () => {
     const result = smeltIdleGear(state);
-    state = result.state;
+    state = result.count ? bumpLaunchCounter(result.state, 'smelts', result.count) : result.state;
     bagNotice = result.count
       ? `一鍵熔煉 ${result.count} 件閒置裝備，獲得玄鐵 ×${result.iron}、${currencyBadge('silver', `+${result.silver}`)}`
       : '目前沒有可熔煉的低階閒置裝備';
@@ -2028,6 +2318,19 @@ function bind(): void {
     state = claimIdle(state);
     persist();
     render();
+  });
+  app!.querySelectorAll<HTMLElement>('[data-library-rarity]').forEach((el) => {
+    el.addEventListener('click', () => {
+      libraryRarity = (el.dataset.libraryRarity as typeof libraryRarity) || 'all';
+      render();
+    });
+  });
+  app!.querySelectorAll<HTMLElement>('[data-formation]').forEach((el) => {
+    el.addEventListener('click', () => {
+      state = bumpLaunchCounter({ ...state, formationId: el.dataset.formation || state.formationId }, 'formations');
+      persist();
+      render();
+    });
   });
   app!.querySelectorAll<HTMLElement>('[data-preview-sect]').forEach((el) => {
     el.addEventListener('click', () => {
@@ -2045,7 +2348,7 @@ function bind(): void {
   });
   app!.querySelectorAll<HTMLElement>('[data-sect-quest]').forEach((el) => {
     el.addEventListener('click', () => {
-      state = completeSectQuest(state, el.dataset.sectQuest as SectQuestId);
+      state = bumpLaunchCounter(completeSectQuest(state, el.dataset.sectQuest as SectQuestId), 'sectQuests');
       persist();
       render();
     });
@@ -2084,7 +2387,7 @@ function bind(): void {
   app!.querySelector('[data-item-act="smelt-one"]')?.addEventListener('click', () => {
     if (!itemInspect || itemInspect.type !== 'gear' || !itemInspect.bagId) return;
     const result = smeltIdleGear(state, [itemInspect.bagId]);
-    state = result.state;
+    state = result.count ? bumpLaunchCounter(result.state, 'smelts', result.count) : result.state;
     bagNotice = result.count
       ? `熔煉完成，獲得玄鐵 ×${result.iron}、${currencyBadge('silver', `+${result.silver}`)}`
       : '此裝備不可熔煉';
@@ -2124,7 +2427,7 @@ function bind(): void {
   app!.querySelectorAll<HTMLElement>('[data-enhance]').forEach((el) => {
     el.addEventListener('click', (ev) => {
       ev.stopPropagation();
-      state = enhanceGear(state, el.dataset.enhance as GearSlot);
+      state = bumpLaunchCounter(enhanceGear(state, el.dataset.enhance as GearSlot), 'enhances');
       persist();
       render();
     });

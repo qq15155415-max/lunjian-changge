@@ -1,0 +1,5977 @@
+{
+ "meta": {
+  "title": "《武林英雄傳》（原《鐵血武林》）公開資料庫彙整",
+  "game": {
+   "names": [
+    "武林英雄傳",
+    "武林英雄传",
+    "鐵血武林",
+    "铁血武林"
+   ],
+   "package": "com.hcplay.BloodWuLin.wuxiahk",
+   "developer": "前海弘程遊戲 / hcplay",
+   "official_cn": "https://txwl.hcplay.com.cn",
+   "official_tw": "https://wulin.tecogames.com"
+  },
+  "compiled": "2026-12-21",
+  "integrity_rule": "所有數值與描述均取自列出的公開頁面或使用者實機影片稽核；未公開的原始表以 gaps 標示，不推測。"
+ },
+ "sources": {
+  "baha_wiki_home": "https://wiki2.gamer.com.tw/wiki.php?n=111659",
+  "baha_faq": "https://wiki2.gamer.com.tw/wiki.php?n=111659:FAQ",
+  "baha_drop_list": "https://forum.gamer.com.tw/C.php?bsn=38626&snA=45",
+  "baha_xinshou16": "https://forum.gamer.com.tw/C.php?bsn=38626&snA=10",
+  "tiexue_wiki": "https://wiki2.gamer.com.tw/wiki.php?n=81539",
+  "tiexue_faq": "https://wiki2.gamer.com.tw/wiki.php?n=81539:%E6%96%B0%E6%89%8B%E6%8C%87%E5%8D%97",
+  "official_tw": "https://wulin.tecogames.com",
+  "official_formations": "https://wulin.tecogames.com/archives/1459",
+  "official_kongtong": "https://wulin.tecogames.com/archives/659",
+  "official_shendao": "https://wulin.tecogames.com/archives/677",
+  "official_kunlun": "https://wulin.tecogames.com/archives/891",
+  "official_tangmen": "https://wulin.tecogames.com/archives/1056",
+  "official_huazong": "https://wulin.tecogames.com/archives/939",
+  "official_dianji": "https://wulin.tecogames.com/archives/695",
+  "official_miji": "https://wulin.tecogames.com/archives/1437",
+  "official_wudao": "https://wulin.tecogames.com/archives/1178",
+  "official_zhengba": "https://wulin.tecogames.com/archives/1747",
+  "official_bagua": "https://wulin.tecogames.com/archives/2453",
+  "official_zichuang": "https://wulin.tecogames.com/archives/3093",
+  "official_cn": "https://txwl.hcplay.com.cn",
+  "taptap_xinshou16": "https://www.taptap.cn/moment/21825342930947127",
+  "taptap_fumian": "https://www.taptap.cn/moment/287882426745621156",
+  "taptap_huanei": "https://www.taptap.cn/moment/288012664494359942",
+  "zol_panel": "https://game.zol.com.cn/1073/10737323.html",
+  "zol_jingmai": "https://game.zol.com.cn/1174/11745932.html",
+  "zol_tangmen": "https://game.zol.com.cn/1053/10539255.html",
+  "c7723_xinshou": "https://www.7723.cn/strategy/9825.html",
+  "c7723_jingmai": "https://www.7723.cn/strategy/9829.html",
+  "qooapp_16": "https://news.qoo-app.com/post/256522/idle-games-wulines-now-publishing",
+  "baha_sect_pages": {
+   "少林": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E5%B0%91%E6%9E%97%E9%96%80%E6%B4%BE&ss=111659",
+   "武當": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E6%AD%A6%E7%95%B6%E9%96%80%E6%B4%BE&ss=111659",
+   "峨眉": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E5%B3%A8%E7%9C%89%E9%96%80%E6%B4%BE&ss=111659",
+   "全真": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E5%85%A8%E7%9C%9F%E9%96%80%E6%B4%BE&ss=111659",
+   "丐幫": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E4%B8%90%E5%B9%AB%E9%96%80%E6%B4%BE&ss=111659",
+   "華山": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E8%8F%AF%E5%B1%B1%E9%96%80%E6%B4%BE&ss=111659",
+   "銅人": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E9%8A%85%E4%BA%BA%E9%96%80%E6%B4%BE&ss=111659",
+   "古墓": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E5%8F%A4%E5%A2%93%E9%96%80%E6%B4%BE&ss=111659",
+   "血刀": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E8%A1%80%E5%88%80%E9%96%80%E6%B4%BE&ss=111659",
+   "明教": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E6%98%8E%E6%95%99%E9%96%80%E6%B4%BE&ss=111659",
+   "大理": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E5%A4%A7%E7%90%86%E9%96%80%E6%B4%BE&ss=111659",
+   "逍遙": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E9%80%8D%E9%81%99%E9%96%80%E6%B4%BE&ss=111659"
+  }
+ },
+ "sects": {
+  "current_playable_count": 16,
+  "list_16": [
+   "少林",
+   "武當",
+   "峨眉",
+   "全真",
+   "丐幫",
+   "華山",
+   "銅人",
+   "古墓",
+   "血刀",
+   "明教",
+   "大理",
+   "逍遙",
+   "崆峒",
+   "神刀",
+   "崑崙",
+   "唐門"
+  ],
+  "history": [
+   "早期《鐵血武林》：十大門派",
+   "2020 前後：十二門派（+大理、逍遙）",
+   "2022「十六門派」：+崆峒、神刀、崑崙、唐門"
+  ],
+  "tier_progression": "一階…六階 → 出師；出師後可進 化宗（9境界）與 化宗極境",
+  "note": "巴哈 逍遙 頁面『門派武學』文字寫成『大理以奇門類武學為主』，屬來源文字，照錄。崑崙官方表僅列 15 本門派武學。",
+  "entries": [
+   {
+    "name": "少林",
+    "specialty": "奇門",
+    "description": "少林武學多以修體為主，輔以恢復內功",
+    "ultimate": "金達摩杖法",
+    "era": "十二門派時期已有",
+    "source_url": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E5%B0%91%E6%9E%97%E9%96%80%E6%B4%BE&ss=111659",
+    "martial_art_count": 16,
+    "martial_arts": [
+     {
+      "name": "少林長拳",
+      "tier": "一階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "固防 固定值加防禦",
+      "combo_effect": "需求：少林心法 效果：威力值提高30%",
+      "equipped_effect": "/",
+      "insight_moves": "沖劈 繳械：禁止使用外功"
+     },
+     {
+      "name": "少林棍法",
+      "tier": "一階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "奇心 固定值加奇門",
+      "combo_effect": "需求：少林心法 效果：暴擊率提升50%",
+      "equipped_effect": "/",
+      "insight_moves": "封槍鎖口 固防：固定值加防禦"
+     },
+     {
+      "name": "少林心法",
+      "tier": "一階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "/",
+      "equipped_effect": "少林入門 受攻擊時，幾率最大值回復15%生命",
+      "insight_moves": "法性本空 佛心：受攻擊時，幾率提升防禦和修養"
+     },
+     {
+      "name": "羅漢拳",
+      "tier": "二階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "需求：韋陀棍法 效果：威力值提高55%",
+      "equipped_effect": "/",
+      "insight_moves": "七星走步 破綻：受到傷害加深"
+     },
+     {
+      "name": "韋陀棍法",
+      "tier": "二階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "無力 固定值減攻擊",
+      "combo_effect": "需求：羅漢拳 效果：該武學暴擊率提升100%",
+      "equipped_effect": "/",
+      "insight_moves": "靈山禮佛 繳械：禁止使用外功"
+     },
+     {
+      "name": "少林身法",
+      "tier": "二階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 集氣速度增加",
+      "combo_effect": "需求：韋陀心經 效果：受到傷害降低25%",
+      "equipped_effect": "/",
+      "insight_moves": "玉佩瓊琚 少林：提高防禦、修養"
+     },
+     {
+      "name": "韋陀心經",
+      "tier": "二階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "需求：羅漢拳、韋陀棍法、少林身法 效果：連擊率提高25%",
+      "equipped_effect": "少林進階 受攻擊時，幾率最大值回復25%生命",
+      "insight_moves": "未來際 佛心：受攻擊時，幾率提升防禦和修養"
+     },
+     {
+      "name": "伏虎拳",
+      "tier": "三階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "虛弱 百分比減攻擊",
+      "combo_effect": "需求：無相劫指 效果：散去敵方聚氣值2070",
+      "equipped_effect": "/",
+      "insight_moves": "關公理須 殺氣：集氣條減少 十字披紅 封穴：集氣停止"
+     },
+     {
+      "name": "普渡杖法",
+      "tier": "三階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "內傷 武學消耗內力的同時扣血",
+      "combo_effect": "需求：虯龍鞭法 效果：連擊率提升20%",
+      "equipped_effect": "/",
+      "insight_moves": "胡僧托缽 無力：固定值減攻擊 慈航普度 治療：單次回血"
+     },
+     {
+      "name": "如來千葉掌",
+      "tier": "四階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高命 本武學命中率提高",
+      "combo_effect": "需求：逍遙折梅手 效果：反彈10%傷害",
+      "equipped_effect": "/",
+      "insight_moves": "培元固本 會心：百分比加威力 天王托塔 封穴：集氣停止"
+     },
+     {
+      "name": "瘋魔棍法",
+      "tier": "四階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "昂揚 百分比加攻擊",
+      "combo_effect": "需求：八口山銘筆法 效果：連擊率提升25%",
+      "equipped_effect": "/",
+      "insight_moves": "珍珠捲簾 狂暴：暴擊率增加 摘心畫眉 會心：百分比加威力"
+     },
+     {
+      "name": "輕身術",
+      "tier": "四階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 集氣速度增加",
+      "combo_effect": "/",
+      "equipped_effect": "/",
+      "insight_moves": "恩逾慈母 少林：增加防禦、修養 冶葉倡條 集氣：集氣條增加"
+     },
+     {
+      "name": "須彌山神掌",
+      "tier": "五階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "灼燒 百分比降低攻擊和防禦",
+      "combo_effect": "需求：彈指神通 效果：拳掌值增加1200",
+      "equipped_effect": "/",
+      "insight_moves": "南海禮佛 殺氣：集氣條減少 金玉瓦礫 殘廢：固定值減聚氣 夢裡明明 昂揚：百分比加攻擊"
+     },
+     {
+      "name": "伏魔禪杖",
+      "tier": "五階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "殺氣 集氣條減少",
+      "combo_effect": "需求：金剛大力杵 效果：連擊率提升30%",
+      "equipped_effect": "/",
+      "insight_moves": "拈花托葉 虛弱：百分比減攻擊 三盤落地 治療：單次回血 寒離獨步 內傷：武學消耗內力的同時扣血"
+     },
+     {
+      "name": "金達摩杖法",
+      "tier": "六階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "奇客 當前武學造成的奇門傷害增加15%冰封 集氣速度降低",
+      "combo_effect": "需求：易筋經 效果：傷害增加33%",
+      "equipped_effect": "慈心 武學突破至滿級後，奇門攻擊時由12%概率觸發“慈心”效果。 慈心：受到暴擊倍率下降66%，受到連擊倍率下降33%，持續3回合；",
+      "insight_moves": "搶 內傷：武學消耗內力的同時扣血 搗 治療：單次回血 勾 致命：造成的傷害增加 挑 繳械：禁止使用外功"
+     },
+     {
+      "name": "易筋經",
+      "tier": "六階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "易筋 解除所有負面狀態 克敵 造成傷害提升",
+      "combo_effect": "/",
+      "equipped_effect": "少林絕學 1.免疫中毒、拳掌和奇門威力增加25%； 2.被攻擊時，有25%幾率恢復3%最大生命； 3.造成的奇門傷害增加10%；",
+      "insight_moves": "易筋 集氣：集氣條增加 驚神 少林：提高防禦、攻擊 悲天 減傷：受到的攻擊傷害降低 震懾 治療：單次回血"
+     }
+    ]
+   },
+   {
+    "name": "武當",
+    "specialty": "禦劍",
+    "description": "武當武學攻守兼備，內功講究平衡無為",
+    "ultimate": "太極奧義劍",
+    "era": "十二門派時期已有",
+    "source_url": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E6%AD%A6%E7%95%B6%E9%96%80%E6%B4%BE&ss=111659",
+    "martial_art_count": 16,
+    "martial_arts": [
+     {
+      "name": "武當長拳",
+      "tier": "一階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "武攻 受攻擊時幾率提升攻擊",
+      "combo_effect": "需求：武當心法 效果：威力值提高30%",
+      "equipped_effect": "/",
+      "insight_moves": "一擲乾坤 慧心：連擊率增加"
+     },
+     {
+      "name": "武當劍法",
+      "tier": "一階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "武防 受攻擊時幾率提升防禦",
+      "combo_effect": "需求：武當心法 效果：暴擊率提升50%",
+      "equipped_effect": "/",
+      "insight_moves": "並步點劍 狂暴：暴擊率增加"
+     },
+     {
+      "name": "武當心法",
+      "tier": "一階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "/",
+      "equipped_effect": "武當入門 造成的傷害增加7%",
+      "insight_moves": "天末涼風 武修：受攻擊時，幾率提升修養"
+     },
+     {
+      "name": "綿掌",
+      "tier": "二階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "內傷 內傷：武學消耗內力的同時扣血",
+      "combo_effect": "需求：水雲劍法 效果：威力值提高55%",
+      "equipped_effect": "/",
+      "insight_moves": "白鶴沖天 治療：單次回血"
+     },
+     {
+      "name": "水雲劍法",
+      "tier": "二階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "無力 固定值減攻擊",
+      "combo_effect": "需求：綿掌 效果：該武學暴擊率提升100%",
+      "equipped_effect": "/",
+      "insight_moves": "推窗望月 流血：當前百分比+固定值扣血"
+     },
+     {
+      "name": "武當身法",
+      "tier": "二階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 集氣速度增加",
+      "combo_effect": "需求：揉雲心法 效果：受到傷害降低25%",
+      "equipped_effect": "/",
+      "insight_moves": "蜂識鶯猜 固防：固定值加防禦"
+     },
+     {
+      "name": "柔雲心法",
+      "tier": "二階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "需求：綿掌、水雲劍法、武當身法 效果：連擊率提高25%",
+      "equipped_effect": "武當進階 造成的傷害增加15%",
+      "insight_moves": "古雕刻畫 武修：受攻擊時，幾率提升修養"
+     },
+     {
+      "name": "虎門絕戶手",
+      "tier": "三階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "殘廢 固定值減聚氣",
+      "combo_effect": "需求：嵩山掌法 效果：命中率降低15%",
+      "equipped_effect": "/",
+      "insight_moves": "川流不息 繳械：禁止使用外功 野馬分鬃 封穴：集氣停止"
+     },
+     {
+      "name": "百柔劍法",
+      "tier": "三階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "高命 本武學命中率提高",
+      "combo_effect": "需求：點蒼劍法 效果：傷害增加17%",
+      "equipped_effect": "/",
+      "insight_moves": "獅子搖頭 麻痹：減閃避率 風掃梅花 致命：造成的傷害增加"
+     },
+     {
+      "name": "八卦游龍掌",
+      "tier": "四階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "拳心 固定值加拳掌",
+      "combo_effect": "需求：逍遙折梅手 效果：命中率提高20%",
+      "equipped_effect": "/",
+      "insight_moves": "太子下坡 提氣：集氣速度增加 鷂落坪沙 集氣：集氣條增加"
+     },
+     {
+      "name": "神門劍法",
+      "tier": "四階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "劍心 固定值加禦劍",
+      "combo_effect": "需求：追魂連環劍 效果：傷害增加20%",
+      "equipped_effect": "/",
+      "insight_moves": "燕子掠波 繳械：禁止使用外功 黃蜂入洞 殺氣：集氣條減少"
+     },
+     {
+      "name": "躡雲梯",
+      "tier": "四階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 集氣速度增加",
+      "combo_effect": "/",
+      "equipped_effect": "/",
+      "insight_moves": "桑弧蓬矢 武當：百分比增加防禦 斷雁孤鴻 集氣：集氣條增加"
+     },
+     {
+      "name": "太極拳",
+      "tier": "五階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高爆 本武學暴擊率提高",
+      "combo_effect": "需求：落英繽紛掌 效果：禦劍值增加1200",
+      "equipped_effect": "/",
+      "insight_moves": "單鞭 殺氣：集氣條減少 白鶴亮翅 封穴：集氣停止 金雞獨立 內傷：武學消耗內力的同時扣血"
+     },
+     {
+      "name": "太極劍法",
+      "tier": "五階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "破綻 受到傷害加深",
+      "combo_effect": "需求：金光蛇影劍 效果：傷害增加23%",
+      "equipped_effect": "/",
+      "insight_moves": "烏龍擺尾 流血：當前百分比+固定值扣血 三環套月 虛弱：百分比減攻擊 青龍出水 致命：造成的傷害增加"
+     },
+     {
+      "name": "太極奧義劍",
+      "tier": "六階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "集氣 聚氣值增加3300 劍客 當前武學造成的劍法傷害增加15%",
+      "combo_effect": "需求：純陽無極功 效果：傷害增加33%",
+      "equipped_effect": "曆戰 武學突破至滿級後，劍法攻擊有12%概率觸發“曆戰”效果。 曆戰：攻擊提升15%，防禦提升18%，持續3回合。",
+      "insight_moves": "飛星逐月 封穴：集氣停止 蕭郎陌路 繳械：禁止使用外功 軒然霞舉 致命：造成的傷害增加華封三祝 殺氣：集氣條減少"
+     },
+     {
+      "name": "純陽無極功",
+      "tier": "六階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "武當 反彈25%所受傷害 克敵 造成傷害提升",
+      "combo_effect": "/",
+      "equipped_effect": "武當絕學 1.免疫中毒、拳掌和劍法威力增加25%； 2.造成的傷害增加10%，並額外忽略對方12%防禦；",
+      "insight_moves": "力劈華山 集氣：集氣值增加 霸王脫袍 武當：百分比加防禦 蘇秦背劍 減傷：受到傷害減少 滴水穿石 治療：單次回血"
+     }
+    ]
+   },
+   {
+    "name": "峨眉",
+    "specialty": "禦劍",
+    "description": "峨眉武學以多以連擊為主、攻擊較高",
+    "ultimate": "倚天劍法",
+    "era": "十二門派時期已有",
+    "source_url": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E5%B3%A8%E7%9C%89%E9%96%80%E6%B4%BE&ss=111659",
+    "martial_art_count": 16,
+    "martial_arts": [
+     {
+      "name": "佛光普照掌",
+      "tier": "一階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高連 本武學連擊率提高",
+      "combo_effect": "需求：峨眉心法 效果：威力值提高30%",
+      "equipped_effect": "/",
+      "insight_moves": "應供 致命：造成的傷害增加"
+     },
+     {
+      "name": "峨眉劍法",
+      "tier": "一階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "高連 本武學連擊率提高",
+      "combo_effect": "需求：峨眉心法 效果：暴擊率提升50%",
+      "equipped_effect": "/",
+      "insight_moves": "順水推舟 加力：固定值加威力"
+     },
+     {
+      "name": "峨眉心法",
+      "tier": "一階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "/",
+      "equipped_effect": "峨眉入門 劍法連擊率提高7%、暴擊率提高5%",
+      "insight_moves": "披星帶月 聖心：受攻擊時，幾率提升連擊率"
+     },
+     {
+      "name": "穿雲掌",
+      "tier": "二階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "虛弱 百分比減攻擊",
+      "combo_effect": "需求：回風拂柳劍 效果：威力值提高55%",
+      "equipped_effect": "/",
+      "insight_moves": "浩氣清英 內傷：武學消耗內力的同時扣血"
+     },
+     {
+      "name": "回風拂柳劍",
+      "tier": "二階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "流血 當前百分比+固定值扣血",
+      "combo_effect": "需求：穿雲掌 效果：該武學暴擊率提升100%",
+      "equipped_effect": "/",
+      "insight_moves": "翔鶯舞柳 輕功：閃避率增加"
+     },
+     {
+      "name": "峨眉身法",
+      "tier": "二階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 集氣速度增加",
+      "combo_effect": "需求：聖潔心法 效果：受到傷害降低25%",
+      "equipped_effect": "/",
+      "insight_moves": "招風惹草 慧心：連擊率增加"
+     },
+     {
+      "name": "聖潔心法",
+      "tier": "二階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "需求：穿雲掌、回風拂柳劍、峨眉身法 效果：連擊率提高25%",
+      "equipped_effect": "峨眉進階 劍法連擊率提高15%、暴擊率提高10%",
+      "insight_moves": "天花亂墜 聖心：受攻擊時，幾率提升連擊率"
+     },
+     {
+      "name": "金頂峨眉掌",
+      "tier": "三階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高連 本武學連擊率提高",
+      "combo_effect": "需求：摧心掌 效果：扣除對手當前9%內力",
+      "equipped_effect": "/",
+      "insight_moves": "梵心降魔 致命：造成的傷害增加 逆流捧沙 內傷：武學消耗內力的同時扣血"
+     },
+     {
+      "name": "滅劍",
+      "tier": "三階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "灼燒 百分比降低攻擊和防禦",
+      "combo_effect": "需求：點蒼劍法 效果：傷害增加17%",
+      "equipped_effect": "/",
+      "insight_moves": "滅義 流血：當前百分比+固定值扣血 滅情 滅盡：扣除當前9%生命"
+     },
+     {
+      "name": "四象掌",
+      "tier": "四階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高暴 本武學暴擊率提高",
+      "combo_effect": "需求：逍遙折梅手 效果：聚氣值增加2480",
+      "equipped_effect": "/",
+      "insight_moves": "罡風推雲 輕功：閃避率增加 五氣呈祥 提氣：集氣速度增加"
+     },
+     {
+      "name": "絕劍",
+      "tier": "四階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "灼燒 百分比降低攻擊和防禦",
+      "combo_effect": "需求：追魂連環劍 效果：傷害增加20%",
+      "equipped_effect": "/",
+      "insight_moves": "絕情 流血：當前百分比+固定值扣血 絕義 絕情：扣當前11%生命"
+     },
+     {
+      "name": "四象步法",
+      "tier": "四階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 集氣速度增加",
+      "combo_effect": "/",
+      "equipped_effect": "/",
+      "insight_moves": "食日萬錢 峨眉：增加連擊率 枯樹生華 集氣：集氣條增加"
+     },
+     {
+      "name": "截雲九式",
+      "tier": "五階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "內傷 武學消耗內力的同時扣血",
+      "combo_effect": "需求：落英繽紛掌 效果：禦劍值增加1200",
+      "equipped_effect": "/",
+      "insight_moves": "鶴立雞群 殘廢：固定值減聚氣 坐懷不亂 殺氣：集氣條減少 張袂成風 封穴：集氣停止"
+     },
+     {
+      "name": "絕滅神劍",
+      "tier": "五階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "流血 當前百分比+固定值扣血",
+      "combo_effect": "需求：金光蛇影劍 效果：傷害增加23%",
+      "equipped_effect": "/",
+      "insight_moves": "天誅地滅 致命：造成的傷害增加 劍滅八方 慧心：連擊率增加 斷情絕義 殺氣：集氣條減少"
+     },
+     {
+      "name": "倚天劍法",
+      "tier": "六階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "高爆 本武學暴擊率提高 流血 當前百分比+固定值扣血",
+      "combo_effect": "需求：峨眉純陽功 效果：傷害增加33%",
+      "equipped_effect": "破空 武學突破至滿級後，劍法攻擊時有12%概率觸發“破空”效果。 破空：自身造成的傷害臨時提升20%，持續3回合；",
+      "insight_moves": "戎馬倥傯 致命：造成的傷害增加 上行下效 腐骨：當前百分比扣內 安貧樂道 內傷：武學消耗內力的同時扣血 雅俗共賞 蝕體：當前百分比扣血"
+     },
+     {
+      "name": "峨眉純陽功",
+      "tier": "六階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "峨眉 攻擊時幾率附帶內傷 克敵 造成傷害提升",
+      "combo_effect": "/",
+      "equipped_effect": "峨眉絕學 1.免疫冰封、拳掌和劍法威力增加25%； 2..劍法連擊率提高15%，觸發連擊時，傷害額外提高15%；",
+      "insight_moves": "薄日西山 集氣：集氣條增加 牛角掛書 峨眉：增加連擊率 一瀉千里 減傷：受到傷害減少 一手遮天 治療：單次回血"
+     }
+    ]
+   },
+   {
+    "name": "全真",
+    "specialty": "內功",
+    "description": "全真派武學將道學融入武學，攻擊較高",
+    "ultimate": "東方第一劍",
+    "era": "十二門派時期已有",
+    "source_url": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E5%85%A8%E7%9C%9F%E9%96%80%E6%B4%BE&ss=111659",
+    "martial_art_count": 16,
+    "martial_arts": [
+     {
+      "name": "昊天掌",
+      "tier": "一階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "激發 固定值加攻擊",
+      "combo_effect": "需求：全真心法 效果：威力值提高30%",
+      "equipped_effect": "/",
+      "insight_moves": "獨立打虎 致命：造成的傷害增加"
+     },
+     {
+      "name": "全真劍法",
+      "tier": "一階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "殺氣 集氣條減少",
+      "combo_effect": "需求：全真心法 效果：暴擊率提升50%",
+      "equipped_effect": "/",
+      "insight_moves": "張帆舉棹 激發：固定值加攻擊"
+     },
+     {
+      "name": "全真心法",
+      "tier": "一階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "/",
+      "equipped_effect": "全真入門 攻擊時10%幾率回7%生命、劍法暴擊率提高5%",
+      "insight_moves": "支策琚梧 全功：受攻擊時，幾率提升攻擊"
+     },
+     {
+      "name": "太乙拳",
+      "tier": "二階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "固防 固定值加防禦",
+      "combo_effect": "需求：上清劍法 效果：威力值提高55%",
+      "equipped_effect": "/",
+      "insight_moves": "轉身擺蓮 治療：單次回血"
+     },
+     {
+      "name": "上清劍法",
+      "tier": "二階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "高暴 本武學暴擊率提高",
+      "combo_effect": "需求：太乙拳 效果：該武學暴擊率提升100%",
+      "equipped_effect": "/",
+      "insight_moves": "勞燕分飛 致命：造成的傷害增加"
+     },
+     {
+      "name": "全真身法",
+      "tier": "二階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 集氣速度增加",
+      "combo_effect": "需求：北斗正氣 效果：受到傷害降低25%",
+      "equipped_effect": "/",
+      "insight_moves": "觀化庭風 全真：增加攻擊、修養"
+     },
+     {
+      "name": "北斗正氣",
+      "tier": "二階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "需求：太乙拳、上清劍法、全真身法 效果：連擊率提高25%",
+      "equipped_effect": "全真進階 攻擊時10%幾率回15%生命、劍法暴擊率提高10%",
+      "insight_moves": "飛蓬乘風 全功：受攻擊時，幾率提升攻擊"
+     },
+     {
+      "name": "三花絕頂掌",
+      "tier": "三階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "虛弱 百分比減攻擊",
+      "combo_effect": "需求：嵩山掌法 效果：66%幾率使聚氣停止",
+      "equipped_effect": "/",
+      "insight_moves": "芒刺在背 內傷：武學消耗內力的同時扣血 如芒點背 化內：當前百分比+固定值扣內"
+     },
+     {
+      "name": "七星劍法",
+      "tier": "三階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "需求：點蒼劍法 效果：造成的傷害增加17%",
+      "equipped_effect": "/",
+      "insight_moves": "入木三分 七星：固定值加防禦 畫龍點睛 七星：固定值加攻擊"
+     },
+     {
+      "name": "履霜破冰掌",
+      "tier": "四階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高命 本武學命中率提高",
+      "combo_effect": "需求：逍遙折梅手 效果：解除冰封效果",
+      "equipped_effect": "/",
+      "insight_moves": "天寒地凍 破綻：受到傷害加深 雪虐風饕 殺氣：集氣條減少"
+     },
+     {
+      "name": "殊途劍法",
+      "tier": "四階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "流血 當前百分比+固定值扣血",
+      "combo_effect": "需求：追魂連環劍 效果：傷害增加20%",
+      "equipped_effect": "/",
+      "insight_moves": "飛蛾撲火 致命：造成的傷害增加 人劍俱亡 內傷：武學消耗內力的同時扣血"
+     },
+     {
+      "name": "靈雁功",
+      "tier": "四階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 集氣速度增加",
+      "combo_effect": "/",
+      "equipped_effect": "/",
+      "insight_moves": "飆舉電至 全真：增加攻擊、修養抃風儛潤 集氣：集氣條增加"
+     },
+     {
+      "name": "天罡拳",
+      "tier": "五階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高連 本武學連擊率提高",
+      "combo_effect": "需求：落英繽紛掌 效果：禁止使用外功",
+      "equipped_effect": "/",
+      "insight_moves": "雷霆萬鈞 拳心：固定值加拳掌 邯鄲學步 集氣：集氣條增加 千鈞一髮 會心：百分比加威力"
+     },
+     {
+      "name": "重陽劍法",
+      "tier": "五階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "殺氣 集氣條減少",
+      "combo_effect": "需求：金光蛇影劍 效果：傷害增加23%",
+      "equipped_effect": "/",
+      "insight_moves": "風不鳴條 殺氣：集氣條減少 雲樹遙隔 劍心：固定值加禦劍 裂冠毀冕 致命：造成的傷害增加"
+     },
+     {
+      "name": "東方第一劍",
+      "tier": "六階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "內傷 武學消耗內力的同時扣血 劍客 劍客：當前武學造成的劍法傷害增加15%",
+      "combo_effect": "需求：先天功 效果：傷害增加33%",
+      "equipped_effect": "入骨 武學突破至滿級後，劍法攻擊有12%概率觸發“入骨”效果。 入骨：地方給你造成傷害後，敵方自身扣除5.2%當前生命，持續4回合。",
+      "insight_moves": "玄劍無相 昂揚：百分比加攻擊 天地無極 致命：造成的傷害增加無我無劍 封穴：集氣停止 九九歸一 冰封：集氣速度降低"
+     },
+     {
+      "name": "先天功",
+      "tier": "六階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "全真 所受部分傷害由內力代替 克敵 造成傷害提升",
+      "combo_effect": "/",
+      "equipped_effect": "全真絕學 1.免疫流血、拳掌和劍法威力增加25； 2.被攻擊時有33率恢復3最大內力; 3.造成的劍法傷害增加10%。",
+      "insight_moves": "靜養化氣 集氣：集氣條增加 聚性止念 全真：增加攻擊 凝神氣穴 減傷：受到傷害減少 心息相依 治療：單次回血"
+     }
+    ]
+   },
+   {
+    "name": "丐幫",
+    "specialty": "奇門",
+    "description": "丐幫講究打人打穴，多以擊穴控制為主",
+    "ultimate": "打狗棍法",
+    "era": "十二門派時期已有",
+    "source_url": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E4%B8%90%E5%B9%AB%E9%96%80%E6%B4%BE&ss=111659",
+    "martial_art_count": 16,
+    "martial_arts": [
+     {
+      "name": "太祖長拳",
+      "tier": "一階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "固防 固定值加防禦",
+      "combo_effect": "需求：丐幫心法 效果：威力值提高30%",
+      "equipped_effect": "/",
+      "insight_moves": "雙抄封天 殺氣：集氣條減少"
+     },
+     {
+      "name": "太祖棍法",
+      "tier": "一階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "殺氣 集氣條減少",
+      "combo_effect": "需求：丐幫心法 效果：暴擊率提升50%",
+      "equipped_effect": "/",
+      "insight_moves": "一提金 加力：固定值加威力"
+     },
+     {
+      "name": "丐幫心法",
+      "tier": "一階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "/",
+      "equipped_effect": "丐幫入門 攻擊時7%幾率附帶封穴、奇門暴擊率提高5%",
+      "insight_moves": "以水濟水 逍遙：受攻擊時，幾率增加聚氣值"
+     },
+     {
+      "name": "無極手",
+      "tier": "二階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "殘廢 固定值減聚氣",
+      "combo_effect": "需求：驅蛇棍法 效果：威力值提高55%",
+      "equipped_effect": "/",
+      "insight_moves": "金枷玉鎖 無力：固定值減攻擊"
+     },
+     {
+      "name": "驅蛇棍法",
+      "tier": "二階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "高連 本武學連擊率提高",
+      "combo_effect": "需求：無極手 效果：該武學暴擊率提升100%",
+      "equipped_effect": "/",
+      "insight_moves": "山龍攻勢 殺氣：集氣條減少"
+     },
+     {
+      "name": "丐幫身法",
+      "tier": "二階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 集氣速度增加",
+      "combo_effect": "需求：逍遙心法 效果：受到傷害降低25%",
+      "equipped_effect": "/",
+      "insight_moves": "臨淵羡魚 丐幫：提高連擊率、閃避率"
+     },
+     {
+      "name": "逍遙心法",
+      "tier": "二階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "需求：無極手、驅蛇棍法、丐幫身法 效果：連擊率提高25%",
+      "equipped_effect": "丐幫進階 攻擊時15%幾率附帶封穴、奇門暴擊率提高10%",
+      "insight_moves": "得月較先 逍遙：受攻擊時，幾率增加聚氣值"
+     },
+     {
+      "name": "纏絲七式",
+      "tier": "三階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高命 本武學命中率提高",
+      "combo_effect": "需求：摧心掌 效果：聚氣速度降低25%",
+      "equipped_effect": "/",
+      "insight_moves": "七縱七擒 殘廢：固定值減聚氣 龍頭鋸角 封穴：集氣停止"
+     },
+     {
+      "name": "雲遊棍法",
+      "tier": "三階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "輕功 閃避率增加",
+      "combo_effect": "需求：虯龍鞭法 效果：連擊率提高20%",
+      "equipped_effect": "/",
+      "insight_moves": "天外摘星 丐幫：固定值提高聚氣、降低自身防禦 飄然出雲 集氣：集氣條增加"
+     },
+     {
+      "name": "逍遙遊",
+      "tier": "四階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "輕功 閃避率增加",
+      "combo_effect": "需求：逍遙折梅手 效果：威力值降低15%",
+      "equipped_effect": "/",
+      "insight_moves": "沿門托缽 集氣：集氣條增加 見人伸手 輕功：閃避率增加"
+     },
+     {
+      "name": "降妖杖法",
+      "tier": "四階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "殺氣 集氣條減少",
+      "combo_effect": "需求：幽魂判官筆 效果：連擊率提高25%",
+      "equipped_effect": "/",
+      "insight_moves": "長驅直入 虛弱：百分比減攻擊 降妖作怪 麻痹：減閃避率"
+     },
+     {
+      "name": "逍遙身法",
+      "tier": "四階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 集氣速度增加",
+      "combo_effect": "/",
+      "equipped_effect": "/",
+      "insight_moves": "蜻蜓點溪 丐幫：提高連擊率、閃避率 細巧翻雲 集氣：集氣條增加"
+     },
+     {
+      "name": "降龍功",
+      "tier": "五階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高爆 本武學暴擊率提高",
+      "combo_effect": "需求：玄冥掌法 效果：散去對方聚氣值2890",
+      "equipped_effect": "/",
+      "insight_moves": "龍爪手 封穴：集氣停止 搶珠三式 破綻：受到傷害加深 沛然有雨 會心：百分比加威力"
+     },
+     {
+      "name": "大力金剛杖",
+      "tier": "五階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "殺氣 集氣條減少",
+      "combo_effect": "需求：金剛大力杵 效果：連擊率提高30%",
+      "equipped_effect": "/",
+      "insight_moves": "燎原 殺氣：集氣條減少 百擊 殺氣：集氣條減少 定軍 狂暴：暴擊率提高"
+     },
+     {
+      "name": "打狗棍法",
+      "tier": "六階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "奇客 當前武學造成的奇門傷害增加15% 封穴 集氣停止",
+      "combo_effect": "需求：降龍混天功 效果：傷害增加33%",
+      "equipped_effect": "必連 武學突破至滿級後，奇門攻擊時由12%概率觸發“必連”效果。 必連：攻擊必定連擊，持續3回合。",
+      "insight_moves": "棒打雙犬 提氣：集氣速度增加 拔草尋蛇 致命：造成的傷害增加 打草驚蛇 慧心：連擊率提高 撥狗朝天 殺氣：集氣條減少"
+     },
+     {
+      "name": "降龍混天功",
+      "tier": "六階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "丐幫 攻擊時幾率附帶集氣 克敵 造成傷害提升",
+      "combo_effect": "/",
+      "equipped_effect": "丐幫絕學 1、免疫封穴、拳掌和奇門威力增加25%； 2、奇門連擊率提高15%，觸發連擊時，傷害額外提高15%。",
+      "insight_moves": "漚珠槿豔 集氣：集氣條增加 瓶墜簪折 丐幫：提高連擊率、閃避率 元龍高臥 減傷：受到傷害減少 擲杖成龍 治療：單次回血"
+     }
+    ]
+   },
+   {
+    "name": "華山",
+    "specialty": "禦劍",
+    "description": "華山武學以快出名，內功多以附加傷害",
+    "ultimate": "獨孤劍法",
+    "era": "十二門派時期已有",
+    "source_url": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E8%8F%AF%E5%B1%B1%E9%96%80%E6%B4%BE&ss=111659",
+    "martial_art_count": 16,
+    "martial_arts": [
+     {
+      "name": "華山長拳",
+      "tier": "一階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "拳心 固定值加拳掌",
+      "combo_effect": "需求：華山心法 效果：威力值提高30%",
+      "equipped_effect": "/",
+      "insight_moves": "破玉 加力：固定值加威力"
+     },
+     {
+      "name": "華山劍法",
+      "tier": "一階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "劍心 固定值加禦劍",
+      "combo_effect": "需求：華山心法 效果：暴擊率提升50%",
+      "equipped_effect": "/",
+      "insight_moves": "白雲出岫 致命：造成的傷害增加"
+     },
+     {
+      "name": "華山心法",
+      "tier": "一階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "/",
+      "equipped_effect": "華山入門 攻擊時20%幾率附帶流血、劍法連擊率提高8%",
+      "insight_moves": "優柔饜飫 紫霞：受攻擊時，幾率提升攻擊和禦劍"
+     },
+     {
+      "name": "混元掌",
+      "tier": "二階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "需求：君子劍法 效果：威力值提高55%",
+      "equipped_effect": "/",
+      "insight_moves": "引氣歸田 內傷：武學消耗內力的同時扣血"
+     },
+     {
+      "name": "君子劍法",
+      "tier": "二階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "劍心 固定值加禦劍",
+      "combo_effect": "需求：混元掌 效果：該武學暴擊率提升100%",
+      "equipped_effect": "/",
+      "insight_moves": "蒼松迎客 激發：固定值加攻擊"
+     },
+     {
+      "name": "華山身法",
+      "tier": "二階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 集氣速度增加",
+      "combo_effect": "需求：混元功 效果：受到傷害降低25%",
+      "equipped_effect": "/",
+      "insight_moves": "巨鵬亮翅 華山：固定值加攻擊、禦劍"
+     },
+     {
+      "name": "混元功",
+      "tier": "二階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "需求：混元拳、君子劍法、華山身法 效果：連擊率提高25%",
+      "equipped_effect": "華山進階 攻擊時20%幾率附帶流血、劍法連擊率提高16%",
+      "insight_moves": "燕巢危幕 紫霞：受攻擊時，幾率提升攻擊和禦劍"
+     },
+     {
+      "name": "鷹蛇雙行",
+      "tier": "三階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "殘廢 固定值減聚氣",
+      "combo_effect": "需求：嵩山掌法 效果：攻擊提高12%、防禦降低12%",
+      "equipped_effect": "/",
+      "insight_moves": "燕回朝陽 無力：固定值減攻擊 卻別倉松 封穴：集氣停止"
+     },
+     {
+      "name": "靈犀劍法",
+      "tier": "三階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "劍心 固定值加禦劍",
+      "combo_effect": "需求：點蒼劍法 效果：傷害增加17%",
+      "equipped_effect": "/",
+      "insight_moves": "青梅如豆 流血：當前百分比+固定值扣血 柳葉似眉 慧劍：當前百分比扣血"
+     },
+     {
+      "name": "劈山掌",
+      "tier": "四階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "內傷 武學消耗內力的同時扣血",
+      "combo_effect": "需求：逍遙折梅手 效果：攻擊提高15%",
+      "equipped_effect": "/",
+      "insight_moves": "石破天驚 麻痹：減閃避率 鐵閂橫門 致命：造成的傷害增加"
+     },
+     {
+      "name": "太嶽沖霄劍",
+      "tier": "四階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "高連 本武學連擊率提高",
+      "combo_effect": "需求：追魂連環劍 效果：傷害增加20%",
+      "equipped_effect": "/",
+      "insight_moves": "鐵閂橫門 劍心：固定值加禦劍 傍花拂柳 昂揚：百分比加攻擊"
+     },
+     {
+      "name": "疾風步法",
+      "tier": "四階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 集氣速度增加",
+      "combo_effect": "/",
+      "equipped_effect": "/",
+      "insight_moves": "旭日東昇 華山：增加攻擊、禦劍 金雁橫空 集氣：集氣條增加"
+     },
+     {
+      "name": "碎玉拳",
+      "tier": "五階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "內傷 武學消耗內力的同時扣血",
+      "combo_effect": "需求：落英繽紛掌 效果：禦劍值增加1200",
+      "equipped_effect": "/",
+      "insight_moves": "起手式 蝕甲：百分比減防禦 金剛摯尾 虛弱：百分比減攻擊 封閉手 封穴：集氣停止"
+     },
+     {
+      "name": "三仙奪命劍",
+      "tier": "五階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "破綻 受到傷害加深",
+      "combo_effect": "需求：金光蛇影劍 效果：傷害增加23%",
+      "equipped_effect": "/",
+      "insight_moves": "紫氣東來 流血：當前百分比+固定值扣血 萬馬奔騰 殺氣：集氣條減少 韋編三絕 破綻：受到的攻擊傷害增加"
+     },
+     {
+      "name": "獨孤劍法",
+      "tier": "六階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "破綻 受到傷害加深 劍客 當前武學造成的劍法傷害增加15%",
+      "combo_effect": "需求：紫霞心經 效果：傷害增加33%",
+      "equipped_effect": "戰魄 武學突破至滿級後，劍法攻擊時有12%概率觸發“戰魄”效果。 戰魄：暴擊率提升46%，連擊率提升23%，持續3回合。",
+      "insight_moves": "破劍式 分心：造成的傷害降 破鞭式 致命：造成的傷害增加 破掌式 封穴：集氣停止 破氣式 集氣：集氣條增加"
+     },
+     {
+      "name": "紫霞心經",
+      "tier": "六階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "華山 攻擊時幾率附帶殺氣 克敵 造成傷害提升",
+      "combo_effect": "/",
+      "equipped_effect": "華山絕學 1.免疫封穴、拳掌和劍法威力增加25%；2.劍法暴擊率提高25%，觸發暴擊時，傷害額外提高15%。",
+      "insight_moves": "龍旋 集氣：集氣條增加 無極 華山：增加攻擊、禦劍 推山 減傷：受到傷害減少 神旋 治療：單次回血"
+     }
+    ]
+   },
+   {
+    "name": "銅人",
+    "specialty": "拳掌",
+    "description": "銅人以練體為主，傷害較高",
+    "ultimate": "大藏魔刀法",
+    "era": "十二門派時期已有",
+    "source_url": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E9%8A%85%E4%BA%BA%E9%96%80%E6%B4%BE&ss=111659",
+    "martial_art_count": 16,
+    "martial_arts": [
+     {
+      "name": "銅人拳法",
+      "tier": "一階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "固防 固定值加防禦",
+      "combo_effect": "需求：銅人心法 效果：威力值提高30%",
+      "equipped_effect": "/",
+      "insight_moves": "爍玉流金 內傷：武學消耗內力的同時扣血"
+     },
+     {
+      "name": "銅人刀法",
+      "tier": "一階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "刀心 固定值加耍刀",
+      "combo_effect": "需求：銅人心法 效果：暴擊率提升50%",
+      "equipped_effect": "/",
+      "insight_moves": "式破堅陣 流血：當前百分比+固定值扣血"
+     },
+     {
+      "name": "銅人心法",
+      "tier": "一階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "/",
+      "equipped_effect": "銅人入門 受到的傷害降低7%",
+      "insight_moves": "淵清玉絜 戒身：受攻擊時，幾率提升防禦"
+     },
+     {
+      "name": "大擒拿手",
+      "tier": "二階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "虛弱 百分比減攻擊",
+      "combo_effect": "需求：慈悲刀法 效果：威力值提高55%",
+      "equipped_effect": "/",
+      "insight_moves": "九蒸三熯 無力：固定值減攻擊"
+     },
+     {
+      "name": "慈悲刀法",
+      "tier": "二階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "固防 固定值加防禦",
+      "combo_effect": "需求：大擒拿手 效果：該武學暴擊率提升100%",
+      "equipped_effect": "/",
+      "insight_moves": "鷹揚虎視 治療：單次回血"
+     },
+     {
+      "name": "銅人身法",
+      "tier": "二階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 集氣速度增加",
+      "combo_effect": "需求：不戒神功 效果：受到傷害降低25%",
+      "equipped_effect": "/",
+      "insight_moves": "元龍豪氣 銅人：增加防禦、修養"
+     },
+     {
+      "name": "不戒神功",
+      "tier": "二階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "需求：大擒拿手、慈悲刀法、銅人身法 效果：連擊率提高25%",
+      "equipped_effect": "銅人進階 受到的傷害降低15%",
+      "insight_moves": "公規密諫 戒身：受攻擊時，幾率提升防禦"
+     },
+     {
+      "name": "龍爪手",
+      "tier": "三階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高命 本武學命中率提高",
+      "combo_effect": "需求：無相劫指 效果：當前百分比5.6%+53扣血",
+      "equipped_effect": "/",
+      "insight_moves": "化石藏蛇 致命：造成的傷害增加 捉影式 封穴：集氣停止"
+     },
+     {
+      "name": "降魔刀法",
+      "tier": "三階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "降魔 增加攻擊、防禦",
+      "combo_effect": "需求：五鬼三才刀 效果：暴擊率提升30%",
+      "equipped_effect": "/",
+      "insight_moves": "秘而不宣 繳械：禁止使用外功 倩人捉刀 狂暴：暴擊率增加"
+     },
+     {
+      "name": "寂滅爪",
+      "tier": "四階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高暴 本武學暴擊率提高",
+      "combo_effect": "需求：逍遙折梅手 效果：造成的傷害降低11%",
+      "equipped_effect": "/",
+      "insight_moves": "守缺式 嗜血：造成傷害20%轉化為生命 拿雲式 治療：單次回血"
+     },
+     {
+      "name": "修羅刀法",
+      "tier": "四階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "流血 當前百分比+固定值扣血",
+      "combo_effect": "需求：鬼門刀法 效果：暴擊率提升37%",
+      "equipped_effect": "/",
+      "insight_moves": "飲醇自醉 虛弱：百分比減攻擊 並威偶勢 破綻：受到傷害加深"
+     },
+     {
+      "name": "翻騰術",
+      "tier": "四階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 集氣速度增加",
+      "combo_effect": "/",
+      "equipped_effect": "/",
+      "insight_moves": "聞雷失箸 銅人：增加防禦、修養 如登春台 集氣：集氣條增加"
+     },
+     {
+      "name": "大力金剛掌",
+      "tier": "五階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "內傷 武學消耗內力的同時扣血",
+      "combo_effect": "需求：玄冥掌法 效果：受到的傷害降低20%",
+      "equipped_effect": "/",
+      "insight_moves": "繩厥祖武 虛弱：百分比減攻擊 執柯作伐 殺氣：集氣條減少 教猱升木 封穴：集氣停止"
+     },
+     {
+      "name": "燃木刀法",
+      "tier": "五階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "灼燒 百分比降低攻擊和防禦",
+      "combo_effect": "需求：陰風斷魂刀 效果：暴擊率提升45%",
+      "equipped_effect": "/",
+      "insight_moves": "侵焚質礙 灼燒：百分比降低攻擊和防禦 藏熔真兵 流血：當前百分比+固定值扣血 三筇蝕骨 殺氣：集氣條減少"
+     },
+     {
+      "name": "大藏魔刀法",
+      "tier": "六階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "刀客 造成的刀法傷害百分比增加 流血 當前百分比+固定值扣血",
+      "combo_effect": "需求：洗髓經 效果：威力值增加33%",
+      "equipped_effect": "禁療 武學突破至滿級後，刀法攻擊時有12%概率觸發“禁療”效果。 禁療：武學突破至滿級後，刀法攻擊有12%概率觸發“禁療”效果。禁療：對方治療與活命效果無法起效，持續4回合。",
+      "insight_moves": "革凡成聖 鐵衣：百分比加防禦 儉故能廣 致命：造成的傷害增加將奪固與 治療：單次回血 目迷五色 內傷：武學消耗內力的同時扣血"
+     },
+     {
+      "name": "洗髓經",
+      "tier": "六階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "洗髓 解除所有負面狀態 克敵 造成傷害提升",
+      "combo_effect": "/",
+      "equipped_effect": "銅人絕學 1.免疫流血、拳掌和刀法威力增加25% 2.受到的傷害降低10%，並額外增加自身12%防禦。",
+      "insight_moves": "洗髓 集氣：集氣條增加 通脈 銅人：增加防禦、攻擊鍛骨 減傷：受到的攻擊傷害降低 佛嗔 治療：單次回血"
+     }
+    ]
+   },
+   {
+    "name": "古墓",
+    "specialty": "拳掌",
+    "description": "隱世門派，古墓以特殊的寒氣內功為主",
+    "ultimate": "玉女清心劍",
+    "era": "十二門派時期已有",
+    "source_url": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E5%8F%A4%E5%A2%93%E9%96%80%E6%B4%BE&ss=111659",
+    "martial_art_count": 16,
+    "martial_arts": [
+     {
+      "name": "古墓拳法",
+      "tier": "一階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "拳心 固定值加拳掌",
+      "combo_effect": "需求：古墓心法 效果：威力值提高30%",
+      "equipped_effect": "/",
+      "insight_moves": "天孫織錦 輕功：閃避率增加"
+     },
+     {
+      "name": "古墓鞭法",
+      "tier": "一階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "冰封 集氣速度降低",
+      "combo_effect": "需求：古墓心法 效果：暴擊率提升50%",
+      "equipped_effect": "/",
+      "insight_moves": "蠻腰纖纖 奇心：固定值加奇門"
+     },
+     {
+      "name": "古墓心法",
+      "tier": "一階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "/",
+      "equipped_effect": "古墓入門 閃避率提高7%",
+      "insight_moves": "林籟泉韻 含笑：受攻擊時，幾率提升閃避率"
+     },
+     {
+      "name": "素女拳法",
+      "tier": "二階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "輕功 閃避率增加",
+      "combo_effect": "需求：美女鞭法 效果：威力值提高55%",
+      "equipped_effect": "/",
+      "insight_moves": "貂蟬拜月 治療：單次回血"
+     },
+     {
+      "name": "美女鞭法",
+      "tier": "二階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "輕功 閃避率增加",
+      "combo_effect": "需求：素女拳法 效果：該武學暴擊率提升100%",
+      "equipped_effect": "/",
+      "insight_moves": "遊鳴鳳 繳械：禁止使用外功"
+     },
+     {
+      "name": "捕雀功",
+      "tier": "二階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 集氣速度增加",
+      "combo_effect": "需求：美女心法 效果：受到傷害降低25%",
+      "equipped_effect": "/",
+      "insight_moves": "遷延顧望 古墓：提高命中、閃避"
+     },
+     {
+      "name": "美女心法",
+      "tier": "二階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "需求：素女拳法、美女鞭法、捕雀功 效果：連擊率提高25%",
+      "equipped_effect": "古墓進階 閃避率提高15%",
+      "insight_moves": "雲蒸霞蔚 含笑：受攻擊時，幾率提升閃避率"
+     },
+     {
+      "name": "天羅地網掌",
+      "tier": "三階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高連 本武學連擊率提高",
+      "combo_effect": "需求：蝕骨綿掌 效果：66%幾率使集氣停止",
+      "equipped_effect": "/",
+      "insight_moves": "文君當壚 輕功：閃避率增加 柔網勢 冰封：集氣速度降低"
+     },
+     {
+      "name": "寒冰拂塵功",
+      "tier": "三階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "冰封 集氣速度降低",
+      "combo_effect": "需求：虯龍鞭法 效果：連擊率提升20%",
+      "equipped_effect": "/",
+      "insight_moves": "迎風帶月 麻痹：減閃避率 根盤百尺 中毒：生命最大值百分比扣血"
+     },
+     {
+      "name": "三無十式",
+      "tier": "四階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "目盲 減命中率",
+      "combo_effect": "需求：逍遙折梅手 效果：散去敵方聚氣值2480",
+      "equipped_effect": "/",
+      "insight_moves": "無孔不入 冰封：集氣速度降低 無所不至 目盲：減命中率"
+     },
+     {
+      "name": "九陰拂塵功",
+      "tier": "四階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "冰封 集氣速度降低",
+      "combo_effect": "需求：幽魂判官筆 效果：連擊率提升25%",
+      "equipped_effect": "/",
+      "insight_moves": "雨井煙垣 中毒：生命最大值百分比扣血 林寒洞肅 冰封：集氣速度降低"
+     },
+     {
+      "name": "天羅地網勢",
+      "tier": "四階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 集氣速度增加",
+      "combo_effect": "/",
+      "equipped_effect": "/",
+      "insight_moves": "熏風解慍 古墓：提高命中、閃避 倚門倚閭 集氣：集氣條增加"
+     },
+     {
+      "name": "朝英絕情掌",
+      "tier": "五階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高暴 本武學暴擊率提高",
+      "combo_effect": "需求：彈指神通 效果：造成對手當前血量13%的傷害",
+      "equipped_effect": "/",
+      "insight_moves": "紅拂夜奔 冰封：集氣速度降低 文姬歸漢 殺氣：集氣條減少 綠珠墜樓 麻痹：減閃避率"
+     },
+     {
+      "name": "銀鎖金鈴",
+      "tier": "五階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "輕功 閃避率增加",
+      "combo_effect": "需求：金剛大力杵 效果：連擊率提升30%",
+      "equipped_effect": "/",
+      "insight_moves": "沸反盈天 奇心：固定值加奇門 擊玉敲金 輕功：閃避率增加 劍頭一吷 封穴：集氣停止"
+     },
+     {
+      "name": "玉女清心劍",
+      "tier": "六階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "輕功 閃避率增加 奇客 當前武學造成的奇門傷害增加15%",
+      "combo_effect": "需求：素女心經 效果：威力值增加33%",
+      "equipped_effect": "寧息 武學突破至滿級後，奇門攻擊時有12%概率觸發“寧息”效果。 寧息：受到的攻擊傷害降低35%，持續3回合。",
+      "insight_moves": "新亭對泣 治療：單次回血 笑傲風月 致命：造成的傷害增加鵲笑鳩舞 集氣：集氣條增加 以宮論角 封穴：集氣停止"
+     },
+     {
+      "name": "素女心經",
+      "tier": "六階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "古墓 攻擊時幾率附帶冰封 克敵 造成傷害提升",
+      "combo_effect": "/",
+      "equipped_effect": "古墓絕學 1.免疫冰封、拳掌和奇門威力增加25%； 2.閃避率提高15%，造成的奇門傷害增加10%。",
+      "insight_moves": "形輸色授 集氣：集氣條增加 琨玉秋霜 提升連擊率和閃避率 藪中荊曲 減傷：受到傷害減少 冰魂雪魄 治療：單次回血"
+     }
+    ]
+   },
+   {
+    "name": "血刀",
+    "specialty": "耍刀",
+    "description": "血刀嗜血成性，武學多以暴擊傷害為主",
+    "ultimate": "血刀大法",
+    "era": "十二門派時期已有",
+    "source_url": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E8%A1%80%E5%88%80%E9%96%80%E6%B4%BE&ss=111659",
+    "martial_art_count": 16,
+    "martial_arts": [
+     {
+      "name": "邪拳",
+      "tier": "一階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高暴 本武學暴擊率提高",
+      "combo_effect": "需求：入魔心法 效果：威力值提高30%",
+      "equipped_effect": "/",
+      "insight_moves": "巧捷萬端 吸血：造成傷害部分轉化為生命"
+     },
+     {
+      "name": "邪刀",
+      "tier": "一階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "高暴 本武學暴擊率提高",
+      "combo_effect": "需求：入魔心法 效果：暴擊率提升50%",
+      "equipped_effect": "/",
+      "insight_moves": "譚言微中 流血：當前百分比+固定值扣血"
+     },
+     {
+      "name": "入魔心法",
+      "tier": "一階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "/",
+      "equipped_effect": "血刀入門 攻擊時4%幾率附帶吸血、刀法暴擊率提高15%",
+      "insight_moves": "被褐懷玉 入魔：受攻擊時，幾率提升暴擊率"
+     },
+     {
+      "name": "滅仙掌",
+      "tier": "二階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "滅仙 固定值提高攻擊、防禦",
+      "combo_effect": "需求：滅仙刀法 效果：威力值提高55%",
+      "equipped_effect": "/",
+      "insight_moves": "開宗明義 狂暴：暴擊率增加"
+     },
+     {
+      "name": "滅仙刀法",
+      "tier": "二階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "無力 固定值減攻擊",
+      "combo_effect": "需求：滅仙掌 效果：該武學暴擊率提升100%",
+      "equipped_effect": "/",
+      "insight_moves": "依法出生 致命：造成的傷害增加"
+     },
+     {
+      "name": "魔身法",
+      "tier": "二階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 集氣速度增加",
+      "combo_effect": "需求：回魂心經 效果：受到傷害降低25%",
+      "equipped_effect": "/",
+      "insight_moves": "拔本塞源 血刀：暴擊率增加"
+     },
+     {
+      "name": "回魂心經",
+      "tier": "二階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "需求：滅仙掌、滅仙刀法、魔身法 效果：連擊率提高25%",
+      "equipped_effect": "血刀進階 攻擊時7%幾率附帶吸血、刀法暴擊率提高25%",
+      "insight_moves": "思歸其雌 入魔：受攻擊時，幾率提升暴擊率"
+     },
+     {
+      "name": "瑜迦母拳",
+      "tier": "三階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高暴 本武學暴擊率提高",
+      "combo_effect": "需求：摧心掌 效果：恢復造成傷害的50%的生命",
+      "equipped_effect": "/",
+      "insight_moves": "箭穿雁嘴 瑜伽：固定值加攻擊、防禦 金人三緘 內傷：武學消耗內力的同時扣血"
+     },
+     {
+      "name": "地獄攝魂刀",
+      "tier": "三階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "吸血 百分比傷害轉化為生命",
+      "combo_effect": "需求：五鬼三才刀 效果：暴擊率提升30%",
+      "equipped_effect": "/",
+      "insight_moves": "狂殺刀法 狂暴：暴擊率增加 映血噬魂 流血：當前百分比+固定值扣血"
+     },
+     {
+      "name": "密宗大手印",
+      "tier": "四階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "內傷 武學消耗內力的同時扣血",
+      "combo_effect": "需求：逍遙折梅手 效果：耍刀值增加730點",
+      "equipped_effect": "/",
+      "insight_moves": "妙行無往 狂暴：暴擊率增加 如理實見 殺氣：集氣條減少"
+     },
+     {
+      "name": "密宗刀法",
+      "tier": "四階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "灼燒 百分比降低攻擊和防禦",
+      "combo_effect": "需求：鬼門刀法 效果：暴擊率提升37%",
+      "equipped_effect": "/",
+      "insight_moves": "元空天轉 灼燒：百分比降低攻擊和防禦 破雷殛震 流血：當前百分比+固定值扣血"
+     },
+     {
+      "name": "雪遁步行",
+      "tier": "四階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 集氣速度增加",
+      "combo_effect": "/",
+      "equipped_effect": "/",
+      "insight_moves": "匡救彌縫 血刀：暴擊率增加 道殣相望 集氣：集氣條增加"
+     },
+     {
+      "name": "金剛瑜迦拳",
+      "tier": "五階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高暴 本武學暴擊率提高",
+      "combo_effect": "需求：彈指神通 效果：威力值提高20%",
+      "equipped_effect": "/",
+      "insight_moves": "入寂滅道 治療：單次回血 法會因由 嗜血：造成傷害部分轉化為生命 善現啟請 狂暴：暴擊率增加"
+     },
+     {
+      "name": "狂魔刀法",
+      "tier": "五階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "狂暴 暴擊率增加",
+      "combo_effect": "需求：陰風斷魂刀 效果：暴擊率提升45%",
+      "equipped_effect": "/",
+      "insight_moves": "風捲殘雲 嗜血：造成傷害部分轉化為生命 鬼神絕殺 致命：造成的傷害增加 血河奔流 殺氣：集氣條減少"
+     },
+     {
+      "name": "血刀大法",
+      "tier": "六階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "高暴 本武學暴擊率提高 破綻 受到傷害加深",
+      "combo_effect": "需求：血海魔功 效果：威力值增加33%",
+      "equipped_effect": "戰神 武學突破至滿級後，刀法攻擊時有12%概率觸發“戰神”效果。 戰神：暴擊傷害提升25%。",
+      "insight_moves": "舍斷千鈞 流血：當前百分比+固定值扣血 貪戮滅合 殺氣：集氣條減少 鑄魂獵罪 致命：造成的傷害增加 劫燼蠻荒 吸血：造成傷害部分轉化為生命"
+     },
+     {
+      "name": "血海魔功",
+      "tier": "六階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "血刀 造成傷害部分轉化為生命 克敵 造成傷害提升",
+      "combo_effect": "/",
+      "equipped_effect": "血刀絕學 1.免疫流血、拳掌和刀法威力增加25%；2.攻擊時附帶10%吸血效果，刀法暴擊率提高25%。",
+      "insight_moves": "血火雷動 集氣：集氣條增加 火龍追日 血刀：暴擊率增加 火雷罡勁 減傷：受到傷害減少 邪火度羅 治療：單次回血"
+     }
+    ]
+   },
+   {
+    "name": "明教",
+    "specialty": "耍刀",
+    "description": "明教武學以奇險刀法為主，附帶毒效果",
+    "ultimate": "屠龍刀法",
+    "era": "十二門派時期已有",
+    "source_url": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E6%98%8E%E6%95%99%E9%96%80%E6%B4%BE&ss=111659",
+    "martial_art_count": 16,
+    "martial_arts": [
+     {
+      "name": "光明掌",
+      "tier": "一階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "目盲 減命中率",
+      "combo_effect": "需求：明教心法 效果：威力值提高30%",
+      "equipped_effect": "/",
+      "insight_moves": "滋蔓難圖 內傷：武學消耗內力的同時扣血"
+     },
+     {
+      "name": "光明刀法",
+      "tier": "一階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "流血 當前百分比+固定值扣血",
+      "combo_effect": "需求：明教心法 效果：暴擊率提升50%",
+      "equipped_effect": "/",
+      "insight_moves": "月沒參橫 目盲：減命中率"
+     },
+     {
+      "name": "明教心法",
+      "tier": "一階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "/",
+      "equipped_effect": "明教入門 攻擊時12%幾率附帶內傷、刀法暴擊率提高10%",
+      "insight_moves": "烘雲托月 心照：受攻擊時，幾率提升命中率"
+     },
+     {
+      "name": "鷹爪功",
+      "tier": "二階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "內傷 武學消耗內力的同時扣血",
+      "combo_effect": "需求：金花三段斬 效果：威力值提高55%",
+      "equipped_effect": "/",
+      "insight_moves": "鷹擊長空 繳械：禁止使用外功"
+     },
+     {
+      "name": "金花三段斬",
+      "tier": "二階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "流血 當前百分比+固定值扣血",
+      "combo_effect": "需求：鷹爪功 效果：該武學暴擊率提升100%",
+      "equipped_effect": "/",
+      "insight_moves": "金蛇狂舞 中毒：生命最大值百分比扣血"
+     },
+     {
+      "name": "明教身法",
+      "tier": "二階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 集氣速度增加",
+      "combo_effect": "需求：乾坤內功 效果：受到傷害降低25%",
+      "equipped_effect": "/",
+      "insight_moves": "沒石飲羽 明教：連擊率、暴擊率增加"
+     },
+     {
+      "name": "乾坤內功",
+      "tier": "二階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "需求：鷹爪功、金花三段斬、明教身法 效果：連擊率提高25%",
+      "equipped_effect": "明教進階 攻擊時12%幾率附帶內傷、刀法暴擊率提高20%",
+      "insight_moves": "月落星沉 心照：受攻擊時，幾率提升命中率"
+     },
+     {
+      "name": "寒冰神掌",
+      "tier": "三階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "冰封 集氣速度降低",
+      "combo_effect": "需求：蝕骨綿掌 效果：消耗內力同時減少內力225%的生命",
+      "equipped_effect": "/",
+      "insight_moves": "寒霜抱月 中毒：生命最大值百分比扣血 霜痕累累 殘廢：固定值減聚氣"
+     },
+     {
+      "name": "飲血蝠王刀",
+      "tier": "三階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "吸血 百分比傷害轉化為生命",
+      "combo_effect": "需求：五鬼三才刀 效果：暴擊率提升30%",
+      "equipped_effect": "/",
+      "insight_moves": "攝靈血雨 流血：當前百分比+固定值扣血 映血噬魂 中毒：生命最大值百分比扣血"
+     },
+     {
+      "name": "千蛛手",
+      "tier": "四階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "中毒 生命最大值百分比扣血",
+      "combo_effect": "需求：逍遙折梅手 效果：最大值減內力",
+      "equipped_effect": "/",
+      "insight_moves": "蠱惑眾生 冰封：集氣速度降低 冰蠶牽絲 中毒：生命最大值百分比扣血"
+     },
+     {
+      "name": "苦情斷頭斬",
+      "tier": "四階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "破綻 受到傷害加深",
+      "combo_effect": "需求：鬼門刀法 效果：傷害增加20%",
+      "equipped_effect": "/",
+      "insight_moves": "肝腸寸斷 流血：當前百分比+固定值扣血 寒風凜冽 麻痹：減閃避率"
+     },
+     {
+      "name": "挪移步法",
+      "tier": "四階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 集氣速度增加",
+      "combo_effect": "/",
+      "equipped_effect": "/",
+      "insight_moves": "斫雕為樸 明教：連擊率、暴擊率增加 衣繡夜行 集氣：集氣條增加"
+     },
+     {
+      "name": "七殺拳",
+      "tier": "五階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "流血 當前百分比+固定值扣血",
+      "combo_effect": "需求：玄冥掌法 效果：散去敵方聚氣值4300",
+      "equipped_effect": "/",
+      "insight_moves": "批逆龍鱗 殺氣：集氣值減少 捋袖揎拳 內傷：武學消耗內力的同時扣血 喑噁叱吒 封穴：集氣停止"
+     },
+     {
+      "name": "任逍遙刀法",
+      "tier": "五階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "高命 本武學命中率提高",
+      "combo_effect": "需求：陰風斷魂刀 效果：暴擊率提升45%",
+      "equipped_effect": "/",
+      "insight_moves": "襟懷灑落 目盲：減命中率 徒亂人意 封穴：集氣停止 遺簪絕纓 流血：當前百分比+固定值扣血"
+     },
+     {
+      "name": "屠龍刀法",
+      "tier": "六階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "刀客 刀客：當前武學造成的刀法傷害增加15% 中毒 當前百分比+固定值扣血",
+      "combo_effect": "需求：聖火神功 效果：傷害增加33%",
+      "equipped_effect": "背水 武學突破至滿級後，刀法攻擊時由12%概率觸發“背水”效果。 背水：反彈65%所受傷害給對方，持續3回合。",
+      "insight_moves": "快刀亂麻 流血：當前百分比+固定值扣血 追魂奪命 致命：造成的傷害增加八方風雨 破綻：受到傷害加深 力劈華山 內傷：武學消耗內力的同時扣血"
+     },
+     {
+      "name": "聖火神功",
+      "tier": "六階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "明教 攻擊時幾率附帶破綻 克敵 造成傷害提升",
+      "combo_effect": "/",
+      "equipped_effect": "明教絕學 1.免疫中毒、拳掌和刀法威力增加20%； 2.刀法暴擊率提高25%，觸發暴擊時，傷害額外提高15%；",
+      "insight_moves": "賓餞日月 集氣：集氣條增加 瞻雲就日 明教：增加連擊、暴擊 月暈而風 減傷：受到傷害減少 革凡成聖 治療：單次回血"
+     }
+    ]
+   },
+   {
+    "name": "大理",
+    "specialty": "拳掌",
+    "description": "大理以拳掌類武學為主",
+    "ultimate": "六脈神劍",
+    "era": "十二門派擴充",
+    "source_url": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E5%A4%A7%E7%90%86%E9%96%80%E6%B4%BE&ss=111659",
+    "martial_art_count": 16,
+    "martial_arts": [
+     {
+      "name": "段氏劍法",
+      "tier": "一階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "高連 武學的連擊率提升",
+      "combo_effect": "需求：段氏拳法 效果：威力值提高30%",
+      "equipped_effect": "/",
+      "insight_moves": "大開大闔 冰封：聚氣速度降低"
+     },
+     {
+      "name": "段氏拳法",
+      "tier": "一階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "激發 攻擊提高",
+      "combo_effect": "需求：段氏心法 效果：威力值提高30%",
+      "equipped_effect": "/",
+      "insight_moves": "進退有方 內傷：使用武學時減少內容百分比的生命與當前百分比的生命"
+     },
+     {
+      "name": "段氏心法",
+      "tier": "一階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "/",
+      "equipped_effect": "大理入門 拳法暴擊率提高，拳法連擊率提高",
+      "insight_moves": "一心為善 全功：受攻擊時，幾率提升自身攻擊"
+     },
+     {
+      "name": "段氏步法",
+      "tier": "二階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 聚氣速度提高",
+      "combo_effect": "需求：天龍心法 效果：受到的攻擊傷害降低25%",
+      "equipped_effect": "/",
+      "insight_moves": "精妙異常 大理：暴擊率提高"
+     },
+     {
+      "name": "金玉指",
+      "tier": "二階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "流血 每回合減少當前生命百分比+固定值生命",
+      "combo_effect": "需求：大理劍法 效果：威力值提高55%",
+      "equipped_effect": "/",
+      "insight_moves": "金玉滿堂 繳械：禁止使用外功"
+     },
+     {
+      "name": "大理劍法",
+      "tier": "二階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "昂揚 攻擊提高",
+      "combo_effect": "需求：金玉指 效果：暴擊率提升100%",
+      "equipped_effect": "/",
+      "insight_moves": "勢如破竹 破綻：受到的攻擊傷害增加"
+     },
+     {
+      "name": "天龍心法",
+      "tier": "二階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 威力值提高",
+      "combo_effect": "需求：大理劍法、金玉指、段氏步法 效果：連擊率提高25%",
+      "equipped_effect": "大理進階 拳法暴擊率提高15%，拳法連擊率提高10%",
+      "insight_moves": "左脈右脈 全功：受攻擊時，幾率提升自身攻擊"
+     },
+     {
+      "name": "虎爪功",
+      "tier": "三階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "冰封 聚氣速度降低",
+      "combo_effect": "需求：蝕骨綿掌 效果：將敵人聚氣值散去2700",
+      "equipped_effect": "/",
+      "insight_moves": "意守丹田 封穴：集氣停止 煉神還虛 虛弱：攻擊降低"
+     },
+     {
+      "name": "天龍劍法",
+      "tier": "三階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "灼燒 攻擊降低、防禦降低",
+      "combo_effect": "需求：點蒼劍法 效果：造成的攻擊傷害增加",
+      "equipped_effect": "/",
+      "insight_moves": "王者風範 集氣：聚氣值增加 以指為劍 殺氣：將敵人的聚氣值散去"
+     },
+     {
+      "name": "天龍輕功",
+      "tier": "四階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 聚氣速度提高",
+      "combo_effect": "/",
+      "equipped_effect": "/",
+      "insight_moves": "來去飄忽 血刀：暴擊率提高15% 輕靈迅捷 集氣：聚氣值增加"
+     },
+     {
+      "name": "五羅輕煙掌",
+      "tier": "四階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "吸內 恢復造成傷害百分比的內力",
+      "combo_effect": "需求：逍遙折梅手 效果：連擊率提升25%",
+      "equipped_effect": "/",
+      "insight_moves": "青煙嫋嫋 破綻：受到的攻擊傷害增加 火舞豔陽 中毒：每回合減少生命值最大值百分比的生命"
+     },
+     {
+      "name": "六路絕劍",
+      "tier": "四階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "高爆 暴擊率提升",
+      "combo_effect": "需求：追魂連環劍 效果：造成的攻擊傷害增加24%",
+      "equipped_effect": "/",
+      "insight_moves": "飛流直下 提氣：聚氣速度提高 氣派宏偉 致命：造成的攻擊傷害增加"
+     },
+     {
+      "name": "先天一陽指",
+      "tier": "五階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高暴 本武學暴擊率提高",
+      "combo_effect": "需求：玄冥掌法 效果：幾率使聚氣速度降為0",
+      "equipped_effect": "/",
+      "insight_moves": "虛實莫測 殺氣：扣除敵方聚氣值 變化無窮 蝕體：造成對手當天血量百分比的傷害 一攻而退 致命：造成的傷害增加"
+     },
+     {
+      "name": "哀牢三十六劍",
+      "tier": "五階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "高連 連擊率增加",
+      "combo_effect": "需求：金光蛇影劍 效果：造成的攻擊傷害增加27%",
+      "equipped_effect": "/",
+      "insight_moves": "劍法忽變 集氣：集氣條增加 長劍振動 繳械：造禁止使用外功久久不絕 致命：造成的傷害增加"
+     },
+     {
+      "name": "六脈神劍",
+      "tier": "六階",
+      "permanent_stats": "攻擊、拳掌",
+      "cast_effect": "拳客 當前武學造成的拳法傷害增加15%； 內傷 使用武學時減少內力消耗量225%的生命與當前3%的生命",
+      "combo_effect": "需求：枯榮禪功 效果：威力值增加33%",
+      "equipped_effect": "少商劍 武學突破至滿級後，所有拳法武學攻擊時有12%概率觸發“少商劍”效果。 少商劍：本次攻擊必定暴擊。",
+      "insight_moves": "大開大闔 封穴：集氣停止 氣勢雄邁 繳械：造禁止使用外功劍路雄勁 致命：造成的傷害增加石破天驚 集氣：集氣條增加"
+     },
+     {
+      "name": "枯榮禪功",
+      "tier": "六階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "大理 攻擊時幾率附帶封穴 克敵 造成傷害提升",
+      "combo_effect": "/",
+      "equipped_effect": "大理絕學 1.免疫中毒、拳掌和劍法威力增加25%； 2.拳法暴擊率提高25%，觸發暴擊時，傷害額外提高15%。",
+      "insight_moves": "無常 集氣：集氣條增加 無樂 大理：提升暴擊率率 無我 減傷：受到傷害減少 無淨 治療：單次回血"
+     }
+    ]
+   },
+   {
+    "name": "逍遙",
+    "specialty": "奇門",
+    "description": "大理以奇門類武學為主",
+    "ultimate": "生死符",
+    "era": "十二門派擴充",
+    "source_url": "https://wiki2.gamer.com.tw/wiki.php?n=111659:%E9%80%8D%E9%81%99%E9%96%80%E6%B4%BE&ss=111659",
+    "martial_art_count": 16,
+    "martial_arts": [
+     {
+      "name": "逍遙扇法",
+      "tier": "一階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "高連 武學的連擊率提升",
+      "combo_effect": "需求：小無心法 效果：暴擊率提升50%",
+      "equipped_effect": "/",
+      "insight_moves": "輕靈飄逸 致命：造成的攻擊傷害增加"
+     },
+     {
+      "name": "逍遙拳法",
+      "tier": "一階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高連 連擊率提升",
+      "combo_effect": "需求：小吳心法 效果：威力值提高30%",
+      "equipped_effect": "/",
+      "insight_moves": "運使真氣 封穴：集氣停止"
+     },
+     {
+      "name": "小無心法",
+      "tier": "一階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 固定值加威力",
+      "combo_effect": "/",
+      "equipped_effect": "逍遙入門 攻擊幾率附帶內傷效果，奇門連擊率提高",
+      "insight_moves": "無所不精 戒身：受攻擊時，幾率提升自身防禦"
+     },
+     {
+      "name": "逍遙輕功",
+      "tier": "二階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 聚氣速度提高",
+      "combo_effect": "需求：小無相功 效果：受到的攻擊傷害降低25%",
+      "equipped_effect": "/",
+      "insight_moves": "踏遍河山 慧心：連擊率提高"
+     },
+     {
+      "name": "天山掌法",
+      "tier": "二階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "內傷 使用武學時減少內力消耗量百分比的生命與當前百分比的生命",
+      "combo_effect": "需求：寒袖拂穴 效果：威力值提高55%",
+      "equipped_effect": "/",
+      "insight_moves": "積蓄內力 流血：每回合減少當前生命值百分比的生命"
+     },
+     {
+      "name": "寒袖拂穴",
+      "tier": "二階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "中毒 每回合減少生命最大值百分比的生命",
+      "combo_effect": "需求：天山掌法 效果：暴擊率提升100%",
+      "equipped_effect": "/",
+      "insight_moves": "珍瓏棋局 治療：恢復生命值"
+     },
+     {
+      "name": "小無相功",
+      "tier": "二階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力 威力值提高",
+      "combo_effect": "需求：天山掌法、寒袖拂穴、逍遙輕功 效果：連擊率提高25%",
+      "equipped_effect": "逍遙進階 攻擊時幾率附帶內傷效果，奇門連擊率提高10%",
+      "insight_moves": "積蓄內力 戒身：受攻擊時，幾率提升自身防禦"
+     },
+     {
+      "name": "六路折梅手",
+      "tier": "三階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高暴 暴擊率提高",
+      "combo_effect": "需求：無相劫指 效果：將敵人聚氣值散去2700",
+      "equipped_effect": "/",
+      "insight_moves": "調勻真氣 集氣：聚氣值增加 包羅萬有 內傷：使用武學時減少生命值"
+     },
+     {
+      "name": "憑虛臨風",
+      "tier": "三階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "提氣 聚氣速度提高",
+      "combo_effect": "需求：虯龍鞭法 效果：領幾率提升20%",
+      "equipped_effect": "/",
+      "insight_moves": "閒雅清雋 繳械：禁止使用外功 醫蔔星象 致命：造成的攻擊傷害增加"
+     },
+     {
+      "name": "月影舞步",
+      "tier": "四階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣 聚氣速度提高",
+      "combo_effect": "/",
+      "equipped_effect": "/",
+      "insight_moves": "聽風辨形 逍遙：連擊率提高 輕靈迅捷 集氣：聚氣值增加"
+     },
+     {
+      "name": "白虹掌",
+      "tier": "四階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "冰封 聚氣速度降低",
+      "combo_effect": "需求：逍遙折梅手 效果：使用武學時減少生命值",
+      "equipped_effect": "/",
+      "insight_moves": "聽風辨形 封穴：集氣停止 反擊之力 蝕體：造成對手當天血量百分比的傷害"
+     },
+     {
+      "name": "丹青引",
+      "tier": "四階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "殺氣 扣除對方聚氣值",
+      "combo_effect": "需求：幽魂判官筆 效果：連擊率提升25%",
+      "equipped_effect": "/",
+      "insight_moves": "踏遍山河 化內：每回合減少內力 無所不通 致命：造成的攻擊傷害增加"
+     },
+     {
+      "name": "天山六陽掌",
+      "tier": "五階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高連 本武學連擊率提高",
+      "combo_effect": "需求：彈指神通 效果：聚氣速度降低",
+      "equipped_effect": "/",
+      "insight_moves": "陽關三疊 內傷：使用武學時減少生命值 陽春白雪 繳械：禁止使用外功 陽歌天鈞 致命：造成的傷害增加"
+     },
+     {
+      "name": "遁甲天書",
+      "tier": "五階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "高暴 暴擊率增加",
+      "combo_effect": "需求：金剛大力杵 效果：武學連擊率提升30%",
+      "equipped_effect": "/",
+      "insight_moves": "奇門遁甲 封穴：集氣停止 無所不精 治療：恢復生命值 函谷八友 致命：造成的傷害增加"
+     },
+     {
+      "name": "生死符",
+      "tier": "六階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "高連 該武學的連擊率提升21%； 截脈 禁止使用內功",
+      "combo_effect": "需求：唯我獨尊功 效果：威力值提高33%",
+      "equipped_effect": "受制: 武學突破至150後，所有奇門武學攻擊時有12%概率觸發“受制”效果。 受制：為敵方施加2回合的封穴效果。",
+      "insight_moves": "陰 冰封：聚氣速度降低 陽 治療：恢復生命值 虛 繳械：禁止使用外功 實 化內：每回合減少內力"
+     },
+     {
+      "name": "唯我獨尊功",
+      "tier": "六階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "逍遙 攻擊時，有40%的幾率吸取對方內力 克敵 造成傷害提升10%",
+      "combo_effect": "/",
+      "equipped_effect": "逍遙絕學 1.免疫冰封、拳掌和奇門威力增加25%； 2.奇門連擊率提高15%，觸發連擊時，傷害額外提高15%。",
+      "insight_moves": "天上地下 集氣：聚氣值增加 天長地久 逍遙：連擊率提高 內功之極 減傷：受到攻擊傷害降低 八荒六合 治療：恢復生命值"
+     }
+    ]
+   },
+   {
+    "name": "崆峒",
+    "specialty": "掌拳",
+    "description": "崆峒派以體術拳法著稱，多以協防消耗為主。",
+    "ultimate": "七斷七傷拳",
+    "era": "十六門派擴充(2022)",
+    "source_url": "https://wulin.tecogames.com/archives/659",
+    "martial_art_count": 16,
+    "martial_arts": [
+     {
+      "name": "飛龍掌法",
+      "tier": "一階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "激發攻擊力提高67點，持續4回合",
+      "combo_effect": "上清心法威力值提高30%",
+      "equipped_effect": "/",
+      "insight_moves": "樸實無華造成的攻擊傷害增加15%"
+     },
+     {
+      "name": "十式練手劍",
+      "tier": "一階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "殺氣將敵方的聚氣值散去1625",
+      "combo_effect": "上清心法該武學的暴擊率提高50%",
+      "equipped_effect": "/",
+      "insight_moves": "刀光劍影敵方聚氣速度降低2%，持續1~2回合"
+     },
+     {
+      "name": "上清心法",
+      "tier": "一階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力威力值提高58點，持續4回合",
+      "combo_effect": "/",
+      "equipped_effect": "崆峒入門拳法暴擊率提高7%，拳法連擊率提高5%",
+      "insight_moves": "五氣朝元受到攻擊時，有33%幾率提升自身連擊率，持續4回合"
+     },
+     {
+      "name": "輕靈身法",
+      "tier": "二階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣聚氣速度提高27%，持續4回合",
+      "combo_effect": "通天心法受到的攻擊傷害降低25%，持續4回合",
+      "equipped_effect": "/",
+      "insight_moves": "輕靈貫串暴擊率提高10%，持續4回合"
+     },
+     {
+      "name": "通天掌法",
+      "tier": "二階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "虛弱攻擊力降低9%，持續4回合",
+      "combo_effect": "通天劍法威力提高55%",
+      "equipped_effect": "/",
+      "insight_moves": "穿雲撥日流血 每回合減少當前生命的2.9%+4點生命，持續3回合"
+     },
+     {
+      "name": "通天劍法",
+      "tier": "二階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "昂揚 攻擊提高9%持續4回合",
+      "combo_effect": "通天掌法該武學暴擊提升100%",
+      "equipped_effect": "/",
+      "insight_moves": "功伐淩厲激發 攻擊力提高189點，持續4回合"
+     },
+     {
+      "name": "通天心法",
+      "tier": "二階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力威力提高45點，持續4回合",
+      "combo_effect": "輕靈身法、通天掌法、通天劍法連擊率提高25%，持續4回合",
+      "equipped_effect": "崆峒進階拳法暴擊率提高15%，拳法連擊率提高10%",
+      "insight_moves": "天人合一受到攻擊時，有33%的幾率提升自身連擊率，持續4回合"
+     },
+     {
+      "name": "猛虎掌法",
+      "tier": "三階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高暴該武學暴擊率提升30%",
+      "combo_effect": "蝕骨綿掌將敵方聚齊值散去2700",
+      "equipped_effect": "/",
+      "insight_moves": "蓄勢待發舉起速度降為0，持續1回合 猛虎蟄伏造成的攻擊傷害提升21%"
+     },
+     {
+      "name": "陰陽兩劍",
+      "tier": "三階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "殺氣將敵方的聚氣值散去",
+      "combo_effect": "點蒼劍法造成的攻擊傷害提升21%",
+      "equipped_effect": "/",
+      "insight_moves": "雙劍合璧造成對手當前血量9%的傷害 斬天裂地每回合減少當前生命值的3.7%+34點生命，持續3回合"
+     },
+     {
+      "name": "飛雲步法",
+      "tier": "四階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣聚氣速度提升27%，持續4回合",
+      "combo_effect": "/",
+      "equipped_effect": "/",
+      "insight_moves": "飛雲之下暴擊率提高15%，持續4回合 望月飛雲聚氣值增加2480"
+     },
+     {
+      "name": "陰陽掌",
+      "tier": "四階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "內傷使用武學時減少內裏消耗量150%的生命與當前2.6%的生命，持續三回合",
+      "combo_effect": "逍遙折梅手該武學連擊率提高25%",
+      "equipped_effect": "/",
+      "insight_moves": "陽剛之氣每回合減少生命最大值2%的生命，持續三回合 舉重若輕聚氣速度降低2%，持續2~4回合"
+     },
+     {
+      "name": "繁星劍法",
+      "tier": "四階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "高連該武學連擊率提升21%",
+      "combo_effect": "追魂連環劍造成的叢集傷害提升24%",
+      "equipped_effect": "/",
+      "insight_moves": "漫天飛舞聚齊值增加2480 天女散花造成對手當前血量的11%的傷害"
+     },
+     {
+      "name": "驚神一指",
+      "tier": "五階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "截脈禁止使用內功，持續5回合",
+      "combo_effect": "玄冥掌法有66%幾率使聚氣值降為0，持續1回合",
+      "equipped_effect": "/",
+      "insight_moves": "一攻而退敵方聚齊值散去3750 進退迅捷禁止使用外功，持續2回合 一中即離禁止使用輕功，持續5回合"
+     },
+     {
+      "name": "少陽一式",
+      "tier": "五階",
+      "permanent_stats": "攻擊、禦劍",
+      "cast_effect": "驅散驅散敵方2個增益狀態，並驅散我方1個減益狀態",
+      "combo_effect": "金光蛇影劍造成的傷害增加27%",
+      "equipped_effect": "/",
+      "insight_moves": "淩空劈出將笛梵聚齊值散去3750 金光劈散聚齊速度降低2%，持續3~4回合 威力不凡造成對手當前血量13%的傷害"
+     },
+     {
+      "name": "七斷七傷拳",
+      "tier": "六階",
+      "permanent_stats": "攻擊、拳掌",
+      "cast_effect": "拳客 反噬當前武學造成的拳法傷害增加15%",
+      "combo_effect": "離合真經威力值提高33%",
+      "equipped_effect": "七傷當武學突破150級後，當前武學造成的拳法傷害增加18% 攻擊命中時自身扣除當前3.6%的生命，持續6回合；所有武學攻擊時有12%概率觸發“打斷”（殺氣類）效果①打斷：清除目標當前所有聚氣值",
+      "insight_moves": "剛中有柔每回合減少當前生命值4.9%+296點生命，持續3回合 聲勢煊赫禁止使用內功，持續6回合 威力極大造成的傷害增加30%七傷總決禁止使用外功，持續3回合"
+     },
+     {
+      "name": "離合真經",
+      "tier": "六階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "明玉 克敵攻擊時，有40%幾率附帶反噬效果，持續7回合",
+      "combo_effect": "/",
+      "equipped_effect": "崆峒絕學免疫流血，拳掌和劍法威力增加25%；拳法暴擊提高25%，觸發暴擊時，傷害額外提高15%",
+      "insight_moves": "先天太極聚齊值增加3300% 虛實並用連擊率提高7.5%，暴擊率提高10%，持續4回合 離合隨心受到的攻擊傷害降低22%，持續6回合 堅若精鋼回復最大生命值15%+2317點生命"
+     }
+    ]
+   },
+   {
+    "name": "神刀",
+    "specialty": "耍刀",
+    "description": "神刀門以刀法為主，掌拳為輔，暴擊較高。",
+    "ultimate": "神刀十二式",
+    "era": "十六門派擴充(2022)",
+    "source_url": "https://wulin.tecogames.com/archives/677",
+    "martial_art_count": 16,
+    "martial_arts": [
+     {
+      "name": "白家掌法",
+      "tier": "一階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高暴該武學暴擊率提升30%",
+      "combo_effect": "白家心法威力值提高30%",
+      "equipped_effect": "/",
+      "insight_moves": "剛猛無雙回復造成傷害的18%的生命"
+     },
+     {
+      "name": "白家刀法",
+      "tier": "一階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "高暴該武學暴擊率提升30%",
+      "combo_effect": "白家心法該武學的暴擊率提升50%",
+      "equipped_effect": "/",
+      "insight_moves": "中流擊水每回合減傷當前生命值2.9%+4點生命，持續3回合"
+     },
+     {
+      "name": "白家心法",
+      "tier": "一階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力威力值提高58點，持續4回合",
+      "combo_effect": "/",
+      "equipped_effect": "神刀入門刀法暴擊率提高7%，刀法暴擊傷害提高5%",
+      "insight_moves": "以心馭戰受到攻擊時，有33%幾率提升暴擊率，持續4回合"
+     },
+     {
+      "name": "摘星身法",
+      "tier": "二階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣聚氣速度提升27%，持續4回合",
+      "combo_effect": "圓月心經受到的攻擊傷害降低25%，持續4回合",
+      "equipped_effect": "/",
+      "insight_moves": "身輕如燕暴擊提高10%，持續4回合"
+     },
+     {
+      "name": "追風掌法",
+      "tier": "二階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "虛弱攻擊降低9%，持續4回合",
+      "combo_effect": "迎風一刀法威力值提高55%",
+      "equipped_effect": "/",
+      "insight_moves": "攻中帶守攻擊提高189點，持續4回合"
+     },
+     {
+      "name": "迎風一刀法",
+      "tier": "二階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "無力攻擊降低67點，持續4回合",
+      "combo_effect": "追風掌法該武學暴擊率提升100%",
+      "equipped_effect": "/",
+      "insight_moves": "擋者無數造成的攻擊傷害增加15%"
+     },
+     {
+      "name": "圓月心經",
+      "tier": "二階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "加力威力值提高45點，持續4回合",
+      "combo_effect": "摘星身法 追風掌法迎風一刀法連擊率提高25%，持續5回合",
+      "equipped_effect": "神刀進階刀法暴擊率提高15%，刀法暴擊傷害提高10%",
+      "insight_moves": "一輪圓月受到攻擊時，有33%幾率提升暴擊率，持續4回合"
+     },
+     {
+      "name": "無影拳法",
+      "tier": "三階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高命該武學命中率提升21%",
+      "combo_effect": "摧心掌恢復傷害50%的生命",
+      "equipped_effect": "/",
+      "insight_moves": "唯快不破無影無蹤聚氣速度降為0，持續1回合"
+     },
+     {
+      "name": "六合刀法",
+      "tier": "三階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "蝕體造成對手當前血量9%的傷害",
+      "combo_effect": "五鬼三才刀該武學暴擊率提升30%",
+      "equipped_effect": "/",
+      "insight_moves": "功也剛強每回合減少當前生命3.7%+34點生命，持續3回合 人刀合一暴擊率提高10%，持續4回合"
+     },
+     {
+      "name": "邀月步法",
+      "tier": "四階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣聚氣速度提高27%，持續4回合",
+      "combo_effect": "/",
+      "equipped_effect": "/",
+      "insight_moves": "神蛛淩空暴擊率提高15%，持續4回合 銀絲度虛聚齊值增加2480"
+     },
+     {
+      "name": "閉穴絕掌",
+      "tier": "四階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "冰封聚氣速度降低2%，持續2~4回合",
+      "combo_effect": "逍遙折梅手耍刀值增加730，持續3回合",
+      "equipped_effect": "/",
+      "insight_moves": "進攻之處每回合減少生命最大值2%的生命，持續3回合 無懈可擊恢復最大生命值12%+572點生命"
+     },
+     {
+      "name": "閃電八刀",
+      "tier": "四階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "流血每回合減少當前生命值4.1%+73點生命，持續3回合",
+      "combo_effect": "鬼門刀法該武學的暴擊率提升37%",
+      "equipped_effect": "/",
+      "insight_moves": "迅電流光攻擊降低8%，防禦降低10%，持續4回合 風激電飛受到的攻擊傷害增加8%，持續4回合"
+     },
+     {
+      "name": "大悲絕魂掌",
+      "tier": "五階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "內傷使用武學時減少內力消耗量187.5%的生命與當前血量2.8%的生命，持續3回合",
+      "combo_effect": "彈指神通威力值提高20%，持續3回合",
+      "equipped_effect": "//",
+      "insight_moves": "大慈大悲禁止使用外功，持續2回合 震古鑠今造成對手當前血量13%的傷害 悲天憫人將敵方的聚氣值散去3750"
+     },
+     {
+      "name": "一式神刀",
+      "tier": "五階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "蝕體造成對手當前血量13%的傷害",
+      "combo_effect": "陰風斷魂刀該武學的暴擊率提升45%",
+      "equipped_effect": "//",
+      "insight_moves": "威震江湖每回合減少生命最大值2.3%的生命，持續3回合 削鐵如泥聚齊值增加2890 鋒利無比造成的攻擊傷害增加27%"
+     },
+     {
+      "name": "神刀十二式",
+      "tier": "六階",
+      "permanent_stats": "攻擊、耍刀",
+      "cast_effect": "刀客 狂暴當前武學造成的刀法傷害增加15%",
+      "combo_effect": "陰陽大悲賦威力值提高33%",
+      "equipped_effect": "神刀當武學突破至滿級後，出招1：當前武學造成的刀法傷害增加18%；出招2：暴擊率提高25%，持續5回合；所有武學攻擊時有12%概率觸發“嗜血”效果；①嗜血：恢復造成傷害的65%的生命，持續4回合",
+      "insight_moves": "神刀一式聚齊值增加3300 裂天神刀防禦降低18%，持續4回合 刀氣縱橫造成的攻擊傷害增加30% 第十二式治療與活命的效果降低35%，持續6回合"
+     },
+     {
+      "name": "陰陽大悲賦",
+      "tier": "六階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "明玉 克敵攻擊時，有40%幾率附帶反噬效果，持續7回合",
+      "combo_effect": "/",
+      "equipped_effect": "神刀絕學免疫封穴，拳掌和刀法威力增加25%；刀法暴擊率提到25%，觸發暴擊時，傷害額外提高15%。",
+      "insight_moves": "縱橫天下聚齊值增加3300 天地矯正攻擊提高15%，持續4回合 七武合一受到的攻擊降低22%，持續6回合 無可匹敵恢復最大生命值15%+2317點生命"
+     }
+    ]
+   },
+   {
+    "name": "崑崙",
+    "specialty": "御劍",
+    "description": "崑崙派以劍法為主，拳法為輔，速度較高",
+    "ultimate": "正反乾坤劍",
+    "era": "十六門派擴充(2022)",
+    "source_url": "https://wulin.tecogames.com/archives/891",
+    "martial_art_count": 15,
+    "martial_arts": [
+     {
+      "name": "太清拳法",
+      "tier": "一階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "集氣：聚氣值增加1250點",
+      "combo_effect": "太清罡氣：威力值提高30%",
+      "equipped_effect": "/",
+      "insight_moves": "攻擊提高674點，持續4回合"
+     },
+     {
+      "name": "太清劍法",
+      "tier": "一階",
+      "permanent_stats": "攻擊、御劍",
+      "cast_effect": "冰封：聚氣速度降低1%，持續1~2回合",
+      "combo_effect": "太清罡氣：該武學的暴擊率提升50%",
+      "equipped_effect": "/",
+      "insight_moves": "將敵方的聚氣值散去1625"
+     },
+     {
+      "name": "太清罡氣",
+      "tier": "一階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "慧心：連擊率提高7.5%，持續4回合",
+      "combo_effect": "/",
+      "equipped_effect": "攻擊時有20%幾率附帶目盲效果，劍法連擊率提高8%",
+      "insight_moves": "受到攻擊時，有33%幾率提升攻擊和禦劍，持續4回合"
+     },
+     {
+      "name": "崑崙六掌法",
+      "tier": "二階",
+      "permanent_stats": "防禦、掌拳",
+      "cast_effect": "內傷：使用武學時減少內力消耗量75%的生命與當前2.2%的生命，持續3回合",
+      "combo_effect": "分光劍法：威力值提高55%",
+      "equipped_effect": "/",
+      "insight_moves": "防禦提高404點，持續4回合"
+     },
+     {
+      "name": "分光劍法",
+      "tier": "二階",
+      "permanent_stats": "攻擊、御劍",
+      "cast_effect": "集氣：集氣值增加1660",
+      "combo_effect": "崑崙六掌法：該武學的暴擊率提升100%",
+      "equipped_effect": "/",
+      "insight_moves": "造成的攻擊傷害增加18%"
+     },
+     {
+      "name": "天龍五訣",
+      "tier": "二階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "狂暴：暴擊率提高10%，持續4回合",
+      "combo_effect": "崑崙六掌法、分光劍法、雲龍身法：連擊率提高25%，持續5回合",
+      "equipped_effect": "攻擊時有20%幾率附帶目盲效果，劍法連擊率提高16%",
+      "insight_moves": "受到攻擊時，有33%幾率提升攻擊和禦劍，持續4回合"
+     },
+     {
+      "name": "輪回掌",
+      "tier": "三階",
+      "permanent_stats": "防禦、掌拳",
+      "cast_effect": "高命：該武學的命中率提升33%",
+      "combo_effect": "嵩山掌法：攻擊提高12%，防禦降低12%，持續3回合",
+      "equipped_effect": "/",
+      "insight_moves": "領悟1：聚氣速度降低2%，持續2~3回合； 領悟2：聚氣速度降低為0，持續1回合"
+     },
+     {
+      "name": "疾雷劍法",
+      "tier": "三階",
+      "permanent_stats": "攻擊、御劍",
+      "cast_effect": "殺氣：將敵方的聚氣值散去2700",
+      "combo_effect": "點蒼劍法：造成的攻擊傷害增加21%",
+      "equipped_effect": "/",
+      "insight_moves": "領悟1：聚氣速度提高44%，持續4回合； 領悟2：造成對手當前血量9%的傷害"
+     },
+     {
+      "name": "天罡三殺手",
+      "tier": "四階",
+      "permanent_stats": "防禦、掌拳",
+      "cast_effect": "蝕體：造成對手當前血量11%的傷害",
+      "combo_effect": "逍遙折梅手：攻擊提高15%，持續3回合",
+      "equipped_effect": "/",
+      "insight_moves": "領悟1：每回合減少生命最大值3.2%的生命，持續3回合； 領悟2：使用武學時減少內力消耗量150%的生命與當前2.6%的生命，持續3回合"
+     },
+     {
+      "name": "無影無蹤劍",
+      "tier": "四階",
+      "permanent_stats": "攻擊、御劍",
+      "cast_effect": "破綻：受到的攻擊傷害增加8%，持續4回合",
+      "combo_effect": "追魂連環劍：造成的攻擊傷害增加24%",
+      "equipped_effect": "/",
+      "insight_moves": "領悟1：使用武學時減少內力消耗量150%的生命與當前2.6%的生命，持續3回合； 領悟2：禁止使用外功，持續2回合"
+     },
+     {
+      "name": "追風馭電",
+      "tier": "四階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣：聚氣速度提高27%，持續4回合",
+      "combo_effect": "/",
+      "equipped_effect": "/",
+      "insight_moves": "領悟1：連擊率提高11%，持續4回合； 領悟2：聚氣值增加2480"
+     },
+     {
+      "name": "神龍八掌",
+      "tier": "五階",
+      "permanent_stats": "防禦、掌拳",
+      "cast_effect": "高連：該武學的連擊率提升21%",
+      "combo_effect": "落英繽紛掌：使用武學是減少內力消耗量187.5%的生命與當前2.8%的生命，持續3回合",
+      "equipped_effect": "/",
+      "insight_moves": "領悟1：聚氣值增加2890； 領悟2：聚氣速度降低2%，持續2~3回合領悟3：使用武學是減少內力消耗量187.5%的生命與當前2.8%的生命，持續3回合"
+     },
+     {
+      "name": "落雨飛花劍",
+      "tier": "五階",
+      "permanent_stats": "攻擊、御劍",
+      "cast_effect": "高暴：該武學的暴擊率提升30%",
+      "combo_effect": "金光蛇影劍：造成的攻擊傷害增加27%",
+      "equipped_effect": "/",
+      "insight_moves": "領悟1：每回合減少當前生命值4.5%+145點，持續3回合； 領悟2：連擊率提高15%，持續4回合； 領悟3：將敵方的聚氣值散去3750"
+     },
+     {
+      "name": "正反乾坤劍",
+      "tier": "六階",
+      "permanent_stats": "攻擊、御劍",
+      "cast_effect": "滯身：使對手的集氣類效果失效，持續5回合劍客：當前武學造成的劍法傷害增加15%",
+      "combo_effect": "兩儀歸宗功：威力值提高33%",
+      "equipped_effect": "當武學突破至150級後，啟動以下效果·出招效果增強為：出招1：使對手的集氣類效果失效，持續6回合出招2：當前武學造成的劍法傷害增加18%劍法攻擊時，有12%概率自身獲得“提氣”效果；①提氣：聚氣速度提高25%，持續4回合；",
+      "insight_moves": "領悟1：聚氣速度降低3%，持續4回合； 領悟2：攻擊提高15%，持續4回合； 領悟3：造成的攻擊傷害增加30%； 領悟4：造成對手當前血量15%的傷害"
+     },
+     {
+      "name": "兩儀歸宗功",
+      "tier": "六階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "崑崙：攻擊時，有40%概率附帶流血效果，持續7回合； 克敵：造成的攻擊傷害增加10%，持續5回合",
+      "combo_effect": "/",
+      "equipped_effect": "免疫冰封，拳掌和劍法威力增加25%；劍法連擊率提高15%，触发连击时，额外获得聚气速度提高15%，持续4回合；",
+      "insight_moves": "領悟1：聚氣值增加330； 領悟2：攻擊提高4.2%，防禦提高6.1%，持續4回合（初級）； 領悟3：受到的攻擊傷害降低22%，持續6回合； 領悟4：恢復最大生命值15%+2317點生命"
+     }
+    ]
+   },
+   {
+    "name": "唐門",
+    "specialty": "奇門",
+    "description": "唐門以奇門為主，拳法為輔，狀態較多",
+    "ultimate": "滿天花雨扇",
+    "era": "十六門派擴充(2022)",
+    "source_url": "https://wulin.tecogames.com/archives/1056",
+    "martial_art_count": 16,
+    "martial_arts": [
+     {
+      "name": "唐氏拳法",
+      "tier": "一階",
+      "permanent_stats": "防禦、拳掌",
+      "cast_effect": "高連：該武學的連擊率提升21%",
+      "combo_effect": "唐氏心法：威力值提高30%",
+      "equipped_effect": "/",
+      "insight_moves": "暴擊率提高10%，持續4回合"
+     },
+     {
+      "name": "唐氏扇法",
+      "tier": "一階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "冰封：聚氣速度降低1%，持續1~2回合",
+      "combo_effect": "唐氏心法：該武學的暴擊率提升50%",
+      "equipped_effect": "/",
+      "insight_moves": "將敵方的聚氣值散去1625"
+     },
+     {
+      "name": "唐氏心法",
+      "tier": "一階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "昂揚：攻擊提高9%，持續4回合",
+      "combo_effect": "/",
+      "equipped_effect": "攻擊時有12%概率附帶奪血效果，奇門連擊率提高7%",
+      "insight_moves": "受到攻擊時，有33% 概率提升攻擊和奇門，持續4回合"
+     },
+     {
+      "name": "毒砂拳",
+      "tier": "二階",
+      "permanent_stats": "防禦、掌拳",
+      "cast_effect": "中毒：每回合減少生命最大值1.4%的生命，持續3回合",
+      "combo_effect": "羅喉神針：威力值提高55%",
+      "equipped_effect": "/",
+      "insight_moves": "禁止使用外功，持續1回合"
+     },
+     {
+      "name": "羅喉神針",
+      "tier": "二階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "流血：每回合減少當前生命值3.3%+15點生命，持續3回合",
+      "combo_effect": "毒砂拳：該武學的暴擊率提升100%",
+      "equipped_effect": "/",
+      "insight_moves": "造成的攻擊傷害增加15%"
+     },
+     {
+      "name": "殘破心經",
+      "tier": "二階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "狂暴：暴擊率提高10%，持續4回合",
+      "combo_effect": "毒砂拳、羅喉神針、流雲身法：連擊率提高25%，持續5回合",
+      "equipped_effect": "攻擊時有12%概率附帶奪血效果，奇門連擊率提高10%",
+      "insight_moves": "受到攻擊時，有33% 概率提升攻擊和奇門，持續4回合"
+     },
+     {
+      "name": "流雲身法",
+      "tier": "二階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣：聚氣速度提高22%，持續4回合",
+      "combo_effect": "受到的攻擊傷害降低25%，持續4回合",
+      "equipped_effect": "/",
+      "insight_moves": "連擊率提高7.5%，持續4回合"
+     },
+     {
+      "name": "震天掌法",
+      "tier": "三階",
+      "permanent_stats": "防禦、掌拳",
+      "cast_effect": "內傷：使用武學是減少內力消耗量112.5%的生命與當前2.4%的生命，持續3回合",
+      "combo_effect": "無相劫指：每回合減少當前生命值3.7%+34點生命，持續3回合",
+      "equipped_effect": "/",
+      "insight_moves": "領悟1：攻擊降低12%，持續4回合 領悟2：聚氣速度降為0，持續1回合"
+     },
+     {
+      "name": "天魔雨袖箭",
+      "tier": "三階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "殺氣：將敵方的聚氣值散去2700",
+      "combo_effect": "虯龍鞭法：該武學的連擊率提升20%",
+      "equipped_effect": "/",
+      "insight_moves": "領悟1：攻擊降低8%，防禦降低10%，持續4回合 領悟2：每回合減少生命最大值1.7%的生命，持續3回合"
+     },
+     {
+      "name": "五毒神砂掌",
+      "tier": "四階",
+      "permanent_stats": "防禦、掌拳",
+      "cast_effect": "截脈：禁止使用內功，持續4回合",
+      "combo_effect": "逍遙折梅手：每回合減少生命最大值2%的生命，持續3回合",
+      "equipped_effect": "/",
+      "insight_moves": "領悟1：命中率降低12%，持續4回合 領悟2：每回合減少當前生命值4.1%+73點生命，持續3回合"
+     },
+     {
+      "name": "追魂奪命鏢",
+      "tier": "四階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "蝕體：造成敵方當前生命11%的傷害",
+      "combo_effect": "幽魂判官筆：該武學的連擊率提升25%",
+      "equipped_effect": "/",
+      "insight_moves": "領悟1：禁止使用外功，持續2回合 領悟2：將敵方的聚氣值散去3200"
+     },
+     {
+      "name": "鬼影步法",
+      "tier": "四階",
+      "permanent_stats": "閃避",
+      "cast_effect": "提氣：聚氣速度提高27%，持續4回合",
+      "combo_effect": "/",
+      "equipped_effect": "/",
+      "insight_moves": "領悟1：暴擊率提高15%，持續4回合 領悟2：聚氣值增加2480"
+     },
+     {
+      "name": "天絕神拳",
+      "tier": "五階",
+      "permanent_stats": "防禦、掌拳",
+      "cast_effect": "封步：使輕功上陣效果內免疫/主動/被動效果失效，持續3回合",
+      "combo_effect": "彈指神功：造成敵方當前生命13%的傷害",
+      "equipped_effect": "/",
+      "insight_moves": "領悟1：攻擊提高15%，持續4回合 領悟2：禁止使用輕功，持續5回合 領悟3：聚氣速度降低2%，持續3~4回合"
+     },
+     {
+      "name": "暴雨梨花針",
+      "tier": "五階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "重傷：每回合減少當前3.7%的生命值與內力值，持續3回合",
+      "combo_effect": "金剛大力杵：該武學的連擊率提升30%",
+      "equipped_effect": "/",
+      "insight_moves": "領悟1：聚氣值增加2890 領悟2：禁止使用雜學，持續5回合 領悟3：攻擊命中時自身扣除當前2.8%的生命，持續6回合"
+     },
+     {
+      "name": "滿天花雨扇",
+      "tier": "六階",
+      "permanent_stats": "攻擊、奇門",
+      "cast_effect": "封經：使雜學上陣效果內免疫/主動/被動效果失效，持續4回合 奇客：當前武學造成的奇門傷害增加15%",
+      "combo_effect": "玄天神功：威力值提高33%",
+      "equipped_effect": "當武學突破至150級後，啟動以下效果·出招效果增強為：出招1：使雜學上陣效果內免疫/主動/被動效果失效，持續6回合 出招2：當前武學造成的奇門傷害增加18% 奇門武學攻擊時，有12%概率對敵方造成“重傷”效果； ①重傷：每回合減少當前4.2%的生命值與內力值，持續3回合；",
+      "insight_moves": "領悟1：將敵方的聚氣值散去4300 領悟2：使用武學是減少內力消耗量225%的生命與當前3%的生命，持續3回合 領悟3：造成的攻擊傷害增加30% 領悟4：使內功上陣效果內免疫/主動/被動效果失效，持續4回合"
+     },
+     {
+      "name": "玄天神功",
+      "tier": "六階",
+      "permanent_stats": "生命、內力",
+      "cast_effect": "唐門：攻擊時，有40%概率附帶中毒效果，持續7回合 克敵：造成的攻擊傷害增加10%，持續5回合",
+      "combo_effect": "/",
+      "equipped_effect": "免疫封穴，拳掌和奇門威力增加25%；奇門連擊率提高15%，觸發連擊時，額外對敵方造成“流血”效果；",
+      "insight_moves": "領悟1：聚氣值增加3300 領悟2：暴擊率提高25%，持續4回合 領悟3：受到的攻擊傷害降低22%，持續6回合 領悟4：恢復最大生命值15%+2317點生命"
+     }
+    ]
+   }
+  ]
+ },
+ "martial_arts": {
+  "categories": {
+   "attack": [
+    "禦劍",
+    "耍刀",
+    "拳掌",
+    "奇門"
+   ],
+   "support": [
+    "輕功",
+    "內功",
+    "雜學"
+   ]
+  },
+  "rarity_order": [
+   "白",
+   "綠",
+   "藍",
+   "紫",
+   "金",
+   "紅"
+  ],
+  "rarity_extra": "另有玩家自創武學",
+  "fragment_synthesis": {
+   "白": 5,
+   "綠": 10,
+   "藍": 15,
+   "紫": 20,
+   "金": 25,
+   "紅": 30
+  },
+  "level_caps": "門內武學與葵花寶典上限120級；其他可達150級（新手必看16點）",
+  "progression_terms": [
+   "等級(學習點)",
+   "突破(解除等級上限；150級解鎖額外效果)",
+   "境界/疊層(最高10層，秘籍消耗 1 1 1 2 2 2 3 3 4 5 共24本)",
+   "領悟招式",
+   "精研",
+   "武學點",
+   "組合效果",
+   "上陣效果",
+   "助陣格子(只觸發組合)"
+  ],
+  "battle_deck": "戰鬥下方 6 格武學欄（2×3），玩家影片稽核",
+  "sect_martial_arts_total": 255,
+  "drop_table": {
+   "source": "https://forum.gamer.com.tw/C.php?bsn=38626&snA=45",
+   "count": 114,
+   "by_rarity": {
+    "白色": 4,
+    "綠色": 14,
+    "藍色": 19,
+    "紫色": 32,
+    "金色": 25,
+    "紅色": 20
+   },
+   "entries": [
+    {
+     "name": "松濤劍法",
+     "rarity": "白色",
+     "drop": "簡單第1章第6話"
+    },
+    {
+     "name": "太平槍法",
+     "rarity": "白色",
+     "drop": "簡單第2章第6話"
+    },
+    {
+     "name": "柴刀三式",
+     "rarity": "白色",
+     "drop": "簡單第3章第9話"
+    },
+    {
+     "name": "蜈蚣爪",
+     "rarity": "白色",
+     "drop": "精英第1章第6話"
+    },
+    {
+     "name": "白駝山秘掌",
+     "rarity": "綠色",
+     "drop": "簡單第1章第15話"
+    },
+    {
+     "name": "涅槃刀法",
+     "rarity": "綠色",
+     "drop": "簡單第2章第15話"
+    },
+    {
+     "name": "萬花劍法",
+     "rarity": "綠色",
+     "drop": "簡單第3章第15話"
+    },
+    {
+     "name": "帶脈論",
+     "rarity": "綠色",
+     "drop": "簡單第4章第6話"
+    },
+    {
+     "name": "無量劍法",
+     "rarity": "綠色",
+     "drop": "簡單第5章第6話"
+    },
+    {
+     "name": "大月鐧",
+     "rarity": "綠色",
+     "drop": "簡單第6章第6話"
+    },
+    {
+     "name": "筆墨入函",
+     "rarity": "綠色",
+     "drop": "精英第1章第15話"
+    },
+    {
+     "name": "八卦刀法",
+     "rarity": "綠色",
+     "drop": "精英第2章第6話"
+    },
+    {
+     "name": "嵩山劍法",
+     "rarity": "綠色",
+     "drop": "精英第2章第15話"
+    },
+    {
+     "name": "鶴蛇八式",
+     "rarity": "綠色",
+     "drop": "精英第3章第9話"
+    },
+    {
+     "name": "分筋錯骨手",
+     "rarity": "綠色",
+     "drop": "精英第3章第15話"
+    },
+    {
+     "name": "千金方",
+     "rarity": "綠色",
+     "drop": "精英第4章第6話"
+    },
+    {
+     "name": "百花拳法",
+     "rarity": "綠色",
+     "drop": "精英第5章第6話"
+    },
+    {
+     "name": "和光同塵刀",
+     "rarity": "綠色",
+     "drop": "精英第6章第6話"
+    },
+    {
+     "name": "無相劫指",
+     "rarity": "藍色",
+     "drop": "簡單第4章第15話"
+    },
+    {
+     "name": "嫁衣刀法",
+     "rarity": "藍色",
+     "drop": "簡單第5章第15話"
+    },
+    {
+     "name": "神罩功",
+     "rarity": "藍色",
+     "drop": "簡單第6章第15話"
+    },
+    {
+     "name": "蒼龍刀法",
+     "rarity": "藍色",
+     "drop": "簡單第7章第6話"
+    },
+    {
+     "name": "泰山十八盤",
+     "rarity": "藍色",
+     "drop": "簡單第8章第6話"
+    },
+    {
+     "name": "佛陀降魔功",
+     "rarity": "藍色",
+     "drop": "簡單第9章第6話"
+    },
+    {
+     "name": "玄女劍法",
+     "rarity": "藍色",
+     "drop": "精英第4章第15話"
+    },
+    {
+     "name": "虯龍鞭法",
+     "rarity": "藍色",
+     "drop": "精英第5章第15話"
+    },
+    {
+     "name": "嫁衣神功",
+     "rarity": "藍色",
+     "drop": "精英第6章第15話"
+    },
+    {
+     "name": "大漠萬里鞭",
+     "rarity": "藍色",
+     "drop": "精英第7章第6話"
+    },
+    {
+     "name": "蝕骨綿掌",
+     "rarity": "藍色",
+     "drop": "精英第8章第6話"
+    },
+    {
+     "name": "疾風快劍",
+     "rarity": "藍色",
+     "drop": "精英第9章第6話"
+    },
+    {
+     "name": "琴瑟絕弦",
+     "rarity": "藍色",
+     "drop": "困難第1章第6話"
+    },
+    {
+     "name": "嵩山掌法",
+     "rarity": "藍色",
+     "drop": "困難第2章第6話"
+    },
+    {
+     "name": "五虎斷門刀",
+     "rarity": "藍色",
+     "drop": "困難第3章第9話"
+    },
+    {
+     "name": "陰陽逆刃",
+     "rarity": "藍色",
+     "drop": "困難第4章第6話"
+    },
+    {
+     "name": "摧心掌",
+     "rarity": "藍色",
+     "drop": "困難第5章第6話"
+    },
+    {
+     "name": "五鬼三才刀",
+     "rarity": "藍色",
+     "drop": "困難第6章第6話"
+    },
+    {
+     "name": "點蒼劍法",
+     "rarity": "藍色",
+     "drop": "困難第7章第6話"
+    },
+    {
+     "name": "鐵掌",
+     "rarity": "紫色",
+     "drop": "簡單第7章第15話"
+    },
+    {
+     "name": "快意刀法",
+     "rarity": "紫色",
+     "drop": "簡單第8章第15話"
+    },
+    {
+     "name": "無相神功",
+     "rarity": "紫色",
+     "drop": "簡單第9章第15話"
+    },
+    {
+     "name": "金剛不壞體",
+     "rarity": "紫色",
+     "drop": "簡單第10章第15話"
+    },
+    {
+     "name": "幽魂判官筆",
+     "rarity": "紫色",
+     "drop": "簡單第11章第15話"
+    },
+    {
+     "name": "碧蕭劍法",
+     "rarity": "紫色",
+     "drop": "精英第7章第15話"
+    },
+    {
+     "name": "黃龍鞭法",
+     "rarity": "紫色",
+     "drop": "精英第8章第15話"
+    },
+    {
+     "name": "吸星訣",
+     "rarity": "紫色",
+     "drop": "精英第9章第15話"
+    },
+    {
+     "name": "五行拳",
+     "rarity": "紫色",
+     "drop": "精英第10章第6話"
+    },
+    {
+     "name": "鴛鴦刃",
+     "rarity": "紫色",
+     "drop": "精英第11章第6話"
+    },
+    {
+     "name": "海淵刀法",
+     "rarity": "紫色",
+     "drop": "困難第1章第15話"
+    },
+    {
+     "name": "越女劍法",
+     "rarity": "紫色",
+     "drop": "困難第2章第15話"
+    },
+    {
+     "name": "書箋丹青",
+     "rarity": "紫色",
+     "drop": "困難第3章第15話"
+    },
+    {
+     "name": "逍遙折梅手",
+     "rarity": "紫色",
+     "drop": "困難第4章第15話"
+    },
+    {
+     "name": "黃帝內經",
+     "rarity": "紫色",
+     "drop": "困難第5章第15話"
+    },
+    {
+     "name": "段家劍法",
+     "rarity": "紫色",
+     "drop": "困難第6章第15話"
+    },
+    {
+     "name": "幽門石爪索",
+     "rarity": "紫色",
+     "drop": "困難第7章第15話"
+    },
+    {
+     "name": "赤煉毒掌",
+     "rarity": "紫色",
+     "drop": "困難第8章第6話"
+    },
+    {
+     "name": "疾風快刀",
+     "rarity": "紫色",
+     "drop": "困難第9章第6話"
+    },
+    {
+     "name": "虯枝劍法",
+     "rarity": "紫色",
+     "drop": "困難第10章第6話"
+    },
+    {
+     "name": "反手道",
+     "rarity": "紫色",
+     "drop": "困難第11章第6話"
+    },
+    {
+     "name": "奔雷刀法",
+     "rarity": "紫色",
+     "drop": "噩夢第1章第6話"
+    },
+    {
+     "name": "長河落日劍",
+     "rarity": "紫色",
+     "drop": "噩夢第1章第15話"
+    },
+    {
+     "name": "火雲十三鞭",
+     "rarity": "紫色",
+     "drop": "噩夢第2章第6話"
+    },
+    {
+     "name": "勝家刀法",
+     "rarity": "紫色",
+     "drop": "噩夢第2章第15話"
+    },
+    {
+     "name": "破雲摘星劍",
+     "rarity": "紫色",
+     "drop": "噩夢第3章第9話"
+    },
+    {
+     "name": "飛環套月",
+     "rarity": "紫色",
+     "drop": "噩夢第3章第15話"
+    },
+    {
+     "name": "金剛摔碑掌",
+     "rarity": "紫色",
+     "drop": "噩夢第4章第6話"
+    },
+    {
+     "name": "追魂連環劍",
+     "rarity": "紫色",
+     "drop": "噩夢第5章第6話"
+    },
+    {
+     "name": "齊眉五行棍",
+     "rarity": "紫色",
+     "drop": "噩夢第6章第6話"
+    },
+    {
+     "name": "曉月寒心掌",
+     "rarity": "紫色",
+     "drop": "噩夢第7章第6話"
+    },
+    {
+     "name": "鬼門刀法",
+     "rarity": "紫色",
+     "drop": "噩夢第8章第6話"
+    },
+    {
+     "name": "玄虛刀法",
+     "rarity": "金色",
+     "drop": "簡單第12章第15話"
+    },
+    {
+     "name": "天龍十七式",
+     "rarity": "金色",
+     "drop": "簡單第13章第15話"
+    },
+    {
+     "name": "金光蛇影劍",
+     "rarity": "金色",
+     "drop": "精英第10章第15話"
+    },
+    {
+     "name": "普陀杖法",
+     "rarity": "金色",
+     "drop": "精英第11章第15話"
+    },
+    {
+     "name": "彈指神通",
+     "rarity": "金色",
+     "drop": "精英第12章第6話"
+    },
+    {
+     "name": "兩儀反轉刀",
+     "rarity": "金色",
+     "drop": "精英第13章第6話"
+    },
+    {
+     "name": "萬勝連環刀",
+     "rarity": "金色",
+     "drop": "精英第14章第6話"
+    },
+    {
+     "name": "劍器",
+     "rarity": "金色",
+     "drop": "精英第15章第6話"
+    },
+    {
+     "name": "玄冥掌法",
+     "rarity": "金色",
+     "drop": "困難第8章第15話"
+    },
+    {
+     "name": "龍虎絕命殺",
+     "rarity": "金色",
+     "drop": "困難第9章第15話"
+    },
+    {
+     "name": "龍象般若大法",
+     "rarity": "金色",
+     "drop": "困難第10章第15話"
+    },
+    {
+     "name": "金鵬刀法",
+     "rarity": "金色",
+     "drop": "困難第11章第15話"
+    },
+    {
+     "name": "兩儀劍法",
+     "rarity": "金色",
+     "drop": "困難第12章第6話"
+    },
+    {
+     "name": "流雲飛袖",
+     "rarity": "金色",
+     "drop": "困難第13章第6話"
+    },
+    {
+     "name": "無影神鞭",
+     "rarity": "金色",
+     "drop": "困難第14章第6話"
+    },
+    {
+     "name": "落英繽紛掌",
+     "rarity": "金色",
+     "drop": "困難第15章第6話"
+    },
+    {
+     "name": "古詩劍法",
+     "rarity": "金色",
+     "drop": "噩夢第4章第15話"
+    },
+    {
+     "name": "碧海蒼穹曲",
+     "rarity": "金色",
+     "drop": "噩夢第5章第15話"
+    },
+    {
+     "name": "天佛降魔掌",
+     "rarity": "金色",
+     "drop": "噩夢第6章第15話"
+    },
+    {
+     "name": "達摩劍法",
+     "rarity": "金色",
+     "drop": "噩夢第7章第15話"
+    },
+    {
+     "name": "呼延鞭法",
+     "rarity": "金色",
+     "drop": "噩夢第8章第15話"
+    },
+    {
+     "name": "如意蘭花手",
+     "rarity": "金色",
+     "drop": "噩夢第9章第6話"
+    },
+    {
+     "name": "陰風斷魂刀",
+     "rarity": "金色",
+     "drop": "噩夢第9章第15話"
+    },
+    {
+     "name": "金剛大力杵",
+     "rarity": "金色",
+     "drop": "噩夢第10章第6話"
+    },
+    {
+     "name": "九陰魔爪",
+     "rarity": "金色",
+     "drop": "噩夢第11章第6話"
+    },
+    {
+     "name": "太玄真經",
+     "rarity": "紅色",
+     "drop": "簡單第14章第15話"
+    },
+    {
+     "name": "百步飛天",
+     "rarity": "紅色",
+     "drop": "簡單第15章第15話"
+    },
+    {
+     "name": "無鋒劍法",
+     "rarity": "紅色",
+     "drop": "精英第12章第15話"
+    },
+    {
+     "name": "金剛伏魔鞭法",
+     "rarity": "紅色",
+     "drop": "精英第13章第15話"
+    },
+    {
+     "name": "九陽神功",
+     "rarity": "紅色",
+     "drop": "精英第14章第15話"
+    },
+    {
+     "name": "葵花鬼步",
+     "rarity": "紅色",
+     "drop": "精英第15章第15話"
+    },
+    {
+     "name": "火焰刀法",
+     "rarity": "紅色",
+     "drop": "困難第12章第15話"
+    },
+    {
+     "name": "苗家劍法",
+     "rarity": "紅色",
+     "drop": "困難第13章第15話"
+    },
+    {
+     "name": "天山陰陽掌",
+     "rarity": "紅色",
+     "drop": "困難第14章第15話"
+    },
+    {
+     "name": "無名刀法",
+     "rarity": "紅色",
+     "drop": "困難第15章第15話"
+    },
+    {
+     "name": "斷絕傷心掌",
+     "rarity": "紅色",
+     "drop": "噩夢第10章第15話"
+    },
+    {
+     "name": "小李飛刀",
+     "rarity": "紅色",
+     "drop": "噩夢第11章第15話"
+    },
+    {
+     "name": "天龍一棍",
+     "rarity": "紅色",
+     "drop": "噩夢第12章第6話"
+    },
+    {
+     "name": "唯別黯然掌",
+     "rarity": "紅色",
+     "drop": "噩夢第12章第15話"
+    },
+    {
+     "name": "葵花劍法",
+     "rarity": "紅色",
+     "drop": "噩夢第13章第6話"
+    },
+    {
+     "name": "龍象般若杖法",
+     "rarity": "紅色",
+     "drop": "噩夢第13章第15話"
+    },
+    {
+     "name": "靈蛇棍法",
+     "rarity": "紅色",
+     "drop": "噩夢第14章第6話"
+    },
+    {
+     "name": "一陽指",
+     "rarity": "紅色",
+     "drop": "噩夢第14章第15話"
+    },
+    {
+     "name": "刀聖拔刀術",
+     "rarity": "紅色",
+     "drop": "噩夢第15章第6話"
+    },
+    {
+     "name": "連城劍法",
+     "rarity": "紅色",
+     "drop": "噩夢第15章第15話"
+    }
+   ]
+  },
+  "self_created": {
+   "source": "官方維護公告 (tecogames archives/2164)",
+   "rules_source": "https://wulin.tecogames.com/archives/3093",
+   "rules": [
+    "自創武功為外功類型（刀、劍、拳、奇門）",
+    "自創武功的觸發概率與同品質普通武學一致",
+    "效果不可重複；領悟效果可重複使用一次，不能與出招效果重複",
+    "具體數值由官方依遊戲平衡調整"
+   ],
+   "count": 15,
+   "entries": [
+    {
+     "name": "蠱惑的槍",
+     "rarity": "紅色",
+     "category": "奇門",
+     "text": "突破前 | 出招效果 | | | 三連：出招時25%概率連續攻擊敵方三次，期間可疊加效果 散功：每回合減少最大內力值2.6%的內力，持續3回合 腐骨：減少敵方當前內力15%的內力 | | 突破後 | 上陣效果 | | | 上陣效果：聚氣值增加100點； 當武學突破至150級後，啟動以下效果： 出招效果增強為： 出招1：出招時35%概率連續攻擊敵方三次，期間可疊加效果 出招2：每回合減少最大內力值4.1%的內力，持續3回合 出招3：減少敵方當前內力17%的內力； 此武學攻擊時，額外使自身獲得“治療”效果； ①治療：恢復最大生命值15%+2317點生命； | 組合武學：太陽能電筒 組合效果：免疫封組"
+    },
+    {
+     "name": "太陽能電筒",
+     "rarity": "紅色",
+     "category": "奇門",
+     "text": "突破前 | 出招效果 | | | 打斷：清除敵方當前所有聚氣值（殺氣類效果） 竊取：隨機敵方3個增益狀態轉移到自身（連擊不疊加） | | 突破後 | 上陣效果 | | | 上陣效果：聚氣值增加100點； 當武學突破至150級後，啟動以下效果： 出招效果增強為： 出招1：清除敵方當前所有聚氣值（無視免疫殺氣） 出招2：隨機敵方4個增益狀態轉移到自身（連擊不疊加） 此武學攻擊時，額外使自身獲得“轉移”效果； ①轉移：隨機自身3個減益效果轉移到敵方（連擊不疊加）； | 組合武學：蠱惑的槍 組合效果：免疫散功"
+    },
+    {
+     "name": "新手十連",
+     "rarity": "紅色",
+     "category": "拳法",
+     "text": "突破前 | 出招效果 | | | 三連：出招時25%概率連續攻擊敵方三次，期間可疊加效果 連破：造成的攻擊傷害當回合提高33%，並自身附帶“高級內傷” 打斷：清除敵方當前所有聚氣值（殺氣類效果） | | 突破後 | 上陣效果 | | | 上陣效果：命中率提高8%； 當武學突破至150級後，啟動以下效果： 出招效果增強為： 出招1：出招時35%概率連續攻擊敵方三次，期間可疊加效果 出招2：取消附帶“高級內傷”，造成的攻擊傷害當回合提高36% 出招3：清除敵方當前所有聚氣值（無視免疫殺氣）； 此武學攻擊時，有100%概率使自身攻擊必定暴擊； | 組合武學：藍蕾天星．改 組合效果：此武學攻擊時，有100%概率使本武學造成的傷害結果提升至110%"
+    },
+    {
+     "name": "藍蕾天星．改",
+     "rarity": "紅色",
+     "category": "拳法",
+     "text": "突破前 | 出招效果 | | | 三連：出招時有25%概率連續攻擊敵方3次，期間可疊加效果 連攜：立即出手銜接下一式武學（集氣類效果） | | 突破後 | 上陣效果 | | | 上陣效果：武學威力增加5%； 當武學突破至150級後，啟動以下效果： 出招效果增強為： 出招1：出招時35%概率連續攻擊敵方三次，期間可疊加效果 出招2：立即出手銜接下一式武學（無視滯身效果） 此武學攻擊時，額外對敵方造成“創傷”效果； ①創傷：受到攻擊傷害增加15%，被暴擊時該效果臨時提升為25%，持續4回合； | 組合武學：新手十連 組合效果：免疫封經 2、新增了12本金色自創武學突破效果："
+    },
+    {
+     "name": "沈默是柑",
+     "rarity": "金色",
+     "category": "奇門",
+     "text": "突破前 | 出招效果 | | | 竊取：隨機敵方2個增益狀態轉移到自身（連擊不疊加） | | 突破後 | 上陣效果 | | | 上陣效果：聚氣值增加100點； 當武學突破至150級後，啟動以下效果： 出招效果增強為： 出招：隨機敵方3個增益狀態轉移到自身（連擊不疊加） 此武學攻擊時，有50%概率使自身獲得“淨化”效果； ①淨化：解除所有負面狀態；"
+    },
+    {
+     "name": "戰龍在野",
+     "rarity": "金色",
+     "category": "奇門",
+     "text": "突破前 | 出招效果 | | | 加力：威力值提高255點，持續4回合 | | 突破後 | 上陣效果 | | | 上陣效果：武學威力增加5%； 當武學突破至150級後，啟動以下效果： 出招效果增強為： 出招：威力值提高255點，持續6回合 此武學攻擊時，有50%概率使自身獲得“致命”效果； ①致命：造成的攻擊傷害增加21%；"
+    },
+    {
+     "name": "十八銅人棍",
+     "rarity": "金色",
+     "category": "奇門",
+     "text": "突破前 | 出招效果 | | | 奇傷：當前武學造成的奇門傷害增加12%（每使用一次本武學，單次疊加3%傷害，連擊不疊加） | | 突破後 | 上陣效果 | | | 上陣效果：造成的攻擊傷害增加3%； 當武學突破至150級後，啟動以下效果： 出招效果增強為： 出招：當前武學造成的奇門傷害增加15%（每使用一次本武學，單次疊加5%傷害，連擊不疊加） 此武學攻擊時，額外使自身獲得“克敵”效果； ①克敵：造成的攻擊傷害提升7%，持續4回合；"
+    },
+    {
+     "name": "新奇是橙",
+     "rarity": "金色",
+     "category": "奇門",
+     "text": "突破前 | 出招效果 | | | 無畏：免疫收到減益狀態，持續2回合 | | 突破後 | 上陣效果 | | | 上陣效果：聚氣值增加100點； 當武學突破至150級後，啟動以下效果： 出招效果增強為： 出招：免疫收到減益狀態，持續3回合 此武學攻擊時，有50%概率使自身獲得“治療”效果； ①治療：恢復最大生命值13.5%+6840點生命；"
+    },
+    {
+     "name": "富是蘋果",
+     "rarity": "金色",
+     "category": "奇門",
+     "text": "突破前 | 出招效果 | | | 傷神：減少敵方4%的最大生命上限值（最多減少至剩餘30%的最大生命值，連擊不疊加） | | 突破後 | 上陣效果 | | | 上陣效果：命中率提高8%； 當武學突破至150級後，啟動以下效果： 出招效果增強為： 出招：減少敵方6%的最大生命上限值（最多減少至剩餘30%的最大生命值，連擊不疊加） 此武學攻擊時，有50%概率使自身獲得“連攜”效果； ①連攜：立即出手銜接下一式武學（集氣類效果）；"
+    },
+    {
+     "name": "唯利是桃",
+     "rarity": "金色",
+     "category": "奇門",
+     "text": "突破前 | 出招效果 | | | 傷神：減少敵方4%的最大生命上限值（最多減少至剩餘30%的最大生命值，連擊不疊加） | | 突破後 | 上陣效果 | | | 上陣效果：命中率提高8%； 當武學突破至150級後，啟動以下效果： 出招效果增強為： 出招：減少敵方6%的最大生命上限值（最多減少至剩餘30%的最大生命值，連擊不疊加） 此武學攻擊時，有50%概率使自身獲得“連攜”效果； ①連攜：立即出手銜接下一式武學（集氣類效果）；"
+    },
+    {
+     "name": "千飛劍法",
+     "rarity": "金色",
+     "category": "劍法",
+     "text": "突破前 | 出招效果 | | | 神氣：增加自身4%的最大生命上限值（最多增加只初始170%的最大生命值，連擊不疊加） | | 突破後 | 上陣效果 | | | 上陣效果：命中率提高8%； 當武學突破至150級後，啟動以下效果： 出招效果增強為： 出招：增加自身6%的最大生命上限值（最多增加只初始170%的最大生命值，連擊不疊加） 此武學攻擊時，有50%概率使自身獲得“連攜”效果； ①連攜：立即出手銜接下一式武學（集氣類效果）； | 組合武學：儒風劍法 組合效果：此武學攻擊時，有50%概率使自身獲得“淨化”效果； ①淨化：解除所有負面狀態；"
+    },
+    {
+     "name": "萬禁太封",
+     "rarity": "金色",
+     "category": "拳法",
+     "text": "突破前 | 出招效果 | | | 神氣：增加自身4%的最大生命上限值（最多增加只初始170%的最大生命值，連擊不疊加） | | 突破後 | 上陣效果 | | | 上陣效果：閃避率提高8%； 當武學突破至150級後，啟動以下效果： 出招效果增強為： 出招：增加自身6%的最大生命上限值（最多增加只初始170%的最大生命值，連擊不疊加） 此武學攻擊時，額外對敵方造成“蝕體”效果； ①蝕體：造成敵方當前生命13%的傷害；"
+    },
+    {
+     "name": "含笑半步癲",
+     "rarity": "金色",
+     "category": "拳法",
+     "text": "突破前 | 出招效果 | | | 繳械：禁止使用外功出招效果，持續3回合 | | 突破後 | 上陣效果 | | | 上陣效果：聚氣值增加100點； 當武學突破至150級後，啟動以下效果： 出招效果增強為： 出招：禁止使用外功出招效果，持續4回合； 此武學攻擊時，有50%概率觸發“禁驅”效果； ①禁驅：敵方驅散效果無效，持續5回合； | 組合武學：20年功力點頂 組合效果：免疫奪血"
+    },
+    {
+     "name": "20年功力點頂",
+     "rarity": "金色",
+     "category": "拳法",
+     "text": "突破前 | 出招效果 | | | 高連：該武學的連擊率提升33% | | 突破後 | 上陣效果 | | | 上陣效果：聚氣值增加100點； 當武學突破至150級後，啟動以下效果： 出招效果增強為： 出招：該武學的連擊率提升36%； 此武學攻擊時，有50%概率觸發“禁驅”效果； ①禁驅：敵方驅散效果無效，持續5回合； | 組合武學：含笑半步癲 組合效果：免疫散功"
+    },
+    {
+     "name": "狂傲雙獅拳",
+     "rarity": "金色",
+     "category": "拳法",
+     "text": "突破前 | 出招效果 | | | 轉移：隨機自身2個減益狀態轉移到敵方（連擊不疊加） | | 突破後 | 上陣效果 | | | 上陣效果：聚氣值增加100點； 當武學突破至150級後，啟動以下效果： 出招效果增強為： 出招：隨機自身3個減益狀態轉移到敵方（連擊不疊加）； 此武學攻擊時，有50%概率使自身獲得“治療”效果； ①治療：恢復最大生命值13.5%+6840點生命； | 【调整】： 1、调整了跨服华山论剑、跨服帮战、武林争霸、武道大会的分组： 第一組：國際1服-國際12服； 第二組：國際13服-國際19服-華山論劍16服； 第三組：華山論劍17服-十六門派8服； 第四組：十六門派9服-十六門派24服； 第五組：十六門派25服-十六門派34服； 第六組：十六門派35服-十六門派40服； 第七組：十六門派41服-十六門派44服； 《達高科創》 2024年4月18日"
+    }
+   ]
+  },
+  "combos": [
+   {
+    "name": "五毒俱全",
+    "members": [
+     "蜈蚣爪",
+     "白駝山秘掌",
+     "赤煉毒掌",
+     "寒陰指"
+    ],
+    "counter": [
+     "毒經"
+    ]
+   },
+   {
+    "name": "琴棋書畫",
+    "counter": [
+     "千金方"
+    ]
+   },
+   {
+    "name": "四大惡人",
+    "members": [
+     "大月鐧",
+     "鶴蛇八式",
+     "段家劍法",
+     "幽門石爪索"
+    ],
+    "counter": [
+     "子午針灸經",
+     "蝶仙醫書"
+    ]
+   },
+   {
+    "name": "四大神僧",
+    "members": [
+     "五行拳",
+     "齊眉五行棍",
+     "金剛摔碑掌",
+     "飛環套月"
+    ],
+    "counter": [
+     "逆運(真經)"
+    ]
+   },
+   {
+    "name": "五嶽劍法",
+    "members": [
+     "泰山十八盤",
+     "衡山十三式",
+     "萬花劍法",
+     "嵩山劍法",
+     "疾風快劍"
+    ]
+   }
+  ],
+  "combos_source": [
+   "巴哈 遊戲詳細介紹 (bsn=38626)",
+   "鐵血武林 巴哈 新手指南"
+  ]
+ },
+ "status_effects": {
+  "count": 58,
+  "side_icon_colors": "紫色=負面，綠色=增益（巴哈 FAQ）",
+  "entries": [
+   {
+    "name": "中毒",
+    "category": "傷害型",
+    "definition": "每回合減少生命值最大值百分比的生命；對方血量越高傷害越高，容易被克制",
+    "source": "sect tables (大理 五羅輕煙掌 招式); 新手必看16點; 負面流",
+    "mentions_in_sect_tables": 16
+   },
+   {
+    "name": "流血",
+    "category": "傷害型",
+    "definition": "每回合減少當前生命百分比+固定值生命",
+    "source": "sect tables; 新手必看16點",
+    "mentions_in_sect_tables": 38
+   },
+   {
+    "name": "內傷",
+    "category": "傷害型",
+    "definition": "敵方武學消耗內力的同時扣血（如果繳械了就無效）",
+    "source": "sect tables; 新手必看16點",
+    "mentions_in_sect_tables": 39
+   },
+   {
+    "name": "反噬",
+    "category": "傷害型",
+    "definition": "敵方攻擊命中時減少百分比當前生命；不會被克制",
+    "source": "新手必看16點",
+    "mentions_in_sect_tables": 3
+   },
+   {
+    "name": "蝕體",
+    "category": "傷害型",
+    "definition": "造成對手當前生命百分比的傷害（玩家整理約10%-15%左右）；官方自創武學範例：造成敵方當前生命13%的傷害",
+    "source": "新手必看16點; 官方維護公告2164(萬禁太封)",
+    "mentions_in_sect_tables": 7
+   },
+   {
+    "name": "滅盡",
+    "category": "傷害型",
+    "definition": "扣除當前9%生命（峨眉 滅劍 招式）",
+    "source": "sect table 峨眉",
+    "mentions_in_sect_tables": 1
+   },
+   {
+    "name": "傷神",
+    "category": "傷害型",
+    "definition": "減少敵方最大生命上限值（自創範例：4%，150級後6%；最多減少至剩餘30%最大生命值，連擊不疊加）",
+    "source": "官方維護公告2164",
+    "mentions_in_sect_tables": 0
+   },
+   {
+    "name": "封穴",
+    "category": "控制型",
+    "definition": "讓敵方聚氣停止（基本一回合）；若目標已處於封穴，只有同品質或更高品質武學才生效，否則免疫",
+    "source": "新手必看16點; sect tables 十字披紅",
+    "mentions_in_sect_tables": 32
+   },
+   {
+    "name": "冰封",
+    "category": "控制型",
+    "definition": "降低百分比聚氣速度；冰封疊上來可猶如封穴",
+    "source": "新手必看16點; 負面流",
+    "mentions_in_sect_tables": 24
+   },
+   {
+    "name": "殺氣",
+    "category": "控制型",
+    "definition": "扣除對方當前已有聚氣值（黃色進度條）",
+    "source": "新手必看16點; sect tables",
+    "mentions_in_sect_tables": 37
+   },
+   {
+    "name": "殘廢",
+    "category": "控制型",
+    "definition": "固定值減聚氣",
+    "source": "sect tables 金玉瓦礫",
+    "mentions_in_sect_tables": 7
+   },
+   {
+    "name": "打斷",
+    "category": "控制型",
+    "definition": "清除目標當前所有聚氣值（殺氣類）",
+    "source": "sect table 崆峒 七斷七傷拳",
+    "mentions_in_sect_tables": 2
+   },
+   {
+    "name": "繳械",
+    "category": "控制型",
+    "definition": "禁止對手使用攻擊型武學（禁止使用外功）",
+    "source": "新手必看16點; sect tables",
+    "mentions_in_sect_tables": 15
+   },
+   {
+    "name": "截脈",
+    "category": "控制型",
+    "definition": "禁止對手使用內功",
+    "source": "新手必看16點; sect tables",
+    "mentions_in_sect_tables": 3
+   },
+   {
+    "name": "截經",
+    "category": "控制型",
+    "definition": "化宗7 截擊：攻擊時概率給敵方施加截經（高層同時截經、截脈）",
+    "source": "官方 化宗之路 939",
+    "mentions_in_sect_tables": 0
+   },
+   {
+    "name": "封經",
+    "category": "封禁型(三封)",
+    "definition": "使雜學上陣效果內免疫/主動/被動效果失效，持續4回合（唐門 滿天花雨扇）",
+    "source": "sect table 唐門",
+    "mentions_in_sect_tables": 1
+   },
+   {
+    "name": "封步",
+    "category": "封禁型(三封)",
+    "definition": "使輕功上陣效果內免疫/主動/被動效果失效，持續3回合（唐門 天絕神拳）",
+    "source": "sect table 唐門",
+    "mentions_in_sect_tables": 1
+   },
+   {
+    "name": "封脈/封招/封組",
+    "category": "封禁型(三封)",
+    "definition": "玩家整理：三封指封禁某類武學上陣的免疫/被動/主動效果；實戰可能用到四封、五封（封步/封脈/封經/封招/封組）",
+    "source": "TapTap 負面流詳解",
+    "mentions_in_sect_tables": 0
+   },
+   {
+    "name": "滯身",
+    "category": "控制型",
+    "definition": "使對手的集氣類效果失效，持續5回合（崑崙 正反乾坤劍）",
+    "source": "sect table 崑崙",
+    "mentions_in_sect_tables": 1
+   },
+   {
+    "name": "目盲",
+    "category": "控制型",
+    "definition": "降低對手命中（減命中率）",
+    "source": "新手必看16點; sect tables",
+    "mentions_in_sect_tables": 7
+   },
+   {
+    "name": "麻痹",
+    "category": "控制型",
+    "definition": "減閃避率",
+    "source": "sect tables",
+    "mentions_in_sect_tables": 6
+   },
+   {
+    "name": "破綻",
+    "category": "控制型",
+    "definition": "敵方受到的傷害增加%",
+    "source": "新手必看16點; sect tables",
+    "mentions_in_sect_tables": 15
+   },
+   {
+    "name": "虛弱",
+    "category": "控制型",
+    "definition": "百分比減攻擊",
+    "source": "sect tables; 新手必看16點(分心/無力/虛弱 降低敵方攻擊)",
+    "mentions_in_sect_tables": 13
+   },
+   {
+    "name": "無力",
+    "category": "控制型",
+    "definition": "固定值減攻擊",
+    "source": "sect tables",
+    "mentions_in_sect_tables": 8
+   },
+   {
+    "name": "分心",
+    "category": "控制型",
+    "definition": "造成的傷害降",
+    "source": "sect table 華山 獨孤劍法",
+    "mentions_in_sect_tables": 1
+   },
+   {
+    "name": "灼燒",
+    "category": "控制型",
+    "definition": "百分比降低攻擊和防禦",
+    "source": "sect tables; 新手必看16點",
+    "mentions_in_sect_tables": 8
+   },
+   {
+    "name": "破膽",
+    "category": "控制型",
+    "definition": "降威力",
+    "source": "新手必看16點",
+    "mentions_in_sect_tables": 0
+   },
+   {
+    "name": "蝕甲",
+    "category": "控制型",
+    "definition": "百分比減防禦",
+    "source": "sect tables 華山 碎玉拳",
+    "mentions_in_sect_tables": 1
+   },
+   {
+    "name": "減療",
+    "category": "控制型",
+    "definition": "降低治療效果",
+    "source": "新手必看16點",
+    "mentions_in_sect_tables": 0
+   },
+   {
+    "name": "禁療",
+    "category": "控制型",
+    "definition": "禁止/限制治療類效果（銅人 大藏魔刀法 滿級12%觸發）",
+    "source": "sect table 銅人; 官方極境2",
+    "mentions_in_sect_tables": 5
+   },
+   {
+    "name": "集氣",
+    "category": "強化型",
+    "definition": "增加一定數值聚氣值（黃色進度條）",
+    "source": "新手必看16點; sect tables",
+    "mentions_in_sect_tables": 157
+   },
+   {
+    "name": "提氣",
+    "category": "強化型",
+    "definition": "增加聚氣速度（輕功）",
+    "source": "新手必看16點; sect tables",
+    "mentions_in_sect_tables": 38
+   },
+   {
+    "name": "吸氣",
+    "category": "強化型",
+    "definition": "吸收敵方當前已有百分比聚氣值",
+    "source": "新手必看16點",
+    "mentions_in_sect_tables": 0
+   },
+   {
+    "name": "連攜",
+    "category": "強化型",
+    "definition": "立即出手銜接下一式武學（集氣類效果）",
+    "source": "官方維護公告2164",
+    "mentions_in_sect_tables": 0
+   },
+   {
+    "name": "會心",
+    "category": "強化型",
+    "definition": "百分比加威力",
+    "source": "sect tables; 新手必看16點",
+    "mentions_in_sect_tables": 4
+   },
+   {
+    "name": "昂揚",
+    "category": "強化型",
+    "definition": "百分比加攻擊",
+    "source": "sect tables; 新手必看16點",
+    "mentions_in_sect_tables": 7
+   },
+   {
+    "name": "致命",
+    "category": "強化型",
+    "definition": "造成的傷害增加",
+    "source": "sect tables; 新手必看16點",
+    "mentions_in_sect_tables": 33
+   },
+   {
+    "name": "克敵",
+    "category": "強化型",
+    "definition": "造成傷害提升",
+    "source": "sect tables; 新手必看16點",
+    "mentions_in_sect_tables": 16
+   },
+   {
+    "name": "狂暴",
+    "category": "強化型",
+    "definition": "暴擊率增加",
+    "source": "sect tables",
+    "mentions_in_sect_tables": 12
+   },
+   {
+    "name": "高暴/高連/高命",
+    "category": "強化型",
+    "definition": "本武學暴擊率/連擊率/命中率提高",
+    "source": "sect tables",
+    "mentions_in_sect_tables": 16
+   },
+   {
+    "name": "必連",
+    "category": "強化型",
+    "definition": "攻擊必定連擊",
+    "source": "sect table 丐幫 打狗棍法",
+    "mentions_in_sect_tables": 3
+   },
+   {
+    "name": "輕功",
+    "category": "強化型",
+    "definition": "閃避率增加",
+    "source": "sect tables; 新手必看16點",
+    "mentions_in_sect_tables": 18
+   },
+   {
+    "name": "固防",
+    "category": "強化型",
+    "definition": "固定值加防禦",
+    "source": "sect table 少林",
+    "mentions_in_sect_tables": 7
+   },
+   {
+    "name": "加力",
+    "category": "強化型",
+    "definition": "固定值加威力",
+    "source": "sect table 少林",
+    "mentions_in_sect_tables": 34
+   },
+   {
+    "name": "吸血/嗜血",
+    "category": "其他",
+    "definition": "造成傷害部分轉化為生命",
+    "source": "sect tables",
+    "mentions_in_sect_tables": 7
+   },
+   {
+    "name": "化內",
+    "category": "其他",
+    "definition": "當前百分比+固定值扣內力（化內流）",
+    "source": "sect tables; 新手必看16點",
+    "mentions_in_sect_tables": 3
+   },
+   {
+    "name": "散功",
+    "category": "其他",
+    "definition": "減少最大%內力",
+    "source": "新手必看16點",
+    "mentions_in_sect_tables": 0
+   },
+   {
+    "name": "吸內",
+    "category": "其他",
+    "definition": "吸取內力 / 恢復造成傷害百分比的內力",
+    "source": "新手必看16點; sect table 大理 五羅輕煙掌",
+    "mentions_in_sect_tables": 1
+   },
+   {
+    "name": "腐骨",
+    "category": "其他",
+    "definition": "扣除%內力（當前百分比扣內）",
+    "source": "新手必看16點; sect table 峨眉 倚天劍法",
+    "mentions_in_sect_tables": 1
+   },
+   {
+    "name": "活血",
+    "category": "其他",
+    "definition": "每回合恢復%血+固定血",
+    "source": "新手必看16點",
+    "mentions_in_sect_tables": 0
+   },
+   {
+    "name": "治療",
+    "category": "其他",
+    "definition": "單回合治療大量%血+固定血",
+    "source": "新手必看16點; sect tables",
+    "mentions_in_sect_tables": 28
+   },
+   {
+    "name": "淨化",
+    "category": "其他",
+    "definition": "解除所有負面狀態",
+    "source": "官方維護公告2164",
+    "mentions_in_sect_tables": 0
+   },
+   {
+    "name": "恐懼",
+    "category": "負面(後期)",
+    "definition": "攻擊命中時有概率造成恐懼，可疊加（鳳鳴九霄）",
+    "source": "官方 8月1日更新維護公告 2025",
+    "mentions_in_sect_tables": 0
+   },
+   {
+    "name": "威勢",
+    "category": "強化(後期)",
+    "definition": "攻擊命中時有概率使自身獲得，可疊加（鳳鳴九霄 150級後）",
+    "source": "官方 8月1日更新維護公告 2025",
+    "mentions_in_sect_tables": 0
+   },
+   {
+    "name": "歸真",
+    "category": "負面(後期)",
+    "definition": "出招後立即清除敵方當前所有增益狀態，同時無法獲得增益效果，持續3回合（數返真功）",
+    "source": "官方 8月1日更新維護公告 2025",
+    "mentions_in_sect_tables": 0
+   },
+   {
+    "name": "返寰",
+    "category": "強化(後期)",
+    "definition": "攻擊時有20%概率連續攻擊敵方3次，持續3回合（數返真功）",
+    "source": "官方 8月1日更新維護公告 2025",
+    "mentions_in_sect_tables": 0
+   },
+   {
+    "name": "皆滅",
+    "category": "後期",
+    "definition": "受到攻擊時有一定概率獲得，不疊加；觸發概率40%+境界層數*6（數返真功 150級）",
+    "source": "官方 8月1日更新維護公告 2025",
+    "mentions_in_sect_tables": 0
+   },
+   {
+    "name": "轉移",
+    "category": "後期",
+    "definition": "極境2 絕擊：攻擊造成三連後有概率自身獲得轉移效果",
+    "source": "官方 化宗之路 939",
+    "mentions_in_sect_tables": 0
+   }
+  ]
+ },
+ "attributes": {
+  "primary": [
+   "生命",
+   "內力",
+   "攻擊",
+   "防禦"
+  ],
+  "secondary": [
+   "命中",
+   "閃避",
+   "連擊",
+   "暴擊",
+   "修養",
+   "調息",
+   "聚氣"
+  ],
+  "mastery": [
+   "拳掌精通",
+   "耍刀精通",
+   "禦劍精通",
+   "奇門精通"
+  ],
+  "system_values": [
+   "拳掌",
+   "耍刀",
+   "禦劍",
+   "奇門"
+  ],
+  "definitions_source": "鐵血武林 巴哈 wiki 角色系統",
+  "definitions": {
+   "命中": "數值越高，敵人閃躲你攻擊的機率越低",
+   "閃避": "數值越高，越有機會躲過敵人的攻擊",
+   "連擊": "數值越高，同一個武學連續發動兩次的概率越高",
+   "暴擊": "數值越高，暴擊出現的概率越高",
+   "修養": "隨時間增長自身回血效果越好",
+   "調息": "隨時間增長自身內力效果越好",
+   "聚氣": "數值越高集氣速度越快，比敵人快一欄有可能連出兩招",
+   "精通": "使用該系武學額外傷害加成越大，受到該系攻擊時減傷作用越大"
+  },
+  "weapon_tendency": {
+   "刀門": "高暴擊、低連擊",
+   "奇門": "高連擊、低暴擊",
+   "劍門": "高命中",
+   "拳": "平衡",
+   "source": "https://game.zol.com.cn/1073/10737323.html"
+  },
+  "video_panel_observed": {
+   "source": "user gameplay video (v13_vs_wulin_forensic_audit.md, user_vid_crops)",
+   "left": {
+    "當前戰力": 2422800,
+    "攻擊": 115311,
+    "防禦": 44303,
+    "生命": 698284,
+    "內力": 187086,
+    "命中": 44493,
+    "閃避": 45644,
+    "連擊": 29529,
+    "暴擊": 27628,
+    "修養": 34299,
+    "調息": 86269,
+    "聚氣": 1871,
+    "拳掌": 4978,
+    "耍刀": 1857,
+    "禦劍": 2973,
+    "奇門": 7828,
+    "陣法": "絕情漁網陣 2級"
+   },
+   "right": {
+    "當前戰力": 2790636,
+    "攻擊": 110013,
+    "防禦": 49720,
+    "生命": 827682,
+    "內力": 201274,
+    "命中": 43229,
+    "閃避": 50012,
+    "連擊": 17303,
+    "暴擊": 41928,
+    "修養": 33477,
+    "調息": 69563,
+    "聚氣": 1885,
+    "拳掌": 3073,
+    "耍刀": 11981,
+    "禦劍": 2368,
+    "奇門": 2723,
+    "陣法": "絕情漁網陣 3級"
+   }
+  }
+ },
+ "combat_formulas": [
+  {
+   "name": "傷害公式(簡式)",
+   "formula": "((攻擊−防禦)×0.5 + (武學威力+精通效果)) × 精修係數",
+   "extra": [
+    "傷害上限為面板攻擊的3倍",
+    "±5% 隨機浮動"
+   ],
+   "sources": [
+    "鐵血武林 巴哈 新手指南",
+    "https://game.zol.com.cn/1073/10737323.html（原文稱公式未經官方證實）"
+   ]
+  },
+  {
+   "name": "傷害公式(玩家詳式)",
+   "formula": "<（攻擊－對方防禦）*0.5+【招式威力*（1+威力加成）+自身該系值-對方該系值】*（1+精通層數差值*0.1%）（不超過50%）*（1+自身該系增傷-對方該系減傷）>*暴擊增傷…（連爆情況疊乘）*（1+傷害結果增加）*（1－對方內力百分比*30%）",
+   "source": "https://www.7723.cn/strategy/9829.html",
+   "note": "玩家整理"
+  },
+  {
+   "name": "命中",
+   "formula": "基礎95% + 命中/閃避比較修正（−20% 至 45%）± 目標閃避增益（增益上限65%）",
+   "sources": [
+    "鐵血武林 巴哈 新手指南",
+    "https://game.zol.com.cn/1073/10737323.html"
+   ]
+  },
+  {
+   "name": "內力減傷",
+   "formula": "滿內力時受到傷害降低30%（依對方內力百分比比例，見詳式）",
+   "source": "https://game.zol.com.cn/1073/10737323.html"
+  },
+  {
+   "name": "暴擊差",
+   "formula": "暴擊每比對手高450，暴擊傷害+1%、受到暴擊傷害−1%",
+   "source": "TapTap PVP攻略 十年磨一劍"
+  },
+  {
+   "name": "精通修煉",
+   "formula": "每1層境界差距：該系最終威力+0.1%、受到該系最終傷害−0.1%；差距500層達上限",
+   "source": "鐵血武林 巴哈 wiki 精通修練"
+  },
+  {
+   "name": "出手順序",
+   "formula": "聚氣越高集氣越快；聚氣相同時左側先出手",
+   "source": "鐵血武林 巴哈 新手指南"
+  },
+  {
+   "name": "玩家經驗值",
+   "formula": "建議連擊約20%、暴擊約30%（玩家經驗，非官方）",
+   "source": "鐵血武林 巴哈 新手指南"
+  }
+ ],
+ "formations": {
+  "source": "https://wulin.tecogames.com/archives/1459",
+  "count": 21,
+  "unlock": "成長之路 簡單 14-15 後開啟",
+  "max_level": 5,
+  "book_cost_per_level": [
+   1,
+   1,
+   2,
+   3,
+   4
+  ],
+  "rules": [
+   "5級解鎖專屬效果",
+   "小克 ±5%，大克 ±10%",
+   "克制結果顯示為我方增減傷效果（影片：『我方絕情漁網陣剋制對方，我方啟用0%增減傷效果！』）"
+  ],
+  "name_aliases": {
+   "金剛佛法圈": "金剛伏魔圈",
+   "天罡玄門陣": "天罡北斗陣",
+   "真武七俠陣": "真武七截陣",
+   "九袋打狗陣": "丐幫打狗陣"
+  },
+  "counter_matrix_note": "matrix[i][j] = damage modifier (%) applied to the damage dealt by row formation i when facing column formation j; read by pixel-clustering the official counter-table image",
+  "counter_names": [
+   "一字長蛇陣",
+   "昆侖兩儀陣",
+   "絕情漁網陣",
+   "金剛伏魔圈",
+   "天罡北斗陣",
+   "真武七截陣",
+   "明教五行陣",
+   "少林羅漢陣",
+   "溫家五行陣",
+   "丐幫打狗陣",
+   "二十八星陣",
+   "恒山七劍陣",
+   "飛魚九鼎陣",
+   "六脈神劍陣",
+   "千面搜殺陣",
+   "斗轉七星陣",
+   "天風銀雨陣",
+   "大五行劍陣",
+   "正反四象陣",
+   "七星飛錘陣",
+   "九宮八卦陣"
+  ],
+  "counter_matrix": [
+   [
+    0,
+    -5,
+    5,
+    -5,
+    5,
+    -5,
+    5,
+    -5,
+    5,
+    -5,
+    5,
+    -5,
+    5,
+    -5,
+    5,
+    -5,
+    5,
+    -5,
+    5,
+    -5,
+    5
+   ],
+   [
+    5,
+    0,
+    5,
+    10,
+    -5,
+    -10,
+    -5,
+    10,
+    -10,
+    5,
+    -5,
+    -5,
+    -10,
+    -5,
+    5,
+    -10,
+    10,
+    -5,
+    -10,
+    5,
+    -10
+   ],
+   [
+    -5,
+    -5,
+    0,
+    5,
+    -10,
+    10,
+    -5,
+    5,
+    -10,
+    5,
+    -10,
+    -10,
+    10,
+    5,
+    5,
+    -5,
+    -10,
+    -5,
+    -10,
+    5,
+    5
+   ],
+   [
+    5,
+    -10,
+    -5,
+    0,
+    5,
+    10,
+    5,
+    -10,
+    -5,
+    -10,
+    5,
+    10,
+    -5,
+    -10,
+    5,
+    10,
+    -10,
+    5,
+    10,
+    -10,
+    -5
+   ],
+   [
+    -5,
+    5,
+    10,
+    -5,
+    0,
+    -5,
+    -10,
+    5,
+    5,
+    10,
+    10,
+    5,
+    -5,
+    10,
+    -5,
+    -10,
+    5,
+    10,
+    -5,
+    -5,
+    -10
+   ],
+   [
+    5,
+    10,
+    -10,
+    -10,
+    5,
+    0,
+    -5,
+    -5,
+    -5,
+    -5,
+    10,
+    -10,
+    10,
+    -5,
+    5,
+    -5,
+    -5,
+    -10,
+    5,
+    10,
+    10
+   ],
+   [
+    -5,
+    5,
+    5,
+    -5,
+    10,
+    5,
+    0,
+    -5,
+    10,
+    -10,
+    -10,
+    10,
+    5,
+    -5,
+    10,
+    10,
+    10,
+    5,
+    -5,
+    -10,
+    5
+   ],
+   [
+    5,
+    -10,
+    -5,
+    10,
+    -5,
+    5,
+    5,
+    0,
+    5,
+    10,
+    -5,
+    10,
+    -5,
+    -10,
+    -10,
+    5,
+    -5,
+    10,
+    5,
+    -5,
+    -10
+   ],
+   [
+    -5,
+    10,
+    10,
+    5,
+    -5,
+    5,
+    -10,
+    -5,
+    0,
+    5,
+    5,
+    -5,
+    -10,
+    5,
+    10,
+    10,
+    10,
+    -10,
+    -5,
+    5,
+    10
+   ],
+   [
+    5,
+    -5,
+    -5,
+    10,
+    -10,
+    5,
+    10,
+    -10,
+    -5,
+    0,
+    5,
+    -5,
+    -10,
+    5,
+    -10,
+    10,
+    5,
+    10,
+    10,
+    -10,
+    -5
+   ],
+   [
+    -5,
+    5,
+    10,
+    -5,
+    -10,
+    -10,
+    10,
+    5,
+    -5,
+    -5,
+    0,
+    -10,
+    5,
+    10,
+    -10,
+    -5,
+    -5,
+    -10,
+    -5,
+    5,
+    10
+   ],
+   [
+    5,
+    5,
+    10,
+    -10,
+    -5,
+    10,
+    -10,
+    -10,
+    5,
+    5,
+    10,
+    0,
+    5,
+    -5,
+    -5,
+    -5,
+    -5,
+    10,
+    10,
+    10,
+    -5
+   ],
+   [
+    -5,
+    10,
+    -10,
+    5,
+    5,
+    -10,
+    -5,
+    5,
+    10,
+    10,
+    -5,
+    -5,
+    0,
+    10,
+    -5,
+    5,
+    -10,
+    -5,
+    -10,
+    5,
+    10
+   ],
+   [
+    5,
+    5,
+    -5,
+    10,
+    -10,
+    5,
+    5,
+    10,
+    -5,
+    -5,
+    -10,
+    5,
+    -10,
+    0,
+    10,
+    -5,
+    10,
+    10,
+    5,
+    10,
+    -10
+   ],
+   [
+    -5,
+    -5,
+    -5,
+    -5,
+    5,
+    -5,
+    -10,
+    10,
+    -10,
+    10,
+    10,
+    5,
+    5,
+    -10,
+    0,
+    5,
+    5,
+    -10,
+    10,
+    10,
+    -5
+   ],
+   [
+    5,
+    10,
+    5,
+    -10,
+    10,
+    5,
+    -10,
+    -5,
+    -10,
+    -10,
+    5,
+    5,
+    -5,
+    5,
+    -5,
+    0,
+    -10,
+    5,
+    -10,
+    -10,
+    5
+   ],
+   [
+    -5,
+    -10,
+    10,
+    10,
+    -5,
+    5,
+    -10,
+    5,
+    -10,
+    -5,
+    5,
+    5,
+    10,
+    -10,
+    -5,
+    10,
+    0,
+    10,
+    5,
+    -10,
+    -5
+   ],
+   [
+    5,
+    5,
+    5,
+    -5,
+    -10,
+    10,
+    -5,
+    -10,
+    10,
+    -10,
+    10,
+    -10,
+    5,
+    -10,
+    10,
+    -5,
+    -10,
+    0,
+    -10,
+    -5,
+    -5
+   ],
+   [
+    -5,
+    10,
+    10,
+    -10,
+    5,
+    -5,
+    5,
+    -5,
+    5,
+    -10,
+    5,
+    -10,
+    10,
+    -5,
+    -10,
+    10,
+    -5,
+    10,
+    0,
+    -5,
+    10
+   ],
+   [
+    5,
+    -5,
+    -5,
+    10,
+    5,
+    -10,
+    10,
+    5,
+    -5,
+    10,
+    -5,
+    -10,
+    -5,
+    -10,
+    -10,
+    10,
+    10,
+    5,
+    5,
+    0,
+    -5
+   ],
+   [
+    -5,
+    10,
+    -5,
+    5,
+    10,
+    -10,
+    -5,
+    10,
+    -10,
+    5,
+    -10,
+    5,
+    -10,
+    10,
+    5,
+    -5,
+    5,
+    5,
+    -10,
+    5,
+    0
+   ]
+  ],
+  "counter_matrix_checks": [
+   "完全反對稱",
+   "對角線為0",
+   "與官方文字範例一致：天罡北斗陣 vs 一字長蛇陣 = −5；真武七截陣 vs 昆侖兩儀陣 = +10"
+  ],
+  "active_header": [
+   "陣法名稱",
+   "1級",
+   "2級",
+   "3級",
+   "4級",
+   "5級"
+  ],
+  "passive_header": [
+   "陣法名稱",
+   "2級",
+   "5級"
+  ],
+  "entries": [
+   {
+    "name": "一字長蛇陣",
+    "active_by_level": {
+     "1級": "造成的攻擊傷害+1%",
+     "2級": "造成的攻擊傷害+2%",
+     "3級": "造成的攻擊傷害+3%",
+     "4級": "造成的攻擊傷害+4%",
+     "5級": "造成的攻擊傷害+5%"
+    },
+    "passive": {
+     "2級": "造成攻擊傷害+1%",
+     "5級": "造成攻擊傷害+3%"
+    },
+    "counter_row_pct": {
+     "一字長蛇陣": 0,
+     "昆侖兩儀陣": -5,
+     "絕情漁網陣": 5,
+     "金剛伏魔圈": -5,
+     "天罡北斗陣": 5,
+     "真武七截陣": -5,
+     "明教五行陣": 5,
+     "少林羅漢陣": -5,
+     "溫家五行陣": 5,
+     "丐幫打狗陣": -5,
+     "二十八星陣": 5,
+     "恒山七劍陣": -5,
+     "飛魚九鼎陣": 5,
+     "六脈神劍陣": -5,
+     "千面搜殺陣": 5,
+     "斗轉七星陣": -5,
+     "天風銀雨陣": 5,
+     "大五行劍陣": -5,
+     "正反四象陣": 5,
+     "七星飛錘陣": -5,
+     "九宮八卦陣": 5
+    }
+   },
+   {
+    "name": "昆侖兩儀陣",
+    "active_by_level": {
+     "1級": "聚氣速度+3%，造成的攻擊傷害+2%",
+     "2級": "聚氣速度+6%，造成的攻擊傷害+4%",
+     "3級": "聚氣速度+9%，造成的攻擊傷害+6%",
+     "4級": "聚氣速度+12%，造成的攻擊傷害+8%",
+     "5級": "聚氣速度+15%，造成的攻擊傷害+10%"
+    },
+    "passive": {
+     "2級": "造成暴擊傷害+3%，受到暴擊傷害-3%",
+     "5級": "造成暴擊傷害+9%，受到暴擊傷害-9%"
+    },
+    "counter_row_pct": {
+     "一字長蛇陣": 5,
+     "昆侖兩儀陣": 0,
+     "絕情漁網陣": 5,
+     "金剛伏魔圈": 10,
+     "天罡北斗陣": -5,
+     "真武七截陣": -10,
+     "明教五行陣": -5,
+     "少林羅漢陣": 10,
+     "溫家五行陣": -10,
+     "丐幫打狗陣": 5,
+     "二十八星陣": -5,
+     "恒山七劍陣": -5,
+     "飛魚九鼎陣": -10,
+     "六脈神劍陣": -5,
+     "千面搜殺陣": 5,
+     "斗轉七星陣": -10,
+     "天風銀雨陣": 10,
+     "大五行劍陣": -5,
+     "正反四象陣": -10,
+     "七星飛錘陣": 5,
+     "九宮八卦陣": -10
+    }
+   },
+   {
+    "name": "絕情漁網陣",
+    "active_by_level": {
+     "1級": "聚氣速度+2%，連擊率+3%，暴擊率+4%",
+     "2級": "聚氣速度+4%，連擊率+6%，暴擊率+8%",
+     "3級": "聚氣速度+6%，連擊率+12%，暴擊率+16%",
+     "4級": "聚氣速度+8%，連擊率+15%，暴擊率+19%",
+     "5級": "聚氣速度+10%，連擊率+22%，暴擊率+22%"
+    },
+    "passive": {
+     "2級": "造成連擊傷害+3%，受到連擊傷害-3%",
+     "5級": "造成連擊傷害+9%，受到連擊傷害-9%"
+    },
+    "counter_row_pct": {
+     "一字長蛇陣": -5,
+     "昆侖兩儀陣": -5,
+     "絕情漁網陣": 0,
+     "金剛伏魔圈": 5,
+     "天罡北斗陣": -10,
+     "真武七截陣": 10,
+     "明教五行陣": -5,
+     "少林羅漢陣": 5,
+     "溫家五行陣": -10,
+     "丐幫打狗陣": 5,
+     "二十八星陣": -10,
+     "恒山七劍陣": -10,
+     "飛魚九鼎陣": 10,
+     "六脈神劍陣": 5,
+     "千面搜殺陣": 5,
+     "斗轉七星陣": -5,
+     "天風銀雨陣": -10,
+     "大五行劍陣": -5,
+     "正反四象陣": -10,
+     "七星飛錘陣": 5,
+     "九宮八卦陣": 5
+    }
+   },
+   {
+    "name": "金剛伏魔圈",
+    "active_by_level": {
+     "1級": "受到的攻擊傷害-6%",
+     "2級": "受到的攻擊傷害-12%",
+     "3級": "受到的攻擊傷害-18%",
+     "4級": "受到的攻擊傷害-24%",
+     "5級": "受到的攻擊傷害-30%"
+    },
+    "passive": {
+     "2級": "生命值上限+5%",
+     "5級": "生命值上限+18%"
+    },
+    "counter_row_pct": {
+     "一字長蛇陣": 5,
+     "昆侖兩儀陣": -10,
+     "絕情漁網陣": -5,
+     "金剛伏魔圈": 0,
+     "天罡北斗陣": 5,
+     "真武七截陣": 10,
+     "明教五行陣": 5,
+     "少林羅漢陣": -10,
+     "溫家五行陣": -5,
+     "丐幫打狗陣": -10,
+     "二十八星陣": 5,
+     "恒山七劍陣": 10,
+     "飛魚九鼎陣": -5,
+     "六脈神劍陣": -10,
+     "千面搜殺陣": 5,
+     "斗轉七星陣": 10,
+     "天風銀雨陣": -10,
+     "大五行劍陣": 5,
+     "正反四象陣": 10,
+     "七星飛錘陣": -10,
+     "九宮八卦陣": -5
+    }
+   },
+   {
+    "name": "天罡北斗陣",
+    "active_by_level": {
+     "1級": "聚氣速度+5%",
+     "2級": "聚氣速度+10%",
+     "3級": "聚氣速度+15%",
+     "4級": "聚氣速度+20%",
+     "5級": "聚氣速度+25%"
+    },
+    "passive": {
+     "2級": "聚氣值+25",
+     "5級": "聚氣值+100"
+    },
+    "counter_row_pct": {
+     "一字長蛇陣": -5,
+     "昆侖兩儀陣": 5,
+     "絕情漁網陣": 10,
+     "金剛伏魔圈": -5,
+     "天罡北斗陣": 0,
+     "真武七截陣": -5,
+     "明教五行陣": -10,
+     "少林羅漢陣": 5,
+     "溫家五行陣": 5,
+     "丐幫打狗陣": 10,
+     "二十八星陣": 10,
+     "恒山七劍陣": 5,
+     "飛魚九鼎陣": -5,
+     "六脈神劍陣": 10,
+     "千面搜殺陣": -5,
+     "斗轉七星陣": -10,
+     "天風銀雨陣": 5,
+     "大五行劍陣": 10,
+     "正反四象陣": -5,
+     "七星飛錘陣": -5,
+     "九宮八卦陣": -10
+    }
+   },
+   {
+    "name": "真武七截陣",
+    "active_by_level": {
+     "1級": "造成的攻擊傷害+5%，聚氣速度-3%",
+     "2級": "造成的攻擊傷害+10%，聚氣速度-6%",
+     "3級": "造成的攻擊傷害+15%，聚氣速度-9%",
+     "4級": "造成的攻擊傷害+20%，聚氣速度-12%",
+     "5級": "造成的攻擊傷害+30%，聚氣速度-15%"
+    },
+    "passive": {
+     "2級": "造成四系傷害+2%，受到四系傷害-2%",
+     "5級": "造成四系傷害+6%，受到四系傷害-6%"
+    },
+    "counter_row_pct": {
+     "一字長蛇陣": 5,
+     "昆侖兩儀陣": 10,
+     "絕情漁網陣": -10,
+     "金剛伏魔圈": -10,
+     "天罡北斗陣": 5,
+     "真武七截陣": 0,
+     "明教五行陣": -5,
+     "少林羅漢陣": -5,
+     "溫家五行陣": -5,
+     "丐幫打狗陣": -5,
+     "二十八星陣": 10,
+     "恒山七劍陣": -10,
+     "飛魚九鼎陣": 10,
+     "六脈神劍陣": -5,
+     "千面搜殺陣": 5,
+     "斗轉七星陣": -5,
+     "天風銀雨陣": -5,
+     "大五行劍陣": -10,
+     "正反四象陣": 5,
+     "七星飛錘陣": 10,
+     "九宮八卦陣": 10
+    }
+   },
+   {
+    "name": "明教五行陣",
+    "active_by_level": {
+     "1級": "造成的攻擊傷害+3%，受到的攻擊傷害-2%",
+     "2級": "造成的攻擊傷害+6%，受到的攻擊傷害-4%",
+     "3級": "造成的攻擊傷害+9%，受到的攻擊傷害-6%",
+     "4級": "造成的攻擊傷害+12%，受到的攻擊傷害-8%",
+     "5級": "造成的攻擊傷害+15%，受到的攻擊傷害-10%"
+    },
+    "passive": {
+     "2級": "全武學威力+3%",
+     "5級": "全武學威力+12%"
+    },
+    "counter_row_pct": {
+     "一字長蛇陣": -5,
+     "昆侖兩儀陣": 5,
+     "絕情漁網陣": 5,
+     "金剛伏魔圈": -5,
+     "天罡北斗陣": 10,
+     "真武七截陣": 5,
+     "明教五行陣": 0,
+     "少林羅漢陣": -5,
+     "溫家五行陣": 10,
+     "丐幫打狗陣": -10,
+     "二十八星陣": -10,
+     "恒山七劍陣": 10,
+     "飛魚九鼎陣": 5,
+     "六脈神劍陣": -5,
+     "千面搜殺陣": 10,
+     "斗轉七星陣": 10,
+     "天風銀雨陣": 10,
+     "大五行劍陣": 5,
+     "正反四象陣": -5,
+     "七星飛錘陣": -10,
+     "九宮八卦陣": 5
+    }
+   },
+   {
+    "name": "少林羅漢陣",
+    "active_by_level": {
+     "1級": "暴擊率抵抗+12%， 連擊率抵抗+7%",
+     "2級": "暴擊率抵抗+24%， 連擊率抵抗+14%",
+     "3級": "暴擊率抵抗+40%， 連擊率抵抗+21%",
+     "4級": "暴擊率抵抗+58%， 連擊率抵抗+28%",
+     "5級": "暴擊率抵抗+75%， 連擊率抵抗+36%"
+    },
+    "passive": {
+     "2級": "受到暴擊傷害-2%，受到連擊傷害-2%",
+     "5級": "受到暴擊傷害-8%，受到連擊傷害-8%"
+    },
+    "counter_row_pct": {
+     "一字長蛇陣": 5,
+     "昆侖兩儀陣": -10,
+     "絕情漁網陣": -5,
+     "金剛伏魔圈": 10,
+     "天罡北斗陣": -5,
+     "真武七截陣": 5,
+     "明教五行陣": 5,
+     "少林羅漢陣": 0,
+     "溫家五行陣": 5,
+     "丐幫打狗陣": 10,
+     "二十八星陣": -5,
+     "恒山七劍陣": 10,
+     "飛魚九鼎陣": -5,
+     "六脈神劍陣": -10,
+     "千面搜殺陣": -10,
+     "斗轉七星陣": 5,
+     "天風銀雨陣": -5,
+     "大五行劍陣": 10,
+     "正反四象陣": 5,
+     "七星飛錘陣": -5,
+     "九宮八卦陣": -10
+    }
+   },
+   {
+    "name": "溫家五行陣",
+    "active_by_level": {
+     "1級": "反彈10%所受到傷害對敵方",
+     "2級": "反彈15%所受到傷害對敵方",
+     "3級": "反彈20%所受到傷害對敵方",
+     "4級": "反彈25%所受到傷害對敵方",
+     "5級": "反彈35%所受到傷害對敵方"
+    },
+    "passive": {
+     "2級": "暴擊值+1200點，連擊值+800點",
+     "5級": "暴擊值+3600點，連擊值+2400點"
+    },
+    "counter_row_pct": {
+     "一字長蛇陣": -5,
+     "昆侖兩儀陣": 10,
+     "絕情漁網陣": 10,
+     "金剛伏魔圈": 5,
+     "天罡北斗陣": -5,
+     "真武七截陣": 5,
+     "明教五行陣": -10,
+     "少林羅漢陣": -5,
+     "溫家五行陣": 0,
+     "丐幫打狗陣": 5,
+     "二十八星陣": 5,
+     "恒山七劍陣": -5,
+     "飛魚九鼎陣": -10,
+     "六脈神劍陣": 5,
+     "千面搜殺陣": 10,
+     "斗轉七星陣": 10,
+     "天風銀雨陣": 10,
+     "大五行劍陣": -10,
+     "正反四象陣": -5,
+     "七星飛錘陣": 5,
+     "九宮八卦陣": 10
+    }
+   },
+   {
+    "name": "丐幫打狗陣",
+    "active_by_level": {
+     "1級": "受擊時，有10%概率恢復1%最大生命與3%最大內力",
+     "2級": "受擊時，有15%概率恢復1%最大生命與5%最大內力",
+     "3級": "受擊時，有25%概率恢復2%最大生命與8%最大內力",
+     "4級": "受擊時，有30%概率恢復3%最大生命與10%最大內力",
+     "5級": "受擊時，有45%概率恢復5%最大生命與15%最大內力"
+    },
+    "passive": {
+     "2級": "暴擊率+3%，連擊率+3%",
+     "5級": "暴擊率+12%，連擊率+12%"
+    },
+    "counter_row_pct": {
+     "一字長蛇陣": 5,
+     "昆侖兩儀陣": -5,
+     "絕情漁網陣": -5,
+     "金剛伏魔圈": 10,
+     "天罡北斗陣": -10,
+     "真武七截陣": 5,
+     "明教五行陣": 10,
+     "少林羅漢陣": -10,
+     "溫家五行陣": -5,
+     "丐幫打狗陣": 0,
+     "二十八星陣": 5,
+     "恒山七劍陣": -5,
+     "飛魚九鼎陣": -10,
+     "六脈神劍陣": 5,
+     "千面搜殺陣": -10,
+     "斗轉七星陣": 10,
+     "天風銀雨陣": 5,
+     "大五行劍陣": 10,
+     "正反四象陣": 10,
+     "七星飛錘陣": -10,
+     "九宮八卦陣": -5
+    }
+   },
+   {
+    "name": "二十八星陣",
+    "active_by_level": {
+     "1級": "攻擊時，有10%概率驅散敵方1個增益狀態，並驅散自身1個減益狀態",
+     "2級": "攻擊時，有15%概率驅散敵方2個增益狀態，並驅散自身1個減益狀態",
+     "3級": "攻擊時，有25%概率驅散敵方2個增益狀態，並驅散自身2個減益狀態",
+     "4級": "攻擊時，有30%概率驅散敵方2個增益狀態，並驅散自身3個減益狀態",
+     "5級": "攻擊時，有45%概率驅散敵方3個增益狀態，並驅散自身3個減益狀態"
+    },
+    "passive": {
+     "2級": "攻擊值+3000點，防禦值+1800點",
+     "5級": "攻擊值+12000點，防禦值+7200點"
+    },
+    "counter_row_pct": {
+     "一字長蛇陣": -5,
+     "昆侖兩儀陣": 5,
+     "絕情漁網陣": 10,
+     "金剛伏魔圈": -5,
+     "天罡北斗陣": -10,
+     "真武七截陣": -10,
+     "明教五行陣": 10,
+     "少林羅漢陣": 5,
+     "溫家五行陣": -5,
+     "丐幫打狗陣": -5,
+     "二十八星陣": 0,
+     "恒山七劍陣": -10,
+     "飛魚九鼎陣": 5,
+     "六脈神劍陣": 10,
+     "千面搜殺陣": -10,
+     "斗轉七星陣": -5,
+     "天風銀雨陣": -5,
+     "大五行劍陣": -10,
+     "正反四象陣": -5,
+     "七星飛錘陣": 5,
+     "九宮八卦陣": 10
+    }
+   },
+   {
+    "name": "恒山七劍陣",
+    "active_by_level": {
+     "1級": "攻擊時，有15%概率觸發“禁驅”效果（敵方驅散效果無效，持續3回合）",
+     "2級": "攻擊時，有20%概率觸發“禁驅”效果（敵方驅散效果無效，持續4回合）",
+     "3級": "攻擊時，有30%概率觸發“禁驅”效果（敵方驅散效果無效，持續5回合）",
+     "4級": "攻擊時，有40%概率觸發“禁驅”效果（敵方驅散效果無效，持續6回合）",
+     "5級": "攻擊時，有55%概率觸發“禁驅”效果（敵方驅散效果無效，持續7回合）"
+    },
+    "passive": {
+     "2級": "連擊值+800點，命中值+3000點",
+     "5級": "連擊值+2400點，命中值+12000點"
+    },
+    "counter_row_pct": {
+     "一字長蛇陣": 5,
+     "昆侖兩儀陣": 5,
+     "絕情漁網陣": 10,
+     "金剛伏魔圈": -10,
+     "天罡北斗陣": -5,
+     "真武七截陣": 10,
+     "明教五行陣": -10,
+     "少林羅漢陣": -10,
+     "溫家五行陣": 5,
+     "丐幫打狗陣": 5,
+     "二十八星陣": 10,
+     "恒山七劍陣": 0,
+     "飛魚九鼎陣": 5,
+     "六脈神劍陣": -5,
+     "千面搜殺陣": -5,
+     "斗轉七星陣": -5,
+     "天風銀雨陣": -5,
+     "大五行劍陣": 10,
+     "正反四象陣": 10,
+     "七星飛錘陣": 10,
+     "九宮八卦陣": -5
+    }
+   },
+   {
+    "name": "飛魚九鼎陣",
+    "active_by_level": {
+     "1級": "敵方受到的治療/活命類效果降低10%",
+     "2級": "敵方受到的治療/活命類效果降低20%",
+     "3級": "敵方受到的治療/活命類效果降低40%",
+     "4級": "敵方受到的治療/活命類效果降低55%",
+     "5級": "敵方受到的治療/活命類效果降低70%"
+    },
+    "passive": {
+     "2級": "造成暴擊傷害+2%，造成連擊傷害+2%",
+     "5級": "造成暴擊傷害+8%，造成連擊傷害+8%"
+    },
+    "counter_row_pct": {
+     "一字長蛇陣": -5,
+     "昆侖兩儀陣": 10,
+     "絕情漁網陣": -10,
+     "金剛伏魔圈": 5,
+     "天罡北斗陣": 5,
+     "真武七截陣": -10,
+     "明教五行陣": -5,
+     "少林羅漢陣": 5,
+     "溫家五行陣": 10,
+     "丐幫打狗陣": 10,
+     "二十八星陣": -5,
+     "恒山七劍陣": -5,
+     "飛魚九鼎陣": 0,
+     "六脈神劍陣": 10,
+     "千面搜殺陣": -5,
+     "斗轉七星陣": 5,
+     "天風銀雨陣": -10,
+     "大五行劍陣": -5,
+     "正反四象陣": -10,
+     "七星飛錘陣": 5,
+     "九宮八卦陣": 10
+    }
+   },
+   {
+    "name": "六脈神劍陣",
+    "active_by_level": {
+     "1級": "當自身生命低於80%時，額外增加自身5%的攻擊傷害結果",
+     "2級": "當自身生命低於80%時，額外增加自身10%的攻擊傷害結果",
+     "3級": "當自身生命低於60%時，額外增加自身18%的攻擊傷害結果",
+     "4級": "當自身生命低於60%時，額外增加自身25%的攻擊傷害結果",
+     "5級": "當自身生命低於50%時，額外增加自身35%的攻擊傷害結果"
+    },
+    "passive": {
+     "2級": "攻擊值+3000點，閃避值+2000點",
+     "5級": "攻擊值+12000點，閃避值+8000點"
+    },
+    "counter_row_pct": {
+     "一字長蛇陣": 5,
+     "昆侖兩儀陣": 5,
+     "絕情漁網陣": -5,
+     "金剛伏魔圈": 10,
+     "天罡北斗陣": -10,
+     "真武七截陣": 5,
+     "明教五行陣": 5,
+     "少林羅漢陣": 10,
+     "溫家五行陣": -5,
+     "丐幫打狗陣": -5,
+     "二十八星陣": -10,
+     "恒山七劍陣": 5,
+     "飛魚九鼎陣": -10,
+     "六脈神劍陣": 0,
+     "千面搜殺陣": 10,
+     "斗轉七星陣": -5,
+     "天風銀雨陣": 10,
+     "大五行劍陣": 10,
+     "正反四象陣": 5,
+     "七星飛錘陣": 10,
+     "九宮八卦陣": -10
+    }
+   },
+   {
+    "name": "千面搜殺陣",
+    "active_by_level": {
+     "1級": "造成的攻擊傷害+4%",
+     "2級": "造成的攻擊傷害+6%",
+     "3級": "造成的攻擊傷害+6%，免疫截經",
+     "4級": "造成的攻擊傷害+10%，免疫截經",
+     "5級": "造成的攻擊傷害+10%，免疫截經、截步"
+    },
+    "passive": {
+     "2級": "暴擊值+1200點，攻擊值+3000點",
+     "5級": "暴擊值+3600點，攻擊值+12000點"
+    },
+    "counter_row_pct": {
+     "一字長蛇陣": -5,
+     "昆侖兩儀陣": -5,
+     "絕情漁網陣": -5,
+     "金剛伏魔圈": -5,
+     "天罡北斗陣": 5,
+     "真武七截陣": -5,
+     "明教五行陣": -10,
+     "少林羅漢陣": 10,
+     "溫家五行陣": -10,
+     "丐幫打狗陣": 10,
+     "二十八星陣": 10,
+     "恒山七劍陣": 5,
+     "飛魚九鼎陣": 5,
+     "六脈神劍陣": -10,
+     "千面搜殺陣": 0,
+     "斗轉七星陣": 5,
+     "天風銀雨陣": 5,
+     "大五行劍陣": -10,
+     "正反四象陣": 10,
+     "七星飛錘陣": 10,
+     "九宮八卦陣": -5
+    }
+   },
+   {
+    "name": "斗轉七星陣",
+    "active_by_level": {
+     "1級": "受擊時，有5%概率觸發“反擊”效果，反擊武學威力為50%",
+     "2級": "受擊時，有8%概率觸發“反擊”效果，反擊武學威力為60%",
+     "3級": "受擊時，有15%概率觸發“反擊”效果，反擊武學威力為70%",
+     "4級": "受擊時，有20%概率觸發“反擊”效果，反擊武學威力為85%",
+     "5級": "受擊時，有30%概率觸發“反擊”效果，反擊武學威力為100%"
+    },
+    "passive": {
+     "2級": "防禦值+1800點，聚氣值+15點",
+     "5級": "防禦值+7200點，聚氣值+60點"
+    },
+    "counter_row_pct": {
+     "一字長蛇陣": 5,
+     "昆侖兩儀陣": 10,
+     "絕情漁網陣": 5,
+     "金剛伏魔圈": -10,
+     "天罡北斗陣": 10,
+     "真武七截陣": 5,
+     "明教五行陣": -10,
+     "少林羅漢陣": -5,
+     "溫家五行陣": -10,
+     "丐幫打狗陣": -10,
+     "二十八星陣": 5,
+     "恒山七劍陣": 5,
+     "飛魚九鼎陣": -5,
+     "六脈神劍陣": 5,
+     "千面搜殺陣": -5,
+     "斗轉七星陣": 0,
+     "天風銀雨陣": -10,
+     "大五行劍陣": 5,
+     "正反四象陣": -10,
+     "七星飛錘陣": -10,
+     "九宮八卦陣": 5
+    }
+   },
+   {
+    "name": "天風銀雨陣",
+    "active_by_level": {
+     "1級": "受擊時，有5%概率使對方所有外功突破後的150級效果失效，效果持續3回合",
+     "2級": "受擊時，有10%概率使對方所有外功突破後的150級效果失效，效果持續3回合",
+     "3級": "受擊時，有15%概率使對方所有外功突破後的150級效果失效，效果持續3回合",
+     "4級": "受擊時，有20%概率使對方所有外功突破後的150級效果失效，效果持續4回合",
+     "5級": "受擊時，有30%概率使對方所有外功突破後的150級效果失效，效果持續4回合"
+    },
+    "passive": {
+     "2級": "暴擊率抵抗+6%，連擊率抵抗+4%",
+     "5級": "暴擊率抵抗+24%，連擊率抵抗+16%"
+    },
+    "counter_row_pct": {
+     "一字長蛇陣": -5,
+     "昆侖兩儀陣": -10,
+     "絕情漁網陣": 10,
+     "金剛伏魔圈": 10,
+     "天罡北斗陣": -5,
+     "真武七截陣": 5,
+     "明教五行陣": -10,
+     "少林羅漢陣": 5,
+     "溫家五行陣": -10,
+     "丐幫打狗陣": -5,
+     "二十八星陣": 5,
+     "恒山七劍陣": 5,
+     "飛魚九鼎陣": 10,
+     "六脈神劍陣": -10,
+     "千面搜殺陣": -5,
+     "斗轉七星陣": 10,
+     "天風銀雨陣": 0,
+     "大五行劍陣": 10,
+     "正反四象陣": 5,
+     "七星飛錘陣": -10,
+     "九宮八卦陣": -5
+    }
+   },
+   {
+    "name": "大五行劍陣",
+    "active_by_level": {
+     "1級": "攻擊時，有10%概率對敵方造成“封經”效果，效果持續3回合",
+     "2級": "攻擊時，有15%概率對敵方造成“封經”效果，效果持續3回合",
+     "3級": "攻擊時，有25%概率對敵方造成“封經”效果，效果持續3回合",
+     "4級": "攻擊時，有15%概率同時對敵方造成“封經”與“封步”效果，各效果持續3回合",
+     "5級": "攻擊時，有25%概率同時對敵方造成“封經”與“封步”效果，各效果持續3回合"
+    },
+    "passive": {
+     "2級": "造成暴擊傷害+2%，造成連擊傷害+2%",
+     "5級": "造成暴擊傷害+8%，造成連擊傷害+8%"
+    },
+    "counter_row_pct": {
+     "一字長蛇陣": 5,
+     "昆侖兩儀陣": 5,
+     "絕情漁網陣": 5,
+     "金剛伏魔圈": -5,
+     "天罡北斗陣": -10,
+     "真武七截陣": 10,
+     "明教五行陣": -5,
+     "少林羅漢陣": -10,
+     "溫家五行陣": 10,
+     "丐幫打狗陣": -10,
+     "二十八星陣": 10,
+     "恒山七劍陣": -10,
+     "飛魚九鼎陣": 5,
+     "六脈神劍陣": -10,
+     "千面搜殺陣": 10,
+     "斗轉七星陣": -5,
+     "天風銀雨陣": -10,
+     "大五行劍陣": 0,
+     "正反四象陣": -10,
+     "七星飛錘陣": -5,
+     "九宮八卦陣": -5
+    }
+   },
+   {
+    "name": "正反四象陣",
+    "active_by_level": {
+     "1級": "攻擊時，有10%概率吸取敵方5%當前生命值轉化為自身加成",
+     "2級": "攻擊時，有15%概率吸取敵方5%當前生命值轉化為自身加成",
+     "3級": "攻擊時，有10%概率吸取敵方7%當前生命值轉化為自身加成",
+     "4級": "攻擊時，有15%概率吸取敵方7%當前生命值轉化為自身加成",
+     "5級": "攻擊時，有20%概率吸取敵方10%當前生命值轉化為自身加成"
+    },
+    "passive": {
+     "2級": "受到暴擊傷害-2%，受到連擊傷害-2%",
+     "5級": "受到暴擊傷害-8%，受到連擊傷害-8%"
+    },
+    "counter_row_pct": {
+     "一字長蛇陣": -5,
+     "昆侖兩儀陣": 10,
+     "絕情漁網陣": 10,
+     "金剛伏魔圈": -10,
+     "天罡北斗陣": 5,
+     "真武七截陣": -5,
+     "明教五行陣": 5,
+     "少林羅漢陣": -5,
+     "溫家五行陣": 5,
+     "丐幫打狗陣": -10,
+     "二十八星陣": 5,
+     "恒山七劍陣": -10,
+     "飛魚九鼎陣": 10,
+     "六脈神劍陣": -5,
+     "千面搜殺陣": -10,
+     "斗轉七星陣": 10,
+     "天風銀雨陣": -5,
+     "大五行劍陣": 10,
+     "正反四象陣": 0,
+     "七星飛錘陣": -5,
+     "九宮八卦陣": 10
+    }
+   },
+   {
+    "name": "七星飛錘陣",
+    "active_by_level": {
+     "1級": "攻擊時，有10%概率吸取敵方5%當前內力值轉化為自身加成",
+     "2級": "攻擊時，有15%概率吸取敵方5%當前內力值轉化為自身加成",
+     "3級": "攻擊時，有10%概率吸取敵方7%當前內力值轉化為自身加成",
+     "4級": "攻擊時，有15%概率吸取敵方10%當前內力值轉化為自身加成",
+     "5級": "攻擊時，有25%概率吸取敵方10%當前內力值轉化為自身加成"
+    },
+    "passive": {
+     "2級": "閃避率+3%",
+     "5級": "閃避率+12%"
+    },
+    "counter_row_pct": {
+     "一字長蛇陣": 5,
+     "昆侖兩儀陣": -5,
+     "絕情漁網陣": -5,
+     "金剛伏魔圈": 10,
+     "天罡北斗陣": 5,
+     "真武七截陣": -10,
+     "明教五行陣": 10,
+     "少林羅漢陣": 5,
+     "溫家五行陣": -5,
+     "丐幫打狗陣": 10,
+     "二十八星陣": -5,
+     "恒山七劍陣": -10,
+     "飛魚九鼎陣": -5,
+     "六脈神劍陣": -10,
+     "千面搜殺陣": -10,
+     "斗轉七星陣": 10,
+     "天風銀雨陣": 10,
+     "大五行劍陣": 5,
+     "正反四象陣": 5,
+     "七星飛錘陣": 0,
+     "九宮八卦陣": -5
+    }
+   },
+   {
+    "name": "九宮八卦陣",
+    "active_by_level": {
+     "1級": "攻擊時，有10%概率減少敵方所有增益狀態1回合",
+     "2級": "攻擊時，有15%概率減少敵方所有增益狀態1回合",
+     "3級": "攻擊時，有20%概率減少敵方所有增益狀態1回合",
+     "4級": "攻擊時，有20%概率減少敵方所有增益狀態1回合，並減少自身所有減益狀態1回合",
+     "5級": "攻擊時，有30%概率減少敵方所有增益狀態1回合，並減少自身所有減益狀態1回合"
+    },
+    "passive": {
+     "2級": "命中率+3%",
+     "5級": "命中率+12%"
+    },
+    "counter_row_pct": {
+     "一字長蛇陣": -5,
+     "昆侖兩儀陣": 10,
+     "絕情漁網陣": -5,
+     "金剛伏魔圈": 5,
+     "天罡北斗陣": 10,
+     "真武七截陣": -10,
+     "明教五行陣": -5,
+     "少林羅漢陣": 10,
+     "溫家五行陣": -10,
+     "丐幫打狗陣": 5,
+     "二十八星陣": -10,
+     "恒山七劍陣": 5,
+     "飛魚九鼎陣": -10,
+     "六脈神劍陣": 10,
+     "千面搜殺陣": 5,
+     "斗轉七星陣": -5,
+     "天風銀雨陣": 5,
+     "大五行劍陣": 5,
+     "正反四象陣": -10,
+     "七星飛錘陣": 5,
+     "九宮八卦陣": 0
+    }
+   }
+  ]
+ },
+ "systems": {
+  "meridians": {
+   "unlock": "二階以上（鐵血武林時期稱幫派經脈）",
+   "stages": "依角色階級與幫派等級分8階段；需 玩家等階+幫派等階+前置經脈貫通",
+   "slot_layout_per_meridian": "屬性針 2–7、武器針 1、抗性針 3、克性針 1、武學針 1、特殊針 3",
+   "named_meridians_mentioned": [
+    "手少陰",
+    "手少陽",
+    "帶脈",
+    "沖脈",
+    "任脈",
+    "足少陽膽經"
+   ],
+   "example": "足少陽膽經：全部穴位 +12% 攻擊；14 個穴位使用四階以上奇針再 +12%",
+   "needle_quality": [
+    "白",
+    "綠",
+    "藍",
+    "紫",
+    "金",
+    "紅"
+   ],
+   "needle_fusion": "4 個同大類奇針 → 1 個更高品質同大類奇針（100%）",
+   "life_needle_synthesis": "白 +1250、綠 +2700、藍 +5400、紫 +8000（4合1）",
+   "needle_types_total": "奇針類別合計 73 種（鐵血武林新手指南）",
+   "sources": [
+    "鐵血武林 巴哈 wiki 經脈系統",
+    "https://www.7723.cn/strategy/9829.html",
+    "https://game.zol.com.cn/1174/11745932.html"
+   ]
+  },
+  "equipment": {
+   "quality": [
+    "白",
+    "綠",
+    "藍",
+    "紫",
+    "金",
+    "紅"
+   ],
+   "tiers": "一階到六階；高階上限與成長更高",
+   "notes": [
+    "強化只提升基礎屬性，不提升附加屬性",
+    "傳承：低階高等級裝備等級轉給高階低等級裝備，附加屬性被覆蓋",
+    "熔煉：一定概率將附加屬性轉移到接受熔煉的裝備，給予方消失"
+   ],
+   "sources": [
+    "鐵血武林 巴哈 wiki 裝備系統",
+    "TapTap 武林萌新入門手冊"
+   ],
+   "set_xuantie": "玄鐵套裝 2/4/7 件效果；每件 90 經書",
+   "bagua": {
+    "source": "https://wulin.tecogames.com/archives/2453",
+    "notes": [
+     "武道大會開啟後可對裝備變卦/淬煉",
+     "每部位可變卦3種卦象；上半部(武器/衣服/腰帶/鞋子)與下半部(項鍊/護身符/手鐲/戒指)卦象不互通",
+     "湊齊4個卦象啟動組合",
+     "卦象圖鑒在遊戲內，公開頁未列出具體卦象表"
+    ]
+   }
+  },
+  "huazong": {
+   "source": "https://wulin.tecogames.com/archives/939",
+   "unlock": "出師一次（閱歷超越獨孤求敗）",
+   "realms": 9,
+   "realm_stats": [
+    [
+     "化宗1",
+     "生命",
+     "10000",
+     "攻擊",
+     "400",
+     "暴擊",
+     "300",
+     "連擊",
+     "200"
+    ],
+    [
+     "化宗2",
+     "生命",
+     "25000",
+     "攻擊",
+     "600",
+     "暴擊",
+     "400",
+     "連擊",
+     "300"
+    ],
+    [
+     "化宗3",
+     "生命",
+     "40000",
+     "攻擊",
+     "800",
+     "暴擊",
+     "600",
+     "連擊",
+     "400"
+    ],
+    [
+     "化宗4",
+     "生命",
+     "60000",
+     "攻擊",
+     "1200",
+     "暴擊",
+     "800",
+     "連擊",
+     "600"
+    ],
+    [
+     "化宗5",
+     "生命",
+     "80000",
+     "攻擊",
+     "1600",
+     "暴擊",
+     "1100",
+     "連擊",
+     "800"
+    ],
+    [
+     "化宗6",
+     "生命",
+     "100000",
+     "攻擊",
+     "2000",
+     "暴擊",
+     "1500",
+     "連擊",
+     "1000"
+    ],
+    [
+     "化宗7",
+     "生命",
+     "120000",
+     "攻擊",
+     "2700",
+     "暴擊",
+     "2200",
+     "連擊",
+     "1400"
+    ],
+    [
+     "化宗8",
+     "生命",
+     "140000",
+     "攻擊",
+     "3700",
+     "暴擊",
+     "3200",
+     "連擊",
+     "2000"
+    ],
+    [
+     "化宗9",
+     "生命",
+     "160000",
+     "攻擊",
+     "5000",
+     "暴擊",
+     "4500",
+     "連擊",
+     "3000"
+    ]
+   ],
+   "potential_tables": [
+    [
+     "化宗境界",
+     "潛能名稱",
+     "啟動效果",
+     "突破2層",
+     "突破3層",
+     "突破4層",
+     "突破5層",
+     "潛能名稱",
+     "啟動效果",
+     "突破2層",
+     "突破3層",
+     "突破4層",
+     "突破5層",
+     "潛能名稱",
+     "啟動效果",
+     "突破1層",
+     "突破2層",
+     "突破3層",
+     "突破4層",
+     "突破5層"
+    ],
+    [
+     "化宗1",
+     "強攻",
+     "攻擊值+800點",
+     "攻擊值+1600點",
+     "攻擊值+2400點",
+     "攻擊值+3200點",
+     "攻擊值+4000點",
+     "強體",
+     "生命值+4000點",
+     "生命值+8000點",
+     "生命值+12000點",
+     "生命值+16000點",
+     "生命值+20000點",
+     "強身",
+     "閃避值+1200點",
+     "閃避值+1800點",
+     "閃避值+2400點",
+     "閃避值+3600點",
+     "閃避值+4800點",
+     "閃避值+6000點"
+    ],
+    [
+     "化宗2",
+     "增速",
+     "聚氣值+20點",
+     "聚氣值+70點",
+     "聚氣值+120點",
+     "聚氣值+160點",
+     "聚氣值+200點",
+     "增暴",
+     "暴擊值+1000點",
+     "暴擊值+1800點",
+     "暴擊值+2600點",
+     "暴擊值+3400點",
+     "暴擊值+4200點",
+     "增連",
+     "連擊值+800點",
+     "連擊值+1100點",
+     "連擊值+1400點",
+     "連擊值+2000點",
+     "連擊值+2000點",
+     "連擊值+2000點"
+    ],
+    [
+     "化宗3",
+     "提氣",
+     "聚氣速度+2%",
+     "聚氣速度+4%",
+     "聚氣速度+6%",
+     "聚氣速度+8%",
+     "聚氣速度+10%",
+     "提暴",
+     "暴擊率提高5%",
+     "暴擊率提高10%",
+     "暴擊率提高15%",
+     "暴擊率提高17%",
+     "暴擊率提高20%",
+     "提連",
+     "連擊率提高3%",
+     "連擊率提高5%",
+     "連擊率提高7%",
+     "連擊率提高10%",
+     "連擊率提高10%",
+     "連擊率提高10%"
+    ],
+    [
+     "化宗4",
+     "增傷",
+     "四系傷害增加3%",
+     "四系傷害增加5%",
+     "四系傷害增加8%",
+     "四系傷害增加10%",
+     "四系傷害增加12%",
+     "暴傷",
+     "觸發暴擊時，傷害增加5%",
+     "觸發暴擊時，傷害增加10%",
+     "觸發暴擊時，傷害增加15%",
+     "觸發暴擊時，傷害增加18%",
+     "觸發暴擊時，傷害增加21%",
+     "連伤",
+     "触发連擊时，伤害增加5%",
+     "触发連擊时，伤害增加7%",
+     "触发連擊时，伤害增加10%",
+     "触发連擊时，伤害增加15%",
+     "触发連擊时，伤害增加15%",
+     "触发連擊时，伤害增加15%"
+    ],
+    [
+     "化宗5",
+     "輕靈",
+     "閃避率提高5%",
+     "閃避率提高10%",
+     "閃避率提高15%",
+     "閃避率提高17%",
+     "閃避率提高20%",
+     "降暴",
+     "受到暴擊率降低10%",
+     "受到暴擊率降低15%",
+     "受到暴擊率降低20%",
+     "受到暴擊率降低18%，受到連擊率降低12%",
+     "受到暴擊率降低21%，受到連擊率降低14%",
+     "心眼",
+     "命中率提高4%",
+     "命中率提高6%",
+     "命中率提高8%",
+     "命中率提高12%",
+     "命中率提高15%",
+     "命中率提高18%"
+    ],
+    [
+     "化宗6",
+     "煉體",
+     "生命值提升3%",
+     "生命值提升7%",
+     "生命值提升10%",
+     "生命值提升12%",
+     "生命值提升15%",
+     "醫聖",
+     "提升自身8%的治療、活命類效果",
+     "提升自身16%的治療、活命類效果",
+     "提升自身24%的治療、活命類效果",
+     "提升自身30%的治療、活命類效果",
+     "提升自身35%的治療、活命類效果",
+     "減療",
+     "降低對方8%的治療、活命類效果",
+     "降低對方12%的治療、活命類效果",
+     "降低對方16%的治療、活命類效果",
+     "降低對方24%的治療、活命類效果",
+     "降低對方30%的治療、活命類效果",
+     "降低對方35%的治療、活命類效果"
+    ],
+    [
+     "化宗7",
+     "降速",
+     "攻擊時，有10%概率降低對方10%聚氣速度，持續3回合",
+     "攻擊時，有20%概率降低對方15%聚氣速度，持續3回合",
+     "攻擊時，有20%概率降低對方20%聚氣速度，持續4回合",
+     "攻擊時，有25%概率降低對方20%聚氣速度，持續4回合",
+     "攻擊時，有25%概率降低對方25%聚氣速度，持續4回合",
+     "散功",
+     "攻擊時，10%概率給敵方施加“散功”效果",
+     "攻擊時，15%概率給敵方施加“散功”效果",
+     "攻擊時，20%概率給敵方施加“散功”效果",
+     "攻擊時，24%概率給敵方施加“散功”效果",
+     "攻擊時，28%概率給敵方施加“散功”效果",
+     "截擊",
+     "攻擊時，10%概率給敵方施加“截經”效果",
+     "攻擊時，12%概率給敵方施加“截經”效果",
+     "攻擊時，15%概率給敵方施加“截經”效果",
+     "攻擊時，20%概率給敵方同時施加“截經、截脈”效果",
+     "攻擊時，24%概率給敵方同時施加“截經、截脈”效果",
+     "攻擊時，28%概率給敵方同時施加“截經、截脈”效果"
+    ],
+    [
+     "化宗8",
+     "反彈",
+     "受擊時，反彈5%傷害給敵方",
+     "受擊時，反彈10%傷害給敵方",
+     "受擊時，反彈15%傷害給敵方",
+     "受擊時，反彈18%傷害給敵方",
+     "受擊時，反彈21%傷害給敵方",
+     "弱化",
+     "受擊時，有10%概率減少敵方所有增益效果1回合",
+     "受擊時，有15%概率減少敵方所有增益效果1回合",
+     "受擊時，有20%概率減少敵方所有增益效果2回合",
+     "受擊時，有24%概率減少敵方所有增益效果2回合",
+     "受擊時，有28%概率減少敵方所有增益效果2回合",
+     "提神",
+     "受擊時，有10%概率減少我方所有負面效果1回合",
+     "受擊時，有12%概率減少我方所有負面效果1回合",
+     "受擊時，有15%概率減少我方所有負面效果1回合",
+     "受擊時，有20%概率減少我方所有負面效果2回合",
+     "受擊時，有24%概率減少我方所有負面效果2回合",
+     "受擊時，有28%概率減少我方所有負面效果2回合"
+    ],
+    [
+     "化宗9",
+     "一速",
+     "每6回合33%概率觸發“一速”效果：降低對方聚氣速度12%，提高自身聚氣速度12%，持續3回合",
+     "每5回合50%概率觸發“一速”效果：降低對方聚氣速度15%，提高自身聚氣速度15%，持續3回合",
+     "每5回合66%概率觸發“一速”效果：降低對方聚氣速度20%，提高自身聚氣速度20%，持續3回合",
+     "每5回合75%概率觸發“一速”效果：降低對方聚氣速度20%，提高自身聚氣速度20%，持續3回合",
+     "每5回合75%概率觸發“一速”效果：降低對方聚氣速度23%，提高自身聚氣速度23%，持續3回合",
+     "詭擊",
+     "受到攻擊時，有10%概率給對方同時施加：中毒、內傷",
+     "受到攻擊時，有15%概率給對方同時施加：中毒、內傷、鈍化",
+     "受到攻擊時，有20%概率給對方同時施加：中毒、內傷、鈍化、降速",
+     "受到攻擊時，有24%概率給對方同時施加：中毒、內傷、鈍化、降速",
+     "受到攻擊時，有28%概率給對方同時施加：中毒、內傷、鈍化、降速",
+     "絕殺",
+     "25%概率造成的傷害提升25%",
+     "25%概率造成的傷害提升30%",
+     "25%概率造成的傷害提升35%",
+     "25%概率造成的傷害提升50%",
+     "30%概率造成的傷害提升50%",
+     "35%概率造成的傷害提升55%"
+    ]
+   ],
+   "extreme_tables": [
+    [
+     "極境1",
+     "輕盈",
+     "閃避率提高5%，閃避值增加2000點",
+     "閃避率提高7%，閃避值增加4000點",
+     "閃避率提高10%，閃避值增加6000點",
+     "閃避率提高15%，閃避值增加10000點",
+     "閃避率提高17%+14000點閃避值",
+     "閃避率提高20%+18000點閃避值",
+     "金身",
+     "受到暴擊率降低10%，受到連擊率降低6%",
+     "受到暴擊率降低15%，受到連擊率降低8%",
+     "受到暴擊率降低20%，受到連擊率降低10%",
+     "受到暴擊率降低25%，受到連擊率降低15%",
+     "受到暴擊率降低30%，受到連擊率降低18%",
+     "受到暴擊率降低25%，受到連擊率降低21%",
+     "慧心",
+     "命中率提高4%，命中值增加2000點",
+     "命中率提高6%，命中值增加4000點",
+     "命中率提高8%，命中值增加6000點",
+     "命中率提高12%，命中值增加10000點",
+     "命中率提高15%+14000點命中值",
+     "命中率提高18%+18000點命中值"
+    ],
+    [
+     "極境2",
+     "絕擊",
+     "攻擊造成三連後，有50%概率自身獲得“轉移”效果，同時對敵方造成“禁療”效果（各持續4回合）",
+     "攻擊造成三連後，有60%概率自身獲得“轉移”效果，同時對敵方造成“禁療”效果（各持續4回合）",
+     "攻擊造成三連後，有100%概率自身獲得“轉移”效果，同時對敵方造成“禁療”效果（各持續4回合）",
+     "攻擊造成三連後，有100%概率自身獲得“轉移”效果，同時對敵方造成“禁療”與“禁驅”效果（各持續4回合）",
+     "造成三連後，有100%概率為自身觸發“轉移”效果；有100%概率給敵方附加6回合“禁療”與“禁驅”效果；",
+     "造成三連後，有100%概率為自身觸發“轉移”效果；有100%概率給敵方附加8回合“禁療”與“禁驅”效果；",
+     "強硬",
+     "自身當前生命低於30%時，受到的攻擊傷害有25%概率額外減少40%",
+     "自身當前生命低於35%時，受到的攻擊傷害有25%概率額外減少45%",
+     "自身當前生命低於40%時，受到的攻擊傷害有30%概率額外減少55%",
+     "自身當前生命低於50%時，受到的攻擊傷害有30%概率額外減少70%",
+     "我方當前生命值低於50%時，自身受擊有40%概率減少70%傷害",
+     "我方當前生命值低於60%時，自身受擊有40%概率減少70%傷害",
+     "趁虛",
+     "敵方當前生命低於30%時，自身造成的攻擊傷害有20%概率額外提升40%",
+     "敵方當前生命低於35%時，自身造成的攻擊傷害有20%概率額外提升45%",
+     "敵方當前生命低於40%時，自身造成的攻擊傷害有25%概率額外提升55%",
+     "敵方當前生命低於50%時，自身造成的攻擊傷害有25%概率額外提升70%",
+     "敵方當前生命值低於55%時，自身攻擊有30%概率造成的傷害提升70%",
+     "敵方當前生命值低於60%時，自身攻擊有35%概率造成的傷害提升70%"
+    ],
+    [
+     "極境3",
+     "三連",
+     "攻擊時，有10%概率損失自身10%當前生命，並觸發“三連”效果",
+     "攻擊時，有15%概率損失自身10%當前生命，並觸發“三連”效果",
+     "攻擊時，有20%概率損失自身10%當前生命，並觸發“三連”效果",
+     "攻擊時，有25%概率損失自身10%當前生命，並觸發“三連”效果",
+     "使用外功時30%概率損失自身10%當前生命，並觸發“三連”效果",
+     "使用外功時35%概率損失自身10%當前生命，並觸發“三連”效果",
+     "止戈",
+     "受擊前，有20%概率降低敵方20%連擊率",
+     "受擊前，有30%概率降低敵方45%連擊率",
+     "受擊前，有20%概率降低敵方20%連擊率、三連率",
+     "受擊前，有30%概率降低敵方45%連擊率、30%三連率",
+     "受擊前35%概率降低對方50%連擊率、30%三連率",
+     "受擊前40%概率降低對方55%連擊率、35%三連率",
+     "突襲",
+     "受擊時，有10%概率觸發“突襲”效果，突襲武學威力為60%",
+     "受擊時，有15%概率觸發“突襲”效果，突襲武學威力為70%",
+     "受擊時，有15%概率觸發“突襲”效果，突襲武學威力為90%",
+     "受擊時，有20%概率觸發“突襲”效果，突襲武學威力為110%",
+     "受到攻擊時，有25%概率以125%武學威力“突襲”敵方",
+     "受到攻擊時，有25%概率以140%武學威力“突襲”敵方"
+    ],
+    [
+     "極境4",
+     "增連",
+     "三連概率提升4%，連擊概率提升6%",
+     "三連概率提升7%，連擊概率提升10%",
+     "三連概率提升11%，連擊概率提升15%",
+     "三連概率提升15%，連擊概率提升21%",
+     "三連概率提升20%，連擊概率提升28%",
+     "三連概率提升25%，連擊概率提升35%",
+     "降連",
+     "敵方三連概率降低6%",
+     "敵方三連概率降低11%",
+     "敵方三連概率降低16%",
+     "敵方三連概率降低22%",
+     "敵方三連概率降低28%",
+     "敵方三連概率降低35%",
+     "抵抗",
+     "10%概率抵抗對方突襲效果",
+     "15%概率抵抗對方突襲效果",
+     "20%概率抵抗對方突襲效果",
+     "25%概率抵抗對方突襲效果",
+     "30%概率抵抗對方突襲效果",
+     "35%概率抵抗對方突襲效果"
+    ],
+    [
+     "極境5",
+     "四連",
+     "觸發三連時，有20%概率額外增加多一次攻擊。武學威力為60%",
+     "觸發三連時，有25%概率額外增加多一次攻擊。武學威力為70%",
+     "觸發三連時，有30%概率額外增加多一次攻擊。武學威力為80%",
+     "觸發三連時，有35%概率額外增加多一次攻擊。武學威力為90%",
+     "觸發三連時，有40%概率額外增加多一次攻擊。武學威力為100%",
+     "觸發三連時，有50%概率額外增加多一次攻擊。武學威力為110%",
+     "斬殺",
+     "敵方生命低於20%時，每次受擊時25%概率被斬殺",
+     "敵方生命低於20%時，每次受擊時35%概率被斬殺",
+     "敵方生命低於25%時，每次受擊時25%概率被斬殺",
+     "敵方生命低於25%時，每次受擊時35%概率被斬殺",
+     "敵方生命低於30%時，每次受擊時25%概率被斬殺",
+     "敵方生命低於30%時，每次受擊時35%概率被斬殺",
+     "回彈",
+     "15%概率敵方對自身施加的增益狀態變為對我方施加；敵方施加的減益狀態變為對敵方施加",
+     "20%概率反彈效果給敵方",
+     "25%概率反彈效果給敵方",
+     "30%概率反彈效果給敵方",
+     "35%概率反彈效果給敵方",
+     "40%概率反彈效果給敵方"
+    ]
+   ],
+   "unlocks": [
+    "化宗5：化宗5江湖歷練地圖、5本新典籍",
+    "化宗6：天罡裝備、雄霸天下裝備穿戴",
+    "化宗7：第二十二章成長之路",
+    "化宗9：藍名、化宗9歷練地圖與5本新典籍、化宗極境"
+   ],
+   "refine_limits": "化宗丹可煉化161顆，潛能丹可煉化346顆（官方頁；後續版本可能調整）",
+   "player_guide_note": "7723 淺談化宗加點（2024-11）所列潛能數值與官方 2021 表不同，疑為後續改版；本庫以官方表為準"
+  },
+  "sect_miji": {
+   "source": "https://wulin.tecogames.com/archives/1437",
+   "unlock": "三階",
+   "rules": [
+    "三條秘技之路擇一",
+    "每晉級一次免費啟動對應等階秘技",
+    "出師本門派後可突破（秘技丹）",
+    "出師目標門派後可秘技轉換；同時只運功一個門派秘技"
+   ],
+   "gap": "各門派秘技具體數值未在公開頁列出"
+  },
+  "classics": {
+   "source": "https://wulin.tecogames.com/archives/695",
+   "name": "典籍",
+   "unlock": "四階",
+   "flow": [
+    "收錄",
+    "研讀",
+    "注疏"
+   ],
+   "notes": [
+    "注疏行為品質 白＜綠＜藍＜紫＜金＜紅，每本最多注疏48次",
+    "行文注疏品質 紫＜金＜紅，其餘8種行為最低紫色時啟動",
+    "多餘殘卷出售得古幣"
+   ]
+  },
+  "experience": {
+   "name": "閱歷",
+   "source": "鐵血武林 巴哈 wiki 閱歷系統",
+   "gain": "每消耗1點體力得1點閱歷",
+   "stages": [
+    "一階：初學乍練…漸入佳境",
+    "二階：駕輕就熟…",
+    "三階：爐火純青…",
+    "四階：一念通天…",
+    "五階：超世拔俗…",
+    "六階：已證大道…獨孤求敗"
+   ]
+  },
+  "titles": {
+   "source": "鐵血武林 巴哈 wiki 稱號系統",
+   "examples": [
+    "研武專精：滿120階武學50/90/130本 → 受攻擊傷害減免3%/6%/10%",
+    "名逐攻武：十層境界武學60/100本 → 傷害提高3%/6%",
+    "武通博學：習得60/100/140本 → 內力消耗減少5%/15%/25%",
+    "探寶金手：金寶箱500/2000/5000 → 生命+1%/4%/7%",
+    "阜財鎏銀：銀寶箱800/3500/8000 → 內力+1%/4%/7%"
+   ],
+   "note": "同時只能佩戴一個稱號"
+  },
+  "huashan_lunjian": {
+   "rules_2020": [
+    "每日21:00",
+    "門派前2名 + 其餘門派歷史戰力前8名",
+    "三十強→十六強→八強→四強→總決賽",
+    "可助威"
+   ],
+   "rules_tiexue_era": [
+    "每日21:00 門派前3名參賽",
+    "三十強賽→十五強賽→八強賽→四強賽→總決賽",
+    "論劍押寶：勝得 獎勵倍數×押注，倍數隨押注量變動"
+   ],
+   "sources": [
+    "巴哈 遊戲詳細介紹",
+    "鐵血武林 巴哈 wiki 華山論劍"
+   ]
+  },
+  "wudao_dahui": {
+   "source": "https://wulin.tecogames.com/archives/1178",
+   "unlock": "簡單12-15",
+   "fixed_stats": {
+    "生命": 350000,
+    "內力": 250000,
+    "攻擊": 50000,
+    "防禦": 15000,
+    "聚氣": 2000,
+    "命中": 10000,
+    "閃避": 1,
+    "修養": 30000,
+    "調息": 30000,
+    "連擊": 20000,
+    "暴擊": 30000
+   },
+   "energy_cap": 23,
+   "cost_by_rarity_白至自創": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "wulin_zhengba": {
+   "source": "https://wulin.tecogames.com/archives/1747",
+   "rules": [
+    "隊伍制；報名後依最高總戰力排名，前8隊進入正賽",
+    "3輪：八強、四強、決賽",
+    "可預設武學套路、奇針頁、陣法；化宗、門派秘技取調整截止時配置",
+    "霸主隊伍得連勝buff（僅爭霸內生效）"
+   ]
+  },
+  "dengfengta": {
+   "source": "鐵血武林 巴哈 wiki 登峰塔系統",
+   "rules": [
+    "每層限定可使用的武學種類與顏色",
+    "每日1次，消耗10體力；VIP最多額外購買3次",
+    "共9層（鐵血武林時期；後期影片/玩家文提及更高層）",
+    "排名先比樓層，再比通關回合數"
+   ]
+  },
+  "shengong_sets": {
+   "four_shengong": [
+    "明玉神功",
+    "四照神功",
+    "斗轉乾坤",
+    "摩柯無量"
+   ],
+   "immunities_player": "明玉套：封脈（免毒）封組（清除全部負面）；四照套：封脈（免疫冰封）封組（免疫毒）；斗轉套：封脈（霸體）封組（免毒、受擊增加2000聚氣值）；五絕套：封脈（免毒）；無極雙刀套免疫封組",
+   "sources": [
+    "TapTap PVP攻略",
+    "TapTap 負面流詳解",
+    "巴哈 四大神功套裝分析"
+   ]
+  }
+ },
+ "user_video_observations": {
+  "source": "/workspace/wulin-research/v13_vs_wulin_forensic_audit.md",
+  "deck": [
+   "鷹擊長空",
+   "天機棒法",
+   "生死符",
+   "金剛伏魔鞭法",
+   "踏雪無痕",
+   "北冥逍遙功"
+  ],
+  "banner_format": "技能名 · 招式名",
+  "banners_seen": [
+   "百步飛天·入主出奴",
+   "鷹擊長空·摘花",
+   "火焰刀法·燎髮摧枯",
+   "火焰刀法·生靈塗地",
+   "如意天魔刀法·天魔降世",
+   "無名刀法·重臨縹緲",
+   "生死符·陽",
+   "神刀斬·天涯明月",
+   "金剛伏魔鞭法·凡聖交參",
+   "踏雪無痕·雪影無痕",
+   "北冥逍遙功·拈花微笑"
+  ],
+  "formation_banner": "我方絕情漁網陣剋制對方，我方啟用0%增減傷效果！"
+ },
+ "open_source_datasets": {
+  "priority_note": "優先查找直接關於《武林英雄傳》/《鐵血武林》(BloodWuLin/hcplay) 的開源資料；以下直接資料為 0 筆，故僅列通用武俠資料集作為次要備援。",
+  "direct_game_datasets": [],
+  "direct_search_log": [
+   "GitHub repository search: 武林英雄传 / 武林英雄傳 / 铁血武林 / 鐵血武林 / BloodWuLin / hcplay / wulin / tiexue → 無相關資料專案（多為無關 spam repo）",
+   "GitHub code search 需要登入，未使用；gh CLI 未登入",
+   "Gitee search API → 回傳 []（連已知關鍵字亦為空，無法確認）",
+   "HuggingFace / Kaggle → 只有小說文本語料，無遊戲數值表"
+  ],
+  "secondary_general_wuxia_datasets": [
+   {
+    "repo": "jynew/jynew",
+    "url": "https://github.com/jynew/jynew",
+    "license": "非本项目公开声明授权，不允许使用本工程任何资源和代码（限制性）",
+    "files": "配置 xlsx：武功(約203筆)、人物(約323筆)、物品(約203筆)、加成(約10筆)",
+    "reusable": false,
+    "note": "金庸群俠傳重製；數值不可直接沿用"
+   },
+   {
+    "repo": "scarsty/kys-cpp",
+    "url": "https://github.com/scarsty/kys-cpp",
+    "license": "BSD-3-Clause（引擎）",
+    "files": "C++ 引擎；原始 DOS 資料檔不在 repo",
+    "reusable": "engine only"
+   },
+   {
+    "repo": "Zed1118/wuxia_idle",
+    "url": "https://github.com/Zed1118/wuxia_idle",
+    "license": "未標示",
+    "files": "YAML：skills, techniques, equipment, factions, synergies",
+    "reusable": "參考結構；授權不明"
+   },
+   {
+    "repo": "xiaoxiath/jianghupu",
+    "url": "https://github.com/xiaoxiath/jianghupu",
+    "license": "未標示",
+    "files": "SQLite/JSON 江湖事件",
+    "reusable": "參考；授權不明"
+   },
+   {
+    "repo": "jxjwilliam/jinyong-wuxia (HuggingFace)",
+    "url": "https://huggingface.co/datasets/jxjwilliam/jinyong-wuxia",
+    "license": "other",
+    "files": "金庸小說文本語料",
+    "reusable": "僅文本"
+   },
+   {
+    "repo": "novelsail glossary (Kaggle)",
+    "url": "https://www.kaggle.com",
+    "license": "MIT",
+    "files": "小說詞彙表",
+    "reusable": "僅詞彙"
+   }
+  ]
+ },
+ "gaps": [
+  "沒有找到官方公開的完整武學數值表（威力、內力消耗、觸發率、每級成長）；門派武學表只有效果文字，部分數值以文字呈現",
+  "崑崙官方門派武學表只有 15 本",
+  "巴哈 wiki『武學成長突破匯總』頁面幾乎為空；鐵血武林 wiki 的各階江湖武學與門派頁多為圖片，無法取文字",
+  "門派秘技、八卦卦象圖鑒的具體數值僅在遊戲內",
+  "經脈全部 73 種奇針的逐項數值未完整公開",
+  "傷害公式來自玩家整理，ZOL 原文自承未經官方證實",
+  "未找到任何直接關於《武林英雄傳》/《鐵血武林》的 GitHub/Gitee/Kaggle/HuggingFace 開源資料集",
+  "txwl.hcplay.com.cn/roles 描述的是另一款遊戲（五行門派），未採用"
+ ]
+}

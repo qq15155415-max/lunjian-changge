@@ -1,6 +1,8 @@
 import {
+  STATUS_META,
   hasStatus,
   immunityFor,
+  resolveStatus,
   skillProfile,
   tickStatuses,
   upsertStatus,
@@ -77,17 +79,25 @@ function snapshot(round: number, actor: 'left' | 'right', skill: OwnedSkill, lef
 }
 
 function livingAtk(side: SideState): number {
-  return side.fighter.stats.atk * (hasStatus(side.statuses, 'weaken') ? 0.75 : 1);
+  let atk = side.fighter.stats.atk;
+  if (hasStatus(side.statuses, 'weaken')) atk *= 0.75;
+  if (hasStatus(side.statuses, 'st_灼燒')) atk *= 0.82;
+  if (hasStatus(side.statuses, 'st_昂揚')) atk *= 1.18;
+  return atk;
 }
 
 function livingDef(side: SideState): number {
-  return side.fighter.stats.def * (hasStatus(side.statuses, 'armor_break') ? 0.7 : 1);
+  let def = side.fighter.stats.def;
+  if (hasStatus(side.statuses, 'armor_break')) def *= 0.7;
+  if (hasStatus(side.statuses, 'st_灼燒')) def *= 0.82;
+  if (hasStatus(side.statuses, 'st_固防')) def *= 1.16;
+  return def;
 }
 
 function qiGain(side: SideState): number {
   let gain = 18 + side.fighter.stats.qi * 0.08;
-  if (hasStatus(side.statuses, 'frost')) gain *= 0.7;
-  if (hasStatus(side.statuses, 'qi_boost')) gain *= 1.3;
+  if (hasStatus(side.statuses, 'frost') || hasStatus(side.statuses, 'seal')) gain *= hasStatus(side.statuses, 'seal') ? 0 : 0.7;
+  if (hasStatus(side.statuses, 'qi_boost') || hasStatus(side.statuses, 'st_提氣')) gain *= 1.3;
   return gain;
 }
 
@@ -104,10 +114,16 @@ function applyTick(side: SideState, tag: 'left' | 'right'): NonNullable<CombatRo
     side.hp -= dmg;
     popups.push({ side: tag, text: `-${dmg} 中毒`, tone: 'poison' });
   }
-  if (hasStatus(side.statuses, 'regen')) {
+  if (hasStatus(side.statuses, 'st_內傷')) {
+    const dmg = Math.max(6, Math.round(maxHp * 0.03));
+    side.hp -= dmg;
+    popups.push({ side: tag, text: `-${dmg} 內傷`, tone: 'status' });
+  }
+  if (hasStatus(side.statuses, 'regen') || hasStatus(side.statuses, 'st_活血')) {
     const heal = Math.max(10, Math.round(maxHp * 0.04));
     side.hp = Math.min(maxHp, side.hp + heal);
     popups.push({ side: tag, text: `+${heal}`, tone: 'heal' });
+    popups.push({ side: tag, text: '回血', tone: 'status' });
   }
   if (hasStatus(side.statuses, 'disperse_qi')) {
     side.mp = Math.max(0, side.mp - 18);
@@ -175,7 +191,9 @@ export function simulateCombat(leftFighter: Fighter, rightFighter: Fighter, salt
     const dodgeChance = Math.min(0.42, Math.max(0.06, (foe.fighter.stats.dodge - self.fighter.stats.hit * 0.15) / 100 + 0.08 + (skillProfile(skill).dodgeBonus ?? 0) * 0));
     const selfDodge = Math.min(0.5, foe.fighter.stats.dodge / 140 + (opts.counter ? 0 : 0));
     void dodgeChance;
-    const hitChance = Math.min(0.95, Math.max(0.5, (self.fighter.stats.hit - foe.fighter.stats.dodge) / 100 + 0.58));
+    const hitDelta = (self.fighter.stats.hit - foe.fighter.stats.dodge) / 220;
+    const blind = hasStatus(self.statuses, 'st_目盲') ? 0.12 : 0;
+    const hitChance = Math.min(0.95, Math.max(0.45, 0.95 + Math.max(-0.2, Math.min(0.45, hitDelta)) - blind));
     if (!opts.comboFollow && !opts.counter && rand() > hitChance) {
       rounds.push(snapshot(round, actor, skill, left, right, {
         dodge: true,
@@ -198,10 +216,16 @@ export function simulateCombat(leftFighter: Fighter, rightFighter: Fighter, salt
       }
     }
 
-    let raw = livingAtk(self) + skill.power + skill.level * 0.35 - livingDef(foe) * 0.45;
-    if (hasStatus(foe.statuses, 'dmg_amplify')) raw *= 1.25;
+    const power = skill.power + skill.level * 0.35;
+    let raw = (livingAtk(self) - livingDef(foe)) * 0.5 + power;
+    if (hasStatus(self.statuses, 'st_加力') || hasStatus(self.statuses, 'st_會心')) raw += 18;
+    if (hasStatus(foe.statuses, 'dmg_amplify') || hasStatus(foe.statuses, 'st_破綻')) raw *= 1.25;
     if (hasStatus(foe.statuses, 'dmg_reduce')) raw *= 0.7;
-    let damage = Math.max(18, Math.round(raw * (crit ? 1.55 : 1) * (opts.comboFollow ? 0.72 : 1)));
+    const mpRatio = Math.max(0, Math.min(1, foe.mp / Math.max(1, foe.fighter.stats.mp)));
+    raw *= 1 - mpRatio * 0.3;
+    raw *= 0.95 + rand() * 0.1;
+    const cap = Math.max(18, self.fighter.stats.atk * 3);
+    let damage = Math.max(18, Math.min(cap, Math.round(raw * (crit ? 1.55 : 1) * (opts.comboFollow ? 0.72 : 1))));
     if (skill.kind === 'guard') damage = Math.round(damage * 0.55);
     damage = Math.max(1, Math.round(damage * (actor === 'left' ? matchup.dealtByLeft : matchup.dealtByRight)));
     foe.hp -= damage;
@@ -249,7 +273,7 @@ export function simulateCombat(leftFighter: Fighter, rightFighter: Fighter, salt
           popups.push({ side: foeSide, text: '免疫', tone: 'immune' });
         } else if (result.applied) {
           applied.push(inflict.id);
-          const label = inflict.id === 'bleed' ? '流血' : inflict.id === 'poison' ? '中毒' : inflict.id === 'seal' ? '封穴' : inflict.id === 'armor_break' ? '破甲' : inflict.id === 'disperse_qi' ? '散功' : inflict.id === 'frost' ? '霜寒' : inflict.id === 'weaken' ? '虛弱' : '傷害加深';
+          const label = resolveStatus(inflict.id)?.name ?? STATUS_META[inflict.id]?.name ?? inflict.id;
           popups.push({ side: foeSide, text: `${label}!`, tone: 'status' });
         }
       }
@@ -290,9 +314,11 @@ export function simulateCombat(leftFighter: Fighter, rightFighter: Fighter, salt
   };
 
   for (let round = 1; round <= 10; round += 1) {
-    const order: Array<'left' | 'right'> = left.qi + leftFighter.stats.dodge >= right.qi + rightFighter.stats.dodge
+    const order: Array<'left' | 'right'> = left.qi > right.qi
       ? ['left', 'right']
-      : ['right', 'left'];
+      : right.qi > left.qi
+        ? ['right', 'left']
+        : ['left', 'right'];
     for (const actor of order) {
       if (left.hp <= 0 || right.hp <= 0) break;
       const self = actor === 'left' ? left : right;
@@ -307,7 +333,7 @@ export function simulateCombat(leftFighter: Fighter, rightFighter: Fighter, salt
         }));
         break;
       }
-      const sealed = hasStatus(self.statuses, 'seal');
+      const sealed = hasStatus(self.statuses, 'seal') || hasStatus(self.statuses, 'st_繳械');
       const skill = sealed
         ? basicSkill()
         : self.fighter.build[(round + (actor === 'left' ? 0 : 2)) % self.fighter.build.length];

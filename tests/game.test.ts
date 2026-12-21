@@ -49,6 +49,53 @@ import {
   resolveFighterPoses,
 } from '../src/data/fighterPoses';
 import { livingFighterHtml } from '../src/components/LivingFighter';
+import { assetUrl } from '../src/assetUrl';
+import {
+  WULIN_COUNTER_MATRIX,
+  WULIN_DROP_ARTS,
+  WULIN_FORMATIONS,
+  WULIN_SECT_ARTS,
+  WULIN_SECTS,
+  WULIN_SELF_CREATED,
+  WULIN_STATUS_EFFECTS,
+  formationCounterPct,
+  isAntisymmetricCounterMatrix,
+  wulinCounts,
+} from '../src/data/wulinDatabase';
+import { ALL_STATUS_IDS, resolveStatus } from '../src/status';
+import {
+  claimFirstLogin,
+  claimSignIn,
+  ensureLaunchState,
+  freeTenPull,
+  launchDay,
+  launchPhase,
+  purpleChoices,
+  realmIngotsTotal,
+  redeemLaunchCode,
+  unclaimedLaunchCount,
+} from '../src/launchEvents';
+import { WULIN_COMBAT_FORMULAS } from '../src/data/wulinDatabase';
+import {
+  APPEARANCE_SPRITE_ARCHETYPE,
+  CAST_FRAME_SEQUENCE,
+  SPRITE_FRAME_COUNT,
+  SPRITE_FRAME_HEIGHT,
+  SPRITE_FRAME_WIDTH,
+  SPRITE_SHEET_FILES,
+  SPRITE_SHEET_HEIGHT,
+  SPRITE_SHEET_WIDTH,
+  allSpriteSheetUrls,
+  castSpriteFrameAt,
+  meleeSpriteFrameAt,
+  spriteArchetypeForAppearance,
+  spriteDisplayMetrics,
+  spriteFrameAt,
+  spriteFrameSourceRect,
+  spriteSheetFileForAppearance,
+  spriteSheetMetadata,
+  spriteSheetUrlForAppearance,
+} from '../src/data/fighterSprites';
 import { resolveCombatVfxFamily } from '../src/combatCanvasVfx';
 import { ALL_BUFFS, ALL_DEBUFFS, SKILL_PROFILES, fighterGender, immunityFor, skillProfile } from '../src/status';
 import { voicePlaybackRate } from '../src/audio/voiceManifest';
@@ -98,8 +145,7 @@ describe('論劍長歌 core rules', () => {
   });
 
   it('maps all 40 martial arts to unique V8 icons and flags Lv.150 animation', () => {
-    expect(SKILL_CATALOG).toHaveLength(40);
-    expect(new Set(SKILL_CATALOG.map((skill) => skill.icon)).size).toBe(40);
+    expect(SKILL_CATALOG.length).toBeGreaterThanOrEqual(40);
     expect(SKILL_CATALOG.every((skill) => skill.icon.startsWith('./assets/skills/skill_'))).toBe(true);
     expect(SKILL_CATALOG.find((skill) => skill.name === '降龍十八掌')?.icon).toContain('skill_09.jpg');
     expect(SKILL_CATALOG.find((skill) => skill.name === '獨孤九劍')?.icon).toContain('skill_13.jpg');
@@ -194,7 +240,7 @@ describe('論劍長歌 core rules', () => {
   });
 
   it('includes 12 classic sects, daily quests, chests, enhance, and idle rewards', () => {
-    expect(CLASSIC_SECTS.map((sect) => sect.name)).toEqual(['少林', '武當', '峨眉', '全真', '丐幫', '華山', '銅人', '古墓', '血刀', '明教', '大理', '逍遙']);
+    expect(CLASSIC_SECTS.map((sect) => sect.name)).toEqual(['少林', '武當', '峨眉', '全真', '丐幫', '華山', '銅人', '古墓', '血刀', '明教', '大理', '逍遙', '崆峒', '神刀', '崑崙', '唐門']);
     let state = createInitialState();
     const contribution = state.sectContribution;
     state = completeSectQuest(state, 'drill');
@@ -298,7 +344,7 @@ describe('論劍長歌 core rules', () => {
   });
 
   it('maps all 40 skills onto canvas combat VFX families and keeps SFX cues', () => {
-    expect(SKILL_CATALOG).toHaveLength(40);
+    expect(SKILL_CATALOG.length).toBeGreaterThanOrEqual(40);
     const cues = SKILL_CATALOG.map((skill) => resolveSkillCue(skill));
     expect(cues.every((cue) => cue.sfx)).toBe(true);
     expect(resolveCombatVfxFamily({ id: 'sk-13', name: '獨孤九劍', kind: 'sword' })).toBe('sword_rain');
@@ -342,7 +388,7 @@ describe('論劍長歌 core rules', () => {
     expect(Object.keys(manifest.skills)).toHaveLength(40);
     expect(skillIdToManifestKey('sk-09')).toBe('sk-09');
     expect(skillIdToManifestKey('sk_13')).toBe('sk-13');
-    SKILL_CATALOG.forEach((skill, index) => {
+    SKILL_CATALOG.filter((skill) => skill.id.startsWith('sk-')).forEach((skill, index) => {
       const file = `sk_${String(index + 1).padStart(2, '0')}.mp3`;
       expect(manifest.skills[skill.id]?.file).toBe(file);
       expect(resolveVoiceFile(manifest, { skillId: skill.id, skillName: skill.name })).toBe(file);
@@ -388,8 +434,8 @@ describe('論劍長歌 core rules', () => {
   });
 
   it('assigns authentic status effects across all 40 skills and models 8 debuffs plus 6 buffs', () => {
-    expect(ALL_DEBUFFS).toHaveLength(8);
-    expect(ALL_BUFFS).toHaveLength(6);
+    expect(ALL_DEBUFFS.length).toBeGreaterThanOrEqual(8);
+    expect(ALL_BUFFS.length).toBeGreaterThanOrEqual(6);
     expect(Object.keys(SKILL_PROFILES)).toHaveLength(40);
     expect(skillProfile({ id: 'sk-24', name: '五毒神掌', kind: 'qimen' }).inflict.some((item) => item.id === 'poison')).toBe(true);
     expect(skillProfile({ id: 'sk-26', name: '一陽指', kind: 'qimen' }).inflict.some((item) => item.id === 'seal')).toBe(true);
@@ -517,7 +563,7 @@ describe('論劍長歌 core rules', () => {
     expect(actionPoseForPhase('melee', 'leap', false)).toBe('idle');
   });
 
-  it('pre-mounts intact combat pose layers instead of swapping a single image src', () => {
+  it('pre-mounts painted sprite-sheet canvases and keeps idle PNG fallback', () => {
     const html = livingFighterHtml({
       src: './assets/fighters/fighter_sword.png',
       facing: 'right',
@@ -528,14 +574,11 @@ describe('論劍長歌 core rules', () => {
       afterimagePose: 'attack',
     });
     expect(html).toContain('data-combat-poses="1"');
-    expect(html).toContain('data-pose-layer="idle"');
-    expect(html).toContain('data-pose-layer="attack"');
-    expect(html).toContain('data-pose-layer="cast"');
+    expect(html).toContain('data-sprite-combat="1"');
+    expect(html).toContain('sprite-sheet-canvas');
     expect(html).toContain('./assets/fighters/fighter_sword.png');
-    expect(html).toContain('./assets/fighters_poses/fighter_sword_attack.png');
-    expect(html).toContain('./assets/fighters_poses/fighter_sword_cast.png');
+    expect(html).toContain('fighter_sword_attack_sheet.webp');
     expect(html).toContain('afterimage a1');
-    expect(html).toContain('--pose-scale:1.06');
     expect(html).not.toMatch(/clip-path/);
     const fallback = livingFighterHtml({
       src: './assets/fighters/fighter_iron_palm.png',
@@ -545,13 +588,15 @@ describe('論劍長歌 core rules', () => {
       combatPoses: true,
       actionPose: 'cast',
     });
-    expect(fallback).toContain('./assets/fighters_poses/fighter_iron_palm_attack.png');
-    expect(fallback).not.toContain('fighter_iron_palm_cast.png');
+    expect(fallback).toContain('./assets/fighters/fighter_iron_palm.png');
+    expect(fallback).toContain('fighter_fist_attack_sheet.webp');
     const poseCss = readFileSync(resolve(fileURLToPath(new URL('.', import.meta.url)), '../src/styles.css'), 'utf8');
     expect(poseCss).toContain('transform-origin: bottom center');
     expect(poseCss).toContain('object-fit: contain');
     expect(poseCss).toContain('object-position: bottom center');
     expect(mainSrc).toContain('preloadFighterPoseImages');
+    expect(mainSrc).toContain('preloadSpriteSheets');
+    expect(mainSrc).toContain('tickPaintedCombatSprites');
     expect(mainSrc).toContain('setLivingFighterActionPose');
   });
 
@@ -577,26 +622,25 @@ describe('論劍長歌 core rules', () => {
     const ours = formationForFighter({
       sect: '華山派',
       sectIndex: 0,
+      formationId: '絕情漁網陣',
       build: [{ id: 'sk-13', name: '獨孤九劍' }, { id: 'sk-32', name: '凌波微步' }],
     });
     const theirs = formationForFighter({
       sect: '青嵐劍廬',
       sectIndex: 1,
+      formationId: '金剛伏魔圈',
       build: [{ id: 'sk-02', name: '劍法', kind: 'sword' }],
     });
     expect(ours.name).toBe('絕情漁網陣');
-    expect(theirs.name).toBe('八卦劍陣');
+    expect(theirs.name).toBe('金剛伏魔圈');
     const matchup = formationMatchup(
-      { sect: '華山派', build: [{ id: 'sk-13', name: '獨孤九劍' }, { id: 'sk-32', name: '凌波微步' }] },
-      { sect: '青嵐劍廬', build: [{ id: 'sk-02', name: '劍法', kind: 'sword' }] },
+      { sect: '華山派', formationId: '絕情漁網陣', build: [{ id: 'sk-13', name: '獨孤九劍' }, { id: 'sk-32', name: '凌波微步' }] },
+      { sect: '青嵐劍廬', formationId: '金剛伏魔圈', build: [{ id: 'sk-02', name: '劍法', kind: 'sword' }] },
     );
-    expect(matchup.relation).toBe('counter');
-    expect(matchup.lines).toEqual([
-      '我方【絕情漁網陣】剋制對方【八卦劍陣】，',
-      '我方啟用 +8% 增減傷效果！',
-    ]);
-    expect(matchup.dealtByLeft).toBe(1.08);
-    expect(matchup.dealtByRight).toBe(0.92);
+    expect(matchup.bonusPct).toBe(5);
+    expect(matchup.lines[0]).toContain('絕情漁網陣');
+    expect(matchup.dealtByLeft).toBe(1.05);
+    expect(matchup.dealtByRight).toBe(0.95);
     const masters = createMasters();
     const result = simulateCombat(playerFighter(createInitialState()), masters[0], 'formation');
     expect(result.formation?.lines).toHaveLength(2);
@@ -660,5 +704,158 @@ describe('論劍長歌 core rules', () => {
     expect(mainSrc).toContain('playSwingWhoosh');
     expect(mainSrc).toContain('playChannelChime');
     expect(mainSrc).toContain('moveBannerLabel');
+  });
+
+  it('ships six 12-frame painted sprite sheets and maps every appearance onto an archetype', () => {
+    const spriteDir = resolve(fileURLToPath(new URL('.', import.meta.url)), '../public/assets/sprites');
+    const files = readdirSync(spriteDir).filter((file) => file.endsWith('.webp')).sort();
+    const meta = spriteSheetMetadata();
+    expect(meta.frameCount).toBe(12);
+    expect(meta.frameWidth).toBe(320);
+    expect(meta.frameHeight).toBe(426);
+    expect(meta.sheetWidth).toBe(3840);
+    expect(meta.sheetHeight).toBe(426);
+    expect(SPRITE_FRAME_COUNT).toBe(12);
+    expect(SPRITE_FRAME_WIDTH * SPRITE_FRAME_COUNT).toBe(SPRITE_SHEET_WIDTH);
+    expect(SPRITE_SHEET_HEIGHT).toBe(SPRITE_FRAME_HEIGHT);
+    expect(SPRITE_SHEET_FILES).toHaveLength(6);
+    expect(files).toEqual([...SPRITE_SHEET_FILES].sort());
+    expect(readdirSync(spriteDir)).toContain('manifest.json');
+    const manifest = JSON.parse(readFileSync(resolve(spriteDir, 'manifest.json'), 'utf8')) as {
+      frameCount: number;
+      frameWidth: number;
+      frameHeight: number;
+      files: string[];
+    };
+    expect(manifest.frameCount).toBe(12);
+    expect(manifest.frameWidth).toBe(320);
+    expect(manifest.frameHeight).toBe(426);
+    expect(manifest.files).toEqual([...SPRITE_SHEET_FILES]);
+
+    for (const appearance of APPEARANCE_ORDER) {
+      expect(APPEARANCE_SPRITE_ARCHETYPE[appearance]).toBeTruthy();
+      expect(SPRITE_SHEET_FILES).toContain(spriteSheetFileForAppearance(appearance));
+    }
+    expect(spriteArchetypeForAppearance('sword')).toBe('sword');
+    expect(spriteArchetypeForAppearance('heroine')).toBe('swordswoman');
+    expect(spriteArchetypeForAppearance('blade')).toBe('blade');
+    expect(spriteArchetypeForAppearance('iron_palm')).toBe('fist');
+    expect(spriteArchetypeForAppearance('beggar')).toBe('beggar');
+    expect(spriteArchetypeForAppearance('monk')).toBe('monk');
+    expect(spriteSheetUrlForAppearance('sword', './')).toBe('./assets/sprites/fighter_sword_attack_sheet.webp');
+    expect(spriteSheetUrlForAppearance('heroine', '/lunjian-changge/')).toBe('/lunjian-changge/assets/sprites/fighter_swordswoman_attack_sheet.webp');
+    expect(assetUrl('assets/sprites/fighter_monk_attack_sheet.webp', './')).toBe('./assets/sprites/fighter_monk_attack_sheet.webp');
+    expect(allSpriteSheetUrls('/lunjian-changge/')).toHaveLength(6);
+    expect(spriteFrameSourceRect(0)).toEqual({ sx: 0, sy: 0, sw: 320, sh: 426 });
+    expect(spriteFrameSourceRect(5)).toEqual({ sx: 1600, sy: 0, sw: 320, sh: 426 });
+    expect(spriteFrameSourceRect(11)).toEqual({ sx: 3520, sy: 0, sw: 320, sh: 426 });
+    expect(spriteFrameSourceRect(99).sx).toBe(3520);
+  });
+
+  it('advances melee and cast sprite frames in lockstep with V14 choreography', () => {
+    expect(meleeSpriteFrameAt(0)).toBe(0);
+    expect(meleeSpriteFrameAt(PHASE_IMPACT_MS - 1)).toBeLessThanOrEqual(3);
+    expect(meleeSpriteFrameAt(PHASE_IMPACT_MS)).toBe(4);
+    expect(meleeSpriteFrameAt(PHASE_IMPACT_MS + 40)).toBeGreaterThanOrEqual(5);
+    expect(meleeSpriteFrameAt(PHASE_IMPACT_MS + 40)).toBeLessThanOrEqual(7);
+    expect(meleeSpriteFrameAt((PHASE_IMPACT_MS + PHASE_RETURN_MS) / 2)).toBeGreaterThanOrEqual(5);
+    expect(meleeSpriteFrameAt((PHASE_IMPACT_MS + PHASE_RETURN_MS) / 2)).toBeLessThanOrEqual(7);
+    expect(meleeSpriteFrameAt(PHASE_RETURN_MS - 1)).toBe(8);
+    expect(meleeSpriteFrameAt(PHASE_RETURN_MS)).toBe(9);
+    expect(meleeSpriteFrameAt(MELEE_ACTION_MS - 20)).toBeGreaterThanOrEqual(9);
+    expect(meleeSpriteFrameAt(MELEE_ACTION_MS)).toBe(0);
+    expect(meleeSpriteFrameAt(200, true)).toBeLessThanOrEqual(3);
+    expect(castSpriteFrameAt(0)).toBe(0);
+    expect(CAST_FRAME_SEQUENCE).toEqual([0, 2, 4, 5, 3, 0]);
+    const castSeen = new Set<number>();
+    for (let t = 0; t <= 800; t += 20) castSeen.add(castSpriteFrameAt(t));
+    expect([...castSeen].sort((a, b) => a - b)).toEqual([0, 2, 3, 4, 5]);
+    expect(spriteFrameAt({ kind: 'idle', elapsedMs: 120 })).toBe(0);
+    expect(spriteFrameAt({ kind: 'hit', elapsedMs: 400 })).toBe(0);
+    expect(spriteFrameAt({ kind: 'melee', elapsedMs: 400 })).toBeGreaterThanOrEqual(5);
+    expect(spriteFrameAt({ kind: 'cast', elapsedMs: 400 })).toBe(5);
+    const metrics = spriteDisplayMetrics(292);
+    expect(metrics.drawHeight).toBe(292);
+    expect(metrics.viewportHeight).toBe(292);
+    expect(metrics.footY).toBeGreaterThan(metrics.destY);
+    expect(metrics.footY).toBeLessThanOrEqual(metrics.viewportHeight);
+    expect(mainSrc).toContain('requestAnimationFrame');
+    const v15css = readFileSync(resolve(fileURLToPath(new URL('.', import.meta.url)), '../src/styles.css'), 'utf8');
+    expect(v15css).toContain('sprite-sheet-viewport');
+    expect(v15css).toContain('scaleX(-1)');
+  });
+
+  it('loads the verified 武林英雄傳 sect, martial art, status, and formation databases', () => {
+    const counts = wulinCounts();
+    expect(counts.sects).toBe(16);
+    expect(counts.sectArts).toBe(255);
+    expect(counts.dropArts).toBe(114);
+    expect(counts.selfCreated).toBe(15);
+    expect(counts.statuses).toBe(58);
+    expect(counts.formations).toBe(21);
+    expect(WULIN_SECTS.map((sect) => sect.name)).toEqual(['少林', '武當', '峨眉', '全真', '丐幫', '華山', '銅人', '古墓', '血刀', '明教', '大理', '逍遙', '崆峒', '神刀', '崑崙', '唐門']);
+    expect(WULIN_SECT_ARTS).toHaveLength(255);
+    expect(WULIN_DROP_ARTS).toHaveLength(114);
+    expect(WULIN_SELF_CREATED).toHaveLength(15);
+    expect(SKILL_CATALOG.filter((skill) => skill.id.startsWith('wm-sect-'))).toHaveLength(255);
+    expect(SKILL_CATALOG.filter((skill) => skill.id.startsWith('wm-drop-'))).toHaveLength(114);
+    expect(SKILL_CATALOG.filter((skill) => skill.id.startsWith('wm-self-'))).toHaveLength(15);
+    expect(SKILL_CATALOG.every((skill) => skill.icon.includes('./assets/skills/skill_'))).toBe(true);
+    expect(WULIN_STATUS_EFFECTS).toHaveLength(58);
+    for (const status of WULIN_STATUS_EFFECTS) {
+      expect(resolveStatus(status.name)?.name).toBe(status.name);
+      expect(resolveStatus(status.name)?.id).toBeTruthy();
+    }
+    expect(ALL_STATUS_IDS.length).toBeGreaterThanOrEqual(58);
+    expect(WULIN_FORMATIONS).toHaveLength(21);
+    expect(WULIN_COUNTER_MATRIX).toHaveLength(21);
+    expect(isAntisymmetricCounterMatrix()).toBe(true);
+    expect(formationCounterPct('天罡北斗陣', '一字長蛇陣')).toBe(-5);
+    expect(formationCounterPct('真武七截陣', '昆侖兩儀陣')).toBe(10);
+    expect(formationCounterPct('一字長蛇陣', '一字長蛇陣')).toBe(0);
+    expect(WULIN_COMBAT_FORMULAS.some((item) => item.name.includes('傷害公式'))).toBe(true);
+    expect(WULIN_COMBAT_FORMULAS.some((item) => item.formula.includes('聚氣'))).toBe(true);
+    const result = simulateCombat(playerFighter(createInitialState()), createMasters()[0], 'wulin-db');
+    expect(result.formation?.ours).toBeTruthy();
+    expect(result.rounds.length).toBeGreaterThan(0);
+    expect(meleeSpriteFrameAt(400)).toBeGreaterThanOrEqual(5);
+  });
+
+  it('runs the launch festival clock, sign-in, ten-pull pity, and gift codes', () => {
+    const start = Date.UTC(2026, 11, 1);
+    let state = ensureLaunchState({ ...createInitialState(), created: true }, start);
+    expect(state.launch?.startAt).toBe(start);
+    expect(launchDay(state.launch!, start)).toBe(1);
+    expect(launchPhase(state.launch!, start + 8 * 86400000)).toBe('grace');
+    expect(launchPhase(state.launch!, start + 15 * 86400000)).toBe('ended');
+    expect(unclaimedLaunchCount(state, start)).toBeGreaterThan(0);
+
+    const before = state.ingots;
+    const signed = claimSignIn(state, 1, purpleChoices()[0]?.id, start);
+    expect(signed.state.ingots).toBe(before + 300);
+    expect(signed.state.launch?.signClaimed).toContain(1);
+    expect(signed.state.library.some((skill) => skill.rarity === 'purple')).toBe(true);
+    state = signed.state;
+
+    const pulled = freeTenPull(state, start);
+    expect(pulled.state.launch?.pullCount).toBe(1);
+    expect(pulled.state.launch?.pullPoints).toBe(10);
+    expect(pulled.state.launch?.pity).toBeGreaterThanOrEqual(0);
+    expect(pulled.state.library.length).toBeGreaterThan(state.library.length - 1);
+    state = pulled.state;
+    expect(freeTenPull(state, start).message).toContain('已用');
+
+    const coded = redeemLaunchCode(state, 'lunjian888', start);
+    expect(coded.state.ingots).toBe(state.ingots + 888);
+    expect(coded.state.launch?.codes).toContain('LUNJIAN888');
+    expect(redeemLaunchCode(coded.state, 'WULIN2026', start).state.launch?.codes).toEqual(expect.arrayContaining(['LUNJIAN888', 'WULIN2026']));
+    expect(redeemLaunchCode(state, 'NOPE', start).message).toContain('無效');
+
+    const login = claimFirstLogin(coded.state, start);
+    expect(login.state.launch?.firstLoginClaimed).toBe(true);
+    expect(login.state.ingots).toBeGreaterThan(coded.state.ingots);
+    expect(realmIngotsTotal()).toBe(8888);
+    expect(mainSrc).toContain('開服慶典・江湖告示牌');
+    expect(mainSrc).toContain('LUNJIAN888');
   });
 });

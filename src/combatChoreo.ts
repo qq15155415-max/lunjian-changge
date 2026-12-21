@@ -39,6 +39,13 @@ const CALLOUT_WORDS = [
   '吸血',
   '虛弱',
   '回血',
+  '內傷',
+  '破甲',
+  '提氣',
+  '目盲',
+  '混亂',
+  '護盾',
+  '點穴',
 ];
 
 export interface FloatingNumber {

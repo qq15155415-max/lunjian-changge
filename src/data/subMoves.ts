@@ -91,7 +91,7 @@ export function isBasicAttack(skill: { id?: string; name?: string }): boolean {
 
 export function subMoveList(skill: { id?: string; name?: string }): string[] {
   if (isBasicAttack(skill)) return BY_NAME['普通攻擊'];
-  return SUB_MOVES[skill.id ?? ''] ?? BY_NAME[skill.name ?? ''] ?? ['絕式'];
+  return SUB_MOVES[skill.id ?? ''] ?? BY_NAME[skill.name ?? ''] ?? ['起手', '變招', '絕式'];
 }
 
 export function subMoveName(skill: { id?: string; name?: string }, turn = 0): string {
