@@ -3,6 +3,7 @@ import { APPEARANCE_ORDER, STORY_CHAPTERS, appearanceForOpponent, chapterBackgro
 import { meridianBonus, sectBonus } from './systems';
 import skillManifest from './data/skill-manifest.json';
 import { skillEffectSummary } from './status';
+import { isOuterKind, normalizeBuild } from './deck';
 import {
   WULIN_DROP_ARTS,
   WULIN_SECT_ARTS,
@@ -199,9 +200,21 @@ const WULIN_SKILL_CATALOG: SkillDef[] = [
   }),
 ];
 
-export const SKILL_CATALOG: SkillDef[] = [...LEGACY_SKILL_CATALOG, ...WULIN_SKILL_CATALOG];
+const STARTER_SKILL_DEFS: SkillDef[] = [
+  { id: 'st-basic-sword', name: '基礎劍法', kind: 'sword', rarity: 'white', power: 12, desc: '江湖入門劍法，招式平實卻足以開鋒。', icon: './assets/skills/skill_02.jpg' },
+  { id: 'st-liuyun-sword', name: '流雲劍法', kind: 'sword', rarity: 'green', power: 16, desc: '劍走流雲，輕靈迅捷的二流劍法。', icon: './assets/skills/skill_15.jpg' },
+  { id: 'st-caoshangfei', name: '草上飛', kind: 'qinggong', rarity: 'white', power: 12, desc: '入門輕功，提氣加速並提高閃避。', icon: './assets/skills/skill_06.jpg' },
+  { id: 'st-tuna', name: '吐納心法', kind: 'neigong', rarity: 'white', power: 12, desc: '入門內功，運功回內並穩固氣血。', icon: './assets/skills/skill_05.jpg' },
+];
+
+STARTER_SKILL_DEFS.forEach((skill) => {
+  skill.desc = `${skill.name}。${skillEffectSummary(skill)}`;
+});
+
+export const SKILL_CATALOG: SkillDef[] = [...LEGACY_SKILL_CATALOG, ...WULIN_SKILL_CATALOG, ...STARTER_SKILL_DEFS];
 export const LEGACY_SKILLS = LEGACY_SKILL_CATALOG;
 export const WULIN_SKILLS = WULIN_SKILL_CATALOG;
+export const STARTER_SKILLS = STARTER_SKILL_DEFS;
 
 
 
@@ -243,50 +256,139 @@ export function cloneSkill(def: SkillDef, level: number, custom = false): OwnedS
   return { ...def, level, custom };
 }
 
-export function defaultLibrary(): OwnedSkill[] {
-  const levels = [72, 88, 96, 110, 124, 80, 102, 150, 118, 136, 142, 64, 150, 128, 140, 99, 132, 144, 120, 108, 90, 116, 134, 150, 126, 112, 138, 148, 150, 130, 104, 122, 86, 98, 136, 110, 128, 150, 142, 150];
-  return SKILL_CATALOG.map((skill, i) => cloneSkill(skill, i < levels.length ? levels[i] : Math.min(150, 48 + (i % 90))));
+export function catalogLibrary(): OwnedSkill[] {
+  return SKILL_CATALOG.map((skill, i) => cloneSkill(skill, Math.min(150, 8 + (i % 36))));
 }
 
-export function defaultBuild(library: OwnedSkill[]): OwnedSkill[] {
-  const ids = ['sk-13', 'sk-32', 'sk-29', 'sk-23', 'sk-36', 'sk-09', 'sk-14', 'sk-38', 'sk-18'];
-  return ids.map((id) => {
-    const found = library.find((s) => s.id === id);
-    if (!found) throw new Error(`missing skill ${id}`);
-    return { ...found };
+function findNamed(library: OwnedSkill[], name: string): OwnedSkill {
+  const found = library.find((skill) => skill.name === name) ?? SKILL_CATALOG.find((skill) => skill.name === name);
+  if (!found) throw new Error(`missing skill ${name}`);
+  return { ...found, level: 'level' in found ? (found as OwnedSkill).level : 1 };
+}
+
+export const STARTER_LOADOUT_NAMES = ['基礎劍法', '太祖長拳', '流雲劍法', '華山長拳', '草上飛', '吐納心法'] as const;
+export const STARTER_LIBRARY_NAMES = [
+  ...STARTER_LOADOUT_NAMES,
+  '華山劍法',
+  '松濤劍法',
+  '混元掌',
+  '君子劍法',
+  '華山身法',
+  '華山心法',
+] as const;
+
+const STARTER_ICON_BY_NAME: Record<string, string> = {
+  基礎劍法: './assets/skills/skill_02.jpg',
+  太祖長拳: './assets/skills/skill_01.jpg',
+  流雲劍法: './assets/skills/skill_15.jpg',
+  華山長拳: './assets/skills/skill_12.jpg',
+  草上飛: './assets/skills/skill_06.jpg',
+  吐納心法: './assets/skills/skill_05.jpg',
+  華山劍法: './assets/skills/skill_14.jpg',
+  松濤劍法: './assets/skills/skill_16.jpg',
+  混元掌: './assets/skills/skill_10.jpg',
+  君子劍法: './assets/skills/skill_17.jpg',
+  華山身法: './assets/skills/skill_33.jpg',
+  華山心法: './assets/skills/skill_29.jpg',
+};
+
+export function defaultLibrary(): OwnedSkill[] {
+  const catalog = catalogLibrary();
+  return STARTER_LIBRARY_NAMES.map((name) => {
+    const found = findNamed(catalog, name);
+    const starter = STARTER_LOADOUT_NAMES.includes(name as typeof STARTER_LOADOUT_NAMES[number]);
+    return {
+      ...found,
+      icon: STARTER_ICON_BY_NAME[name] ?? found.icon,
+      rarity: name === '華山長拳' || name === '流雲劍法' ? 'green' : found.rarity,
+      level: starter ? 1 : Math.min(5, found.rarity === 'green' ? 3 : 2),
+    };
   });
 }
 
+export function defaultBuild(library: OwnedSkill[]): OwnedSkill[] {
+  const named = STARTER_LOADOUT_NAMES.map((name) => findNamed(library, name));
+  return normalizeBuild(named.map((skill) => ({ ...skill, level: 1 })), library);
+}
+
+export function playerLevelFor(realmExp: number): number {
+  return Math.max(1, 1 + Math.floor(Math.max(0, realmExp) / 18));
+}
+
 function statsFor(power: number, sectIndex: number): Stats {
-  const bias = sectIndex * 3;
+  const bias = sectIndex * 2;
   return {
-    atk: 80 + Math.round(power / 18) + bias,
-    def: 70 + Math.round(power / 22) + (5 - sectIndex),
-    hp: 820 + power * 2,
-    mp: 360 + Math.round(power / 2),
-    qi: 60 + sectIndex * 4,
-    hit: 78 + (sectIndex % 3) * 3,
-    dodge: 18 + ((sectIndex + 2) % 4) * 3,
-    crit: 12 + (sectIndex % 5) * 2,
-    combo: 10 + (sectIndex % 4) * 3,
+    atk: 24 + Math.round(power / 16) + bias,
+    def: 20 + Math.round(power / 18) + (4 - Math.min(4, sectIndex)),
+    hp: Math.max(420, Math.min(950, Math.round(power * 3.15))),
+    mp: Math.max(180, Math.round(power * 1.35)),
+    qi: 48 + sectIndex * 3,
+    hit: 76 + (sectIndex % 3) * 2,
+    dodge: 14 + ((sectIndex + 2) % 4) * 2,
+    crit: 8 + (sectIndex % 5),
+    combo: 8 + (sectIndex % 4) * 2,
   };
 }
 
-function buildForMaster(seed: number, library: OwnedSkill[]): OwnedSkill[] {
-  const picked: OwnedSkill[] = [];
-  const used = new Set<string>();
-  let cursor = seed % library.length;
-  while (picked.length < 9 && used.size < library.length) {
-    const skill = library[cursor % library.length];
-    cursor += 1;
-    if (used.has(skill.icon)) continue;
-    used.add(skill.icon);
-    picked.push({ ...skill, level: Math.min(160, 70 + ((seed * 7 + picked.length * 11) % 90)) });
-  }
-  return picked;
+function chapterPower(chapterIndex: number, masterIndex: number, role: string | undefined): number {
+  const roleBoost = role === 'finalBoss' ? 90 : role === 'boss' ? 58 : role === 'elite' ? 28 : 0;
+  if (chapterIndex <= 1) return 128 + masterIndex * 8 + roleBoost;
+  if (chapterIndex === 2) return 168 + masterIndex * 10 + roleBoost;
+  if (chapterIndex === 3) return 240 + masterIndex * 14 + roleBoost;
+  if (chapterIndex === 4) return 340 + masterIndex * 18 + roleBoost;
+  if (chapterIndex === 5) return 460 + masterIndex * 22 + roleBoost;
+  return 600 + masterIndex * 26 + roleBoost;
 }
 
-export function createMasters(library: OwnedSkill[] = defaultLibrary()): Fighter[] {
+function chapterSkillLevel(chapterIndex: number, seed: number): number {
+  const base = chapterIndex <= 1 ? 1 : chapterIndex === 2 ? 6 : chapterIndex === 3 ? 18 : chapterIndex === 4 ? 36 : chapterIndex === 5 ? 62 : 88;
+  return Math.min(150, base + (seed % 8));
+}
+
+function chapterRarityAllowed(chapterIndex: number, rarity: OwnedSkill['rarity']): boolean {
+  if (chapterIndex <= 1) return rarity === 'white' || rarity === 'green';
+  if (chapterIndex === 2) return rarity === 'white' || rarity === 'green' || rarity === 'blue';
+  if (chapterIndex === 3) return rarity === 'green' || rarity === 'blue' || rarity === 'purple';
+  if (chapterIndex === 4) return rarity === 'blue' || rarity === 'purple' || rarity === 'gold';
+  if (chapterIndex === 5) return rarity === 'purple' || rarity === 'gold' || rarity === 'red';
+  return rarity === 'gold' || rarity === 'red' || rarity === 'mythic';
+}
+
+function pickKind(library: OwnedSkill[], pred: (skill: OwnedSkill) => boolean, used: Set<string>, cursor: number): { skill: OwnedSkill; cursor: number } {
+  let next = cursor;
+  for (let step = 0; step < library.length; step += 1) {
+    const skill = library[next % library.length];
+    next += 1;
+    if (!pred(skill) || used.has(skill.icon)) continue;
+    used.add(skill.icon);
+    return { skill, cursor: next };
+  }
+  const fallback = library.find((skill) => pred(skill)) ?? library[0];
+  used.add(fallback.icon);
+  return { skill: fallback, cursor: next };
+}
+
+function buildForMaster(seed: number, library: OwnedSkill[], chapterIndex: number): OwnedSkill[] {
+  const pool = library.filter((skill) => chapterRarityAllowed(chapterIndex, skill.rarity));
+  const source = pool.length >= 6 ? pool : library;
+  const used = new Set<string>();
+  let cursor = seed % Math.max(1, source.length);
+  const picked: OwnedSkill[] = [];
+  const level = chapterSkillLevel(chapterIndex, seed);
+  for (let i = 0; i < 4; i += 1) {
+    const got = pickKind(source, (skill) => isOuterKind(skill.kind), used, cursor);
+    cursor = got.cursor;
+    picked.push({ ...got.skill, level });
+  }
+  const qing = pickKind(source, (skill) => skill.kind === 'qinggong', used, cursor);
+  cursor = qing.cursor;
+  picked.push({ ...qing.skill, level });
+  const nei = pickKind(source, (skill) => skill.kind === 'neigong', used, cursor);
+  picked.push({ ...nei.skill, level });
+  return normalizeBuild(picked, source);
+}
+
+export function createMasters(library: OwnedSkill[] = catalogLibrary()): Fighter[] {
   const masters: Fighter[] = [];
   const recent: AppearanceId[] = [];
   STORY_CHAPTERS.forEach((chapter) => {
@@ -295,8 +397,7 @@ export function createMasters(library: OwnedSkill[] = defaultLibrary()): Fighter
       const preferred = appearanceForOpponent(opponent);
       const appearance = diversifyAppearance(preferred, recent.slice(-2));
       recent.push(appearance);
-      const roleBoost = opponent.role === 'finalBoss' ? 520 : opponent.role === 'boss' ? 360 : opponent.role === 'elite' ? 180 : 0;
-      const power = 820 + chapter.index * 70 + masterIndex * 18 + roleBoost;
+      const power = chapterPower(chapter.index, masterIndex, opponent.role);
       const look = APPEARANCES[appearance];
       const visual = visualForStage(masters.length);
       masters.push({
@@ -315,7 +416,7 @@ export function createMasters(library: OwnedSkill[] = defaultLibrary()): Fighter
         postBattle: opponent.postBattle,
         power,
         stats: statsFor(power, chapter.index - 1),
-        build: buildForMaster(chapter.index * 10 + masterIndex, library),
+        build: buildForMaster(chapter.index * 10 + masterIndex, library, chapter.index),
         friendship: 0,
         highTier: opponent.role !== 'normal',
         aura: look.aura,
@@ -418,19 +519,21 @@ export function playerFighter(state: {
   sectJoined?: boolean;
   formationId?: string;
   formationLevel?: number;
+  realmExp?: number;
 }): Fighter {
   const look = APPEARANCES[state.appearance];
   const skillBonus = 1 + (state.skillPowerBonus ?? 0);
   const gear = gearBonus(state.gear);
   const meridians = meridianBonus(state.meridians);
   const sect = sectBonus(state.playerSect, state.sectJoined ?? true);
-  const power = 980
+  const level = playerLevelFor(state.realmExp ?? 0);
+  const power = 136
+    + (level - 1) * 8
     + (state.powerBonus ?? 0)
-    + gear.power
-    + meridians.power
-    + sect.power
-    + state.build.reduce((sum, s) => sum + Math.round((s.power + Math.round(s.level / 8)) * skillBonus), 0);
-  const base = statsFor(power, 0);
+    + Math.round(gear.power * 0.12)
+    + Math.round(meridians.power * 0.16)
+    + Math.round(sect.power * 0.08)
+    + state.build.reduce((sum, s) => sum + Math.round((s.power * 0.55 + Math.round(s.level / 8)) * skillBonus), 0);
   return {
     id: 'player',
     name: state.playerName,
@@ -443,17 +546,19 @@ export function playerFighter(state: {
     auraStyle: state.auraStyle || 'jianqi',
     power,
     stats: {
-      ...base,
-      atk: base.atk + (state.atkBonus ?? 0) + gear.atk + (meridians.atk ?? 0) + (sect.atk ?? 0),
-      def: base.def + gear.def + (meridians.def ?? 0) + (sect.def ?? 0),
-      hp: base.hp + gear.hp + (meridians.hp ?? 0) + (sect.hp ?? 0),
-      mp: base.mp + gear.mp + (meridians.mp ?? 0) + (sect.mp ?? 0),
-      qi: base.qi + (meridians.qi ?? 0) + (sect.qi ?? 0),
-      crit: base.crit + (meridians.crit ?? 0) + (sect.crit ?? 0),
+      atk: 38 + (level - 1) * 2 + (state.atkBonus ?? 0) + gear.atk + (meridians.atk ?? 0) + (sect.atk ?? 0),
+      def: 24 + (level - 1) * 2 + gear.def + (meridians.def ?? 0) + (sect.def ?? 0),
+      hp: 650 + (level - 1) * 26 + gear.hp + (meridians.hp ?? 0) + (sect.hp ?? 0),
+      mp: 280 + (level - 1) * 12 + gear.mp + (meridians.mp ?? 0) + (sect.mp ?? 0),
+      qi: 52 + (meridians.qi ?? 0) + (sect.qi ?? 0),
+      hit: 80,
+      dodge: 16,
+      crit: 10 + (meridians.crit ?? 0) + (sect.crit ?? 0),
+      combo: 10,
     },
-    build: state.build,
+    build: normalizeBuild(state.build, state.build),
     friendship: 0,
-    highTier: true,
+    highTier: level >= 20,
     formationId: state.formationId,
     formationLevel: state.formationLevel,
     aura: look.aura,

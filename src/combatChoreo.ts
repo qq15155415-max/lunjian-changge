@@ -14,6 +14,8 @@ export const PHASE_IMPACT_MS = 360;
 export const PHASE_RETURN_MS = 540;
 export const MAX_DASH_HOP_PX = 4;
 export const FORMATION_MS = 1800;
+export const HITSTOP_MS = 70;
+export const PASSIVE_ACTION_MS = 520;
 
 const CALLOUT_WORDS = [
   '免疫連擊',
@@ -46,6 +48,11 @@ const CALLOUT_WORDS = [
   '混亂',
   '護盾',
   '點穴',
+  '輕功閃避',
+  '先手提速',
+  '運功回內',
+  '護體真氣',
+  '淨化',
 ];
 
 export interface FloatingNumber {

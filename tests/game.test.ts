@@ -5,8 +5,10 @@ import {
   SKILL_CATALOG,
   appearanceForMaster,
   createMasters,
+  STARTER_LOADOUT_NAMES,
   defaultBuild,
   defaultLibrary,
+  playerLevelFor,
   isAnimatedSkill,
   pickTownHeroes,
   playerFighter,
@@ -14,7 +16,9 @@ import {
   uniqueIconBuild,
   spriteCountByAppearance,
 } from '../src/data';
-import { oddsFor, simulateCombat } from '../src/combat';
+import { oddsFor, offensiveRounds, simulateCombat } from '../src/combat';
+import { BUILD_SIZE, isOffensiveSkill, isPassiveSkill, outerSkills } from '../src/deck';
+import { HITSTOP_MS } from '../src/combatChoreo';
 import {
   COMBO_HOLD_MS,
   MAX_DASH_HOP_PX,
@@ -188,22 +192,68 @@ describe('論劍長歌 core rules', () => {
     const state = createInitialState();
     expect(state.ingots).toBe(120);
     expect(state.duelPoints).toBe(80);
-    expect(state.realmExp).toBe(40);
-    expect(state.build).toHaveLength(9);
-    expect(state.build.some((s) => s.rarity === 'gold' || s.rarity === 'red')).toBe(true);
-    expect(state.build.some((s) => s.level >= 150 || s.rarity === 'mythic')).toBe(true);
-    expect(defaultBuild(defaultLibrary())).toHaveLength(9);
+    expect(state.realmExp).toBe(0);
+    expect(state.build).toHaveLength(BUILD_SIZE);
+    expect(state.build.map((skill) => skill.name)).toEqual([...STARTER_LOADOUT_NAMES]);
+    expect(state.build.every((skill) => skill.level <= 5 && (skill.rarity === 'white' || skill.rarity === 'green'))).toBe(true);
+    expect(state.build.some((s) => s.rarity === 'gold' || s.rarity === 'red' || s.rarity === 'mythic' || s.level >= 150)).toBe(false);
+    expect(state.library.every((skill) => skill.level <= 5 && (skill.rarity === 'white' || skill.rarity === 'green'))).toBe(true);
+    expect(defaultBuild(defaultLibrary())).toHaveLength(6);
     expect(uniqueIconBuild(state.build)).toBe(true);
-    expect(createMasters().every((master) => uniqueIconBuild(master.build))).toBe(true);
+    expect(createMasters().every((master) => uniqueIconBuild(master.build) && master.build.length === 6)).toBe(true);
+    const hero = playerFighter(state);
+    expect(playerLevelFor(state.realmExp)).toBe(1);
+    expect(hero.stats.hp).toBeGreaterThanOrEqual(640);
+    expect(hero.stats.hp).toBeLessThanOrEqual(680);
+    expect(hero.stats.mp).toBeGreaterThanOrEqual(270);
+    expect(hero.stats.mp).toBeLessThanOrEqual(300);
+    expect(hero.power).toBeGreaterThanOrEqual(160);
+    expect(hero.power).toBeLessThanOrEqual(230);
+    const early = createMasters().filter((master) => (master.chapterId ?? 1) <= 2);
+    expect(early.every((master) => master.stats.hp >= 420 && master.stats.hp <= 980)).toBe(true);
   });
 
   it('simulates combat and caps underdog odds at 50', () => {
     const masters = createMasters();
     const result = simulateCombat(masters[0], masters[16], 'test');
     expect(result.rounds.length).toBeGreaterThan(0);
-    expect(result.leftDamage.length).toBe(9);
+    expect(result.leftDamage.length).toBe(6);
     const odds = oddsFor({ ...masters[0], power: 400 }, { ...masters[1], power: 1600 });
     expect(odds.oddsLeft).toBe(50);
+  });
+
+  it('keeps inner and light arts passive while only four outer slots attack', () => {
+    const state = createInitialState();
+    const hero = playerFighter(state);
+    const foe = createMasters()[0];
+    const result = simulateCombat(hero, foe, 'v16-passive');
+    const outerIds = new Set(outerSkills(hero.build).map((skill) => skill.id));
+    expect(outerSkills(hero.build)).toHaveLength(4);
+    expect(hero.build[4].kind).toBe('qinggong');
+    expect(hero.build[5].kind).toBe('neigong');
+    const leftRounds = result.rounds.filter((round) => round.actor === 'left');
+    expect(leftRounds.some((round) => round.passive === 'neigong')).toBe(true);
+    for (const round of leftRounds) {
+      const skill = hero.build.find((item) => item.id === round.skillId || item.name === round.skillName);
+      if (round.passive || isPassiveSkill(skill)) {
+        expect(round.damage).toBe(0);
+        expect(round.passive === 'neigong' || round.passive === 'qinggong').toBe(true);
+        expect((round.popups ?? []).some((popup) => /回內|提氣|護盾|回血|輕功閃避|先手提速|運功回內|護體真氣/.test(popup.text))).toBe(true);
+      } else if (round.skillId !== 'basic') {
+        expect(isOffensiveSkill(skill)).toBe(true);
+        expect(outerIds.has(round.skillId)).toBe(true);
+      }
+    }
+    expect(result.leftDamage.filter((row) => row.kind === 'neigong' || row.kind === 'qinggong').every((row) => row.damage === 0)).toBe(true);
+    expect(offensiveRounds(result, 'left').every((round) => outerIds.has(round.skillId) || round.skillId === 'basic')).toBe(true);
+    expect(HITSTOP_MS).toBeGreaterThanOrEqual(60);
+    expect(HITSTOP_MS).toBeLessThanOrEqual(80);
+    expect(mainSrc).toContain('出招外功 (4)');
+    expect(mainSrc).toContain('身法輕功 (1)');
+    expect(mainSrc).toContain('運功內功 (1)');
+    const v16css = readFileSync(resolve(fileURLToPath(new URL('.', import.meta.url)), '../src/styles.css'), 'utf8');
+    expect(v16css).toContain('pill-outer');
+    expect(v16css).toContain('inner-aura');
   });
 
   it('wires six story chapters, difficulty tiers, and the 50-portrait manifest', () => {
