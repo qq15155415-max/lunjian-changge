@@ -1,0 +1,587 @@
+{
+  "version": "v13",
+  "description": "Attack (and hero cast) poses for 論劍長歌 fighters. Transparent 512x640 PNG, same canvas/foot baseline as fighters_v8 idle sprites, characters face right.",
+  "canvas": [
+    512,
+    640
+  ],
+  "baseline_note": "foot baseline matches each fighter idle sprite in fighters_v8 (y≈624-625)",
+  "counts": {
+    "fighters": 18,
+    "attack": 18,
+    "cast": 6,
+    "total": 24
+  },
+  "cast_fighters": [
+    "fighter_beggar",
+    "fighter_blade",
+    "fighter_daoist",
+    "fighter_heroine",
+    "fighter_monk",
+    "fighter_sword"
+  ],
+  "files": [
+    {
+      "file": "fighter_arhat_monk_attack.png",
+      "fighter": "fighter_arhat_monk",
+      "idle_ref": "fighters_v8/fighter_arhat_monk.png",
+      "pose": "attack",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 625,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        68,
+        2,
+        510,
+        625
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.955,
+      "fit_notes": [
+        "height-limited"
+      ]
+    },
+    {
+      "file": "fighter_beggar_attack.png",
+      "fighter": "fighter_beggar",
+      "idle_ref": "fighters_v8/fighter_beggar.png",
+      "pose": "attack",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 624,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        79,
+        2,
+        511,
+        624
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.896,
+      "fit_notes": [
+        "height-limited"
+      ]
+    },
+    {
+      "file": "fighter_beggar_cast.png",
+      "fighter": "fighter_beggar",
+      "idle_ref": "fighters_v8/fighter_beggar.png",
+      "pose": "cast",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 625,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        0,
+        20,
+        497,
+        625
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.997,
+      "fit_notes": []
+    },
+    {
+      "file": "fighter_beggar_elder_attack.png",
+      "fighter": "fighter_beggar_elder",
+      "idle_ref": "fighters_v8/fighter_beggar_elder.png",
+      "pose": "attack",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 624,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        2,
+        87,
+        511,
+        624
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.856,
+      "fit_notes": [
+        "width-limited"
+      ],
+      "source_variant": "attack_x"
+    },
+    {
+      "file": "fighter_blade_attack.png",
+      "fighter": "fighter_blade",
+      "idle_ref": "fighters_v8/fighter_blade.png",
+      "pose": "attack",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 624,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        7,
+        15,
+        511,
+        624
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.998,
+      "fit_notes": []
+    },
+    {
+      "file": "fighter_blade_cast.png",
+      "fighter": "fighter_blade",
+      "idle_ref": "fighters_v8/fighter_blade.png",
+      "pose": "cast",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 624,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        115,
+        1,
+        492,
+        624
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.944,
+      "fit_notes": [
+        "height-limited"
+      ]
+    },
+    {
+      "file": "fighter_blood_monk_attack.png",
+      "fighter": "fighter_blood_monk",
+      "idle_ref": "fighters_v8/fighter_blood_monk.png",
+      "pose": "attack",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 625,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        26,
+        21,
+        511,
+        625
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 1.0,
+      "fit_notes": []
+    },
+    {
+      "file": "fighter_daoist_attack.png",
+      "fighter": "fighter_daoist",
+      "idle_ref": "fighters_v8/fighter_daoist.png",
+      "pose": "attack",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 625,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        3,
+        12,
+        510,
+        625
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.963,
+      "fit_notes": [
+        "width-limited"
+      ]
+    },
+    {
+      "file": "fighter_daoist_cast.png",
+      "fighter": "fighter_daoist",
+      "idle_ref": "fighters_v8/fighter_daoist.png",
+      "pose": "cast",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 625,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        33,
+        21,
+        482,
+        625
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.998,
+      "fit_notes": []
+    },
+    {
+      "file": "fighter_gumu_fairy_attack.png",
+      "fighter": "fighter_gumu_fairy",
+      "idle_ref": "fighters_v8/fighter_gumu_fairy.png",
+      "pose": "attack",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 624,
+      "idle_foot_baseline_y": 624,
+      "content_bbox": [
+        2,
+        14,
+        510,
+        624
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.973,
+      "fit_notes": [
+        "width-limited"
+      ]
+    },
+    {
+      "file": "fighter_heroine_attack.png",
+      "fighter": "fighter_heroine",
+      "idle_ref": "fighters_v8/fighter_heroine.png",
+      "pose": "attack",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 625,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        2,
+        26,
+        511,
+        625
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.978,
+      "fit_notes": [
+        "width-limited"
+      ]
+    },
+    {
+      "file": "fighter_heroine_cast.png",
+      "fighter": "fighter_heroine",
+      "idle_ref": "fighters_v8/fighter_heroine.png",
+      "pose": "cast",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 625,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        24,
+        1,
+        397,
+        625
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.997,
+      "fit_notes": [
+        "height-limited"
+      ]
+    },
+    {
+      "file": "fighter_iron_palm_attack.png",
+      "fighter": "fighter_iron_palm",
+      "idle_ref": "fighters_v8/fighter_iron_palm.png",
+      "pose": "attack",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 625,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        2,
+        57,
+        511,
+        625
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.933,
+      "fit_notes": [
+        "width-limited"
+      ]
+    },
+    {
+      "file": "fighter_jinyiwei_attack.png",
+      "fighter": "fighter_jinyiwei",
+      "idle_ref": "fighters_v8/fighter_jinyiwei.png",
+      "pose": "attack",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 624,
+      "idle_foot_baseline_y": 624,
+      "content_bbox": [
+        3,
+        31,
+        511,
+        624
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.966,
+      "fit_notes": [
+        "width-limited"
+      ]
+    },
+    {
+      "file": "fighter_kunlun_hooks_attack.png",
+      "fighter": "fighter_kunlun_hooks",
+      "idle_ref": "fighters_v8/fighter_kunlun_hooks.png",
+      "pose": "attack",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 625,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        58,
+        1,
+        511,
+        625
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.982,
+      "fit_notes": [
+        "height-limited"
+      ]
+    },
+    {
+      "file": "fighter_monk_attack.png",
+      "fighter": "fighter_monk",
+      "idle_ref": "fighters_v8/fighter_monk.png",
+      "pose": "attack",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 625,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        3,
+        61,
+        511,
+        625
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.925,
+      "fit_notes": [
+        "width-limited"
+      ]
+    },
+    {
+      "file": "fighter_monk_cast.png",
+      "fighter": "fighter_monk",
+      "idle_ref": "fighters_v8/fighter_monk.png",
+      "pose": "cast",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 625,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        0,
+        3,
+        380,
+        625
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.998,
+      "fit_notes": []
+    },
+    {
+      "file": "fighter_sect_grandmaster_attack.png",
+      "fighter": "fighter_sect_grandmaster",
+      "idle_ref": "fighters_v8/fighter_sect_grandmaster.png",
+      "pose": "attack",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 625,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        33,
+        8,
+        511,
+        625
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.998,
+      "fit_notes": []
+    },
+    {
+      "file": "fighter_shadow_killer_attack.png",
+      "fighter": "fighter_shadow_killer",
+      "idle_ref": "fighters_v8/fighter_shadow_killer.png",
+      "pose": "attack",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 624,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        76,
+        2,
+        511,
+        624
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.983,
+      "fit_notes": [
+        "height-limited"
+      ]
+    },
+    {
+      "file": "fighter_sword_attack.png",
+      "fighter": "fighter_sword",
+      "idle_ref": "fighters_v8/fighter_sword.png",
+      "pose": "attack",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 624,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        19,
+        12,
+        511,
+        624
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.997,
+      "fit_notes": []
+    },
+    {
+      "file": "fighter_sword_cast.png",
+      "fighter": "fighter_sword",
+      "idle_ref": "fighters_v8/fighter_sword.png",
+      "pose": "cast",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 624,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        64,
+        2,
+        400,
+        624
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.924,
+      "fit_notes": [
+        "height-limited"
+      ]
+    },
+    {
+      "file": "fighter_tang_assassin_attack.png",
+      "fighter": "fighter_tang_assassin",
+      "idle_ref": "fighters_v8/fighter_tang_assassin.png",
+      "pose": "attack",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 625,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        3,
+        33,
+        510,
+        625
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.972,
+      "fit_notes": [
+        "width-limited"
+      ]
+    },
+    {
+      "file": "fighter_wudu_maiden_attack.png",
+      "fighter": "fighter_wudu_maiden",
+      "idle_ref": "fighters_v8/fighter_wudu_maiden.png",
+      "pose": "attack",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 625,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        2,
+        38,
+        510,
+        625
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 0.967,
+      "fit_notes": [
+        "width-limited"
+      ]
+    },
+    {
+      "file": "fighter_xiaoyao_scholar_attack.png",
+      "fighter": "fighter_xiaoyao_scholar",
+      "idle_ref": "fighters_v8/fighter_xiaoyao_scholar.png",
+      "pose": "attack",
+      "size": [
+        512,
+        640
+      ],
+      "mode": "RGBA",
+      "foot_baseline_y": 624,
+      "idle_foot_baseline_y": 625,
+      "content_bbox": [
+        0,
+        4,
+        479,
+        624
+      ],
+      "facing": "right",
+      "body_height_ratio_vs_idle": 1.002,
+      "fit_notes": [],
+      "post": "mirrored horizontally so the attack faces right like the idle"
+    }
+  ]
+}

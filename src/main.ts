@@ -21,7 +21,12 @@ import { currencyBadge, silverIcon } from './currency';
 import { isRangedVfx, resolveCombatVfxFamily } from './combatCanvasVfx';
 import { STATUS_META, fighterGender, skillEffectSummary, statusPillsHtml, type StatusId } from './status';
 import { bindAudioUnlock, isAudioEnabled, playCombatVoice, playImpactSfx, playVictoryGong, preloadFightVoices, toggleAudio } from './audio/wuxiaAudio';
-import { livingFighterHtml } from './components/LivingFighter';
+import { livingFighterHtml, setLivingFighterActionPose } from './components/LivingFighter';
+import {
+  actionPoseForPhase,
+  combatPoseStyle,
+  preloadFighterPoseImages,
+} from './data/fighterPoses';
 import { drawCombatVfx, preloadCombatVfxTextures, type CombatVfxCue } from './combatCanvasVfx';
 import {
   CLASSIC_SECTS,
@@ -122,7 +127,7 @@ let combatVfxCue: CombatVfxCue | null = null;
 const ACTION_MS = 1350;
 const PHASE_LEAP_MS = 220;
 const PHASE_IMPACT_MS = 520;
-const PHASE_RETURN_MS = 850;
+const PHASE_RETURN_MS = 900;
 
 function makeMatch(left: Fighter, right: Fighter): BetMatch {
   const odds = oddsFor(left, right);
@@ -456,6 +461,10 @@ function combatMp(side: 'left' | 'right'): number {
   return fighter.stats.mp;
 }
 
+function skillKindForRound(round: CombatRound, fighter: Fighter): string | undefined {
+  return fighter.build.find((skill) => skill.id === round.skillId || skill.name === round.skillName)?.kind;
+}
+
 function fighterBlock(fighter: Fighter, side: 'left' | 'right'): string {
   const facing = side === 'left' ? 'right' : 'left';
   const last = currentCombatRound();
@@ -463,6 +472,8 @@ function fighterBlock(fighter: Fighter, side: 'left' | 'right'): string {
   const attacking = acting && last?.actor === side;
   const hit = Boolean(acting && last && last.damage > 0 && last.actor !== side && (combatTrigger === 'impact' || combatTrigger === 'return'));
   const pose = attacking ? 'attack' : hit ? 'hit' : 'idle';
+  const style = last ? combatPoseStyle({ id: last.skillId, name: last.skillName, kind: skillKindForRound(last, last.actor === 'left' ? (state.lastCombat?.left ?? player()) : (state.lastCombat?.right ?? currentFoe)) }) : 'melee';
+  const actionPose = actionPoseForPhase(style, combatTrigger, Boolean(attacking));
   return `
     <div class="fighter ${side} ${attacking ? `striking phase-${combatTrigger}` : ''} ${hit ? 'recoil' : ''}" data-side="${side}" data-appearance="${fighter.appearance}">
       ${acting && last && (combatTrigger === 'impact' || combatTrigger === 'return') ? (last.popups ?? []).filter((popup) => popup.side === side).map((popup, index) => `<div class="dmg-pop tone-${popup.tone}" style="top:${8 + index * 18}px">${popup.tone === 'crit' && popup.text === '會心' ? '<b class="crit-badge">會心</b>' : popup.text}</div>`).join('') : ''}
@@ -473,6 +484,9 @@ function fighterBlock(fighter: Fighter, side: 'left' | 'right'): string {
         alt: fighter.name,
         scale: 1,
         filter: fighter.filter,
+        combatPoses: true,
+        actionPose: hit ? 'idle' : actionPose,
+        afterimagePose: style === 'cast' ? 'cast' : 'attack',
       })}
     </div>
   `;
@@ -1275,6 +1289,12 @@ function startCombatLoop(): void {
   if (combatLoop) cancelAnimationFrame(combatLoop);
   if (state.screen !== 'combat') return;
   preloadCombatVfxTextures();
+  const left = state.lastCombat?.left ?? player();
+  const right = state.lastCombat?.right ?? currentFoe;
+  preloadFighterPoseImages([
+    APPEARANCES[left.appearance].sprite,
+    APPEARANCES[right.appearance].sprite,
+  ]);
   const back = app!.querySelector<HTMLCanvasElement>('[data-combat-fx-back]');
   const front = app!.querySelector<HTMLCanvasElement>('[data-combat-fx-front]');
   const vfx = app!.querySelector<HTMLCanvasElement>('[data-combat-vfx]');
@@ -1343,6 +1363,24 @@ function stopCombatPlayback(): void {
   combatVfxCue = null;
 }
 
+function syncCombatFighterPoses(phase: typeof combatTrigger): void {
+  const last = currentCombatRound();
+  if (!last) return;
+  const actorFighter = last.actor === 'left' ? (state.lastCombat?.left ?? player()) : (state.lastCombat?.right ?? currentFoe);
+  const style = combatPoseStyle({ id: last.skillId, name: last.skillName, kind: skillKindForRound(last, actorFighter) });
+  (['left', 'right'] as const).forEach((side) => {
+    const host = app!.querySelector<HTMLElement>(`.fighter.${side}`);
+    if (!host) return;
+    const attacking = last.actor === side;
+    const hit = Boolean(last.damage > 0 && last.actor !== side && (phase === 'impact' || phase === 'return'));
+    const actionPose = hit ? 'idle' : actionPoseForPhase(style, phase, attacking);
+    setLivingFighterActionPose(host, actionPose, {
+      punch: attacking && phase === 'impact',
+      hit,
+    });
+  });
+}
+
 function setCombatPhase(phase: typeof combatTrigger): void {
   combatTrigger = phase;
   const arena = app!.querySelector<HTMLElement>('.combat-arena');
@@ -1351,6 +1389,7 @@ function setCombatPhase(phase: typeof combatTrigger): void {
     el.classList.remove('phase-windup', 'phase-leap', 'phase-impact', 'phase-return');
     if (phase !== 'idle') el.classList.add(`phase-${phase}`);
   });
+  syncCombatFighterPoses(phase);
 }
 
 function applyImpactFrame(round: CombatRound): void {
@@ -1369,10 +1408,9 @@ function applyImpactFrame(round: CombatRound): void {
   });
   if (foeEl) {
     foeEl.classList.add('recoil');
-    const body = foeEl.querySelector('.living-fighter');
-    body?.classList.remove('pose-idle', 'pose-attack');
-    body?.classList.add('pose-hit');
+    setLivingFighterActionPose(foeEl, 'idle', { hit: true });
   }
+  syncCombatFighterPoses('impact');
   (['left', 'right'] as const).forEach((side) => {
     const fighter = side === 'left' ? (state.lastCombat?.left ?? player()) : (state.lastCombat?.right ?? currentFoe);
     const hp = combatHp(side, true);
@@ -1466,6 +1504,10 @@ function startFight(foe: Fighter): void {
   persist();
   stopCombatPlayback();
   preloadFightVoices(self.build, foe.build);
+  preloadFighterPoseImages([
+    APPEARANCES[self.appearance].sprite,
+    APPEARANCES[foe.appearance].sprite,
+  ]);
   render();
   combatStrikeTimer = window.setTimeout(() => playCombatStep(foe, result), 780);
 }

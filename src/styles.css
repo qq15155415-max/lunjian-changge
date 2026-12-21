@@ -481,6 +481,35 @@ h2, h3 { margin: 0 0 8px; color: #f6ead2; }
   transform-origin: 50% 96%;
   pointer-events: none;
 }
+.living-fighter .pose-stack {
+  position: relative;
+  z-index: 2;
+  height: 230px;
+  width: calc(230px * 512 / 640);
+  max-width: 100%;
+}
+.living-fighter .pose-stack .sprite-intact.pose-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  transform-origin: bottom center;
+  transform: scale(var(--pose-scale, 1));
+  opacity: 0;
+}
+.living-fighter .pose-stack .sprite-intact.pose-layer.is-active {
+  opacity: 1;
+}
+.living-fighter .afterimage {
+  transform-origin: bottom center;
+  transform: scale(var(--pose-scale, 1));
+}
+.living-fighter.pose-strike-punch .pose-stack .sprite-intact.pose-layer.is-active {
+  transform: scale(calc(var(--pose-scale, 1) * 1.06));
+  transform-origin: bottom center;
+}
 .living-fighter.pose-idle .sprite-intact.body,
 .living-fighter.pose-walk .sprite-intact.body {
   animation: fighter-breathe 2.8s ease-in-out infinite;
@@ -1018,6 +1047,13 @@ h2, h3 { margin: 0 0 8px; color: #f6ead2; }
   100% { transform: translateX(-50%) translate(0, 0) scale(1) rotate(0deg); }
 }
 .combat-arena .living-fighter .sprite-intact { height: min(38vh, 292px); }
+.combat-arena .living-fighter .pose-stack {
+  height: min(38vh, 292px);
+  width: calc(min(38vh, 292px) * 512 / 640);
+}
+.combat-arena .living-fighter .pose-stack .sprite-intact.pose-layer {
+  height: 100%;
+}
 .combat-arena .buff-col, .combat-arena .move-banner, .combat-arena .skip-btn, .combat-arena .log-toggle { z-index: 6; }
 .combat-arena {
   background-size: cover;
