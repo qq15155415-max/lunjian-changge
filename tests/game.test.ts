@@ -274,7 +274,7 @@ describe('論劍長歌 core rules', () => {
     const cues = SKILL_CATALOG.map((skill) => resolveSkillCue(skill));
     expect(cues.every((cue) => cue.sfx)).toBe(true);
     expect(resolveCombatVfxFamily({ id: 'sk-13', name: '獨孤九劍', kind: 'sword' })).toBe('sword_rain');
-    expect(resolveCombatVfxFamily({ id: 'sk-18', name: '血刀大法', kind: 'blade' })).toBe('slash');
+    expect(resolveCombatVfxFamily({ id: 'sk-18', name: '血刀大法', kind: 'blade' })).toBe('fire');
     expect(resolveCombatVfxFamily({ id: 'sk-09', name: '降龍十八掌', kind: 'fist' })).toBe('gold_ring');
     expect(resolveCombatVfxFamily({ id: 'sk-21', name: '狂風刀法', kind: 'blade' })).toBe('whirlwind');
     expect(resolveCombatVfxFamily({ id: 'sk-28', name: '北冥神功', kind: 'neigong' })).toBe('vortex');
@@ -283,10 +283,25 @@ describe('論劍長歌 core rules', () => {
     expect(resolveCombatVfxFamily({ id: 'sk-20', name: '火焰刀', kind: 'blade' })).toBe('fire');
     expect(resolveCombatVfxFamily({ id: 'sk-22', name: '打狗棒法', kind: 'qimen' })).toBe('fire');
     expect(resolveCombatVfxFamily({ id: 'sk-27', name: '九陽神功', kind: 'neigong' })).toBe('fire');
-    expect(resolveCombatVfxFamily({ id: 'sk-26', name: '一陽指', kind: 'qimen' })).toBe('soft');
-    expect(resolveCombatVfxFamily({ id: 'sk-29', name: '紫霞神功', kind: 'neigong' })).toBe('soft');
-    expect(resolveCombatVfxFamily({ id: 'sk-32', name: '凌波微步', kind: 'qinggong' })).toBe('soft');
+    expect(resolveCombatVfxFamily({ id: 'sk-14', name: '太極劍法', kind: 'sword' })).toBe('slash');
+    expect(resolveCombatVfxFamily({ id: 'sk-29', name: '紫霞神功', kind: 'neigong' })).toBe('vortex');
+    expect(resolveCombatVfxFamily({ id: 'sk-32', name: '凌波微步', kind: 'qinggong' })).toBe('frost');
     expect(new Set(SKILL_CATALOG.map((skill) => resolveCombatVfxFamily(skill))).size).toBeGreaterThanOrEqual(4);
+  });
+
+  it('ships eight painted V12 combat VFX textures', () => {
+    const dir = resolve(fileURLToPath(new URL('.', import.meta.url)), '../public/assets/vfx_v12');
+    const files = readdirSync(dir).filter((file) => file.endsWith('.png')).sort();
+    expect(files).toEqual([
+      'vfx_bagua_array.png',
+      'vfx_flame_slash.png',
+      'vfx_frost_lotus.png',
+      'vfx_golden_dragon.png',
+      'vfx_ink_slash.png',
+      'vfx_purple_vortex.png',
+      'vfx_spirit_sword.png',
+      'vfx_whirlwind.png',
+    ]);
   });
 
   it('bundles 49 mandarin voice clips and resolves skill callouts from the manifest', () => {

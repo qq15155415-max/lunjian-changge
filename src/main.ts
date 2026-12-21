@@ -22,7 +22,7 @@ import { isRangedVfx, resolveCombatVfxFamily } from './combatCanvasVfx';
 import { STATUS_META, fighterGender, skillEffectSummary, statusPillsHtml, type StatusId } from './status';
 import { bindAudioUnlock, isAudioEnabled, playCombatVoice, playImpactSfx, playVictoryGong, preloadFightVoices, toggleAudio } from './audio/wuxiaAudio';
 import { livingFighterHtml } from './components/LivingFighter';
-import { drawCombatVfx, type CombatVfxCue } from './combatCanvasVfx';
+import { drawCombatVfx, preloadCombatVfxTextures, type CombatVfxCue } from './combatCanvasVfx';
 import {
   CLASSIC_SECTS,
   MERIDIANS,
@@ -1274,6 +1274,7 @@ function startTownLoop(): void {
 function startCombatLoop(): void {
   if (combatLoop) cancelAnimationFrame(combatLoop);
   if (state.screen !== 'combat') return;
+  preloadCombatVfxTextures();
   const back = app!.querySelector<HTMLCanvasElement>('[data-combat-fx-back]');
   const front = app!.querySelector<HTMLCanvasElement>('[data-combat-fx-front]');
   const vfx = app!.querySelector<HTMLCanvasElement>('[data-combat-vfx]');
