@@ -19,11 +19,13 @@ export function livingFighterHtml(options: LivingFighterOptions): string {
     ? `
       <img class="sprite-intact afterimage a1" src="${options.src}" alt="" aria-hidden="true" />
       <img class="sprite-intact afterimage a2" src="${options.src}" alt="" aria-hidden="true" />
+      <img class="sprite-intact afterimage a3" src="${options.src}" alt="" aria-hidden="true" />
     `
     : '';
   return `
     <div class="living-fighter ${facingClass} pose-${pose} ${options.className ?? ''}" data-living-fighter="1" style="${filter}--fighter-scale:${scale}">
       <span class="ground-shadow" aria-hidden="true"></span>
+      <span class="qi-gather" aria-hidden="true"></span>
       <div class="sprite-flip">
         ${afterimages}
         <img class="sprite-intact body" src="${options.src}" alt="${options.alt}" />

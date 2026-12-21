@@ -1,10 +1,20 @@
 import { resolveSkillCue, type SkillCueInput, type SfxKind } from '../combatVfx';
+import {
+  loadVoiceManifest,
+  playVoiceCallout,
+  preloadCombatVoices,
+  stopVoiceCallout,
+  unlockVoicePlayback,
+} from './voicePlayer';
+import type { VoiceResolveInput } from './voiceManifest';
 
 const STORAGE_KEY = 'lunjian-audio-enabled';
+const SFX_GAIN = 0.5;
 
 type AudioContextCtor = typeof AudioContext;
 
 let ctx: AudioContext | null = null;
+let sfxBus: GainNode | null = null;
 let enabled = readEnabled();
 let unlocked = false;
 
@@ -30,6 +40,16 @@ function audioCtor(): AudioContextCtor | null {
   return window.AudioContext || (window as Window & { webkitAudioContext?: AudioContextCtor }).webkitAudioContext || null;
 }
 
+function ensureSfxBus(): GainNode | null {
+  if (!ctx) return null;
+  if (!sfxBus || sfxBus.context !== ctx) {
+    sfxBus = ctx.createGain();
+    sfxBus.gain.value = SFX_GAIN;
+    sfxBus.connect(ctx.destination);
+  }
+  return sfxBus;
+}
+
 export function isAudioEnabled(): boolean {
   return enabled;
 }
@@ -37,6 +57,7 @@ export function isAudioEnabled(): boolean {
 export function setAudioEnabled(next: boolean): void {
   enabled = next;
   persistEnabled();
+  if (!enabled) stopVoiceCallout(ctx);
 }
 
 export function toggleAudio(): boolean {
@@ -49,29 +70,31 @@ export function unlockAudio(): void {
   const Ctor = audioCtor();
   if (Ctor && !ctx) ctx = new Ctor();
   if (ctx?.state === 'suspended') void ctx.resume();
+  ensureSfxBus();
+  unlockVoicePlayback(ctx);
   unlocked = true;
+  void loadVoiceManifest().catch(() => undefined);
 }
 
 export function bindAudioUnlock(target: Document | HTMLElement = document): void {
-  const once = () => {
+  const unlock = () => {
     unlockAudio();
-    target.removeEventListener('pointerdown', once);
-    target.removeEventListener('touchstart', once);
-    target.removeEventListener('keydown', once);
   };
-  target.addEventListener('pointerdown', once, { passive: true });
-  target.addEventListener('touchstart', once, { passive: true });
-  target.addEventListener('keydown', once);
+  target.addEventListener('pointerdown', unlock, { passive: true, capture: true });
+  target.addEventListener('touchstart', unlock, { passive: true, capture: true });
+  target.addEventListener('click', unlock, { capture: true });
 }
 
 function envGain(duration: number, peak = 0.18): GainNode | null {
   if (!ctx) return null;
+  const bus = ensureSfxBus();
+  if (!bus) return null;
   const gain = ctx.createGain();
   const now = ctx.currentTime;
   gain.gain.setValueAtTime(0.0001, now);
   gain.gain.exponentialRampToValueAtTime(peak, now + 0.012);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-  gain.connect(ctx.destination);
+  gain.connect(bus);
   return gain;
 }
 
@@ -157,6 +180,7 @@ export function playVictoryGong(): void {
     tone(freq, 0.42, 'triangle', 0.09, freq * 0.98, index * 0.09);
     tone(freq * 2, 0.28, 'sine', 0.03, undefined, index * 0.09);
   });
+  void playVoiceCallout(ctx, { victory: true }, enabled);
 }
 
 export function playSkillCast(skill: SkillCueInput, opts: { crit?: boolean; hit?: boolean } = {}): void {
@@ -168,4 +192,27 @@ export function playSkillCast(skill: SkillCueInput, opts: { crit?: boolean; hit?
     if (cue.sfx === 'sword') tone(1560, 0.09, 'triangle', 0.07, 780);
     if (opts.crit) playCritChime();
   }
+}
+
+export function playCombatVoice(input: VoiceResolveInput): void {
+  if (!enabled) return;
+  if (!unlocked) unlockAudio();
+  void playVoiceCallout(ctx, input, enabled);
+}
+
+export function playImpactSfx(skill: SkillCueInput, opts: { crit?: boolean; hit?: boolean } = {}): void {
+  playSkillCast(skill, opts);
+  if (opts.crit && opts.hit !== false) playCombatVoice({ crit: true });
+}
+
+export function preloadFightVoices(
+  playerSkills: Array<{ id?: string; name?: string; custom?: boolean }>,
+  enemySkills: Array<{ id?: string; name?: string; custom?: boolean }>,
+): void {
+  if (!unlocked) unlockAudio();
+  void preloadCombatVoices(ctx, playerSkills, enemySkills);
+}
+
+export function getAudioContext(): AudioContext | null {
+  return ctx;
 }
