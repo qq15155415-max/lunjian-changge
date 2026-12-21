@@ -114,6 +114,7 @@ export function loadState(): GameState {
       lastCombat: parsed.lastCombat ?? null,
       formationId: parsed.formationId || fresh.formationId,
       formationLevel: parsed.formationLevel ?? fresh.formationLevel,
+      launch: parsed.launch,
     };
   } catch {
     return createInitialState();

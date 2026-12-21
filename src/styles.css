@@ -2521,4 +2521,76 @@ button:disabled { opacity: 0.45; }
 .sect-showcase-fighter { height: 96px; }
 [data-view="sects"] { padding-bottom: 120px; }
 
+.launch-banner {
+  position: absolute;
+  left: 10px;
+  top: 54px;
+  z-index: 160;
+  min-width: 148px;
+  padding: 8px 12px 9px;
+  text-align: left;
+  color: #fff4d6;
+  background: linear-gradient(180deg, #8b1e16, #5c120e);
+  border: 1px solid #f0d089;
+  box-shadow: 0 0 14px rgba(255, 180, 70, 0.35);
+  border-radius: 4px;
+}
+.launch-banner b { display: block; font-size: 16px; letter-spacing: 2px; }
+.launch-banner span { display: block; font-size: 11px; color: #f6e2a8; }
+.launch-dot {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-style: normal;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+.launch-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 180;
+  background: rgba(8, 5, 3, 0.62);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 10px 8px 12px;
+}
+.launch-panel {
+  width: min(390px, 100%);
+  overflow: auto;
+  background: linear-gradient(180deg, #3a2416, #1b100c);
+  border: 1px solid #d6b885;
+  border-radius: 6px;
+  padding: 10px;
+}
+.launch-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.launch-head strong { font-size: 18px; color: #f6e2a8; }
+.launch-head small { flex: 1; color: #e2cba0; font-size: 11px; }
+.launch-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+.launch-tabs button { font-size: 12px; padding: 6px 4px; }
+.launch-body { display: grid; gap: 8px; }
+.launch-card {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid rgba(214, 184, 133, 0.35);
+  background: rgba(18, 12, 9, 0.55);
+}
+.launch-card span, .launch-notice { color: #e2cba0; font-size: 12px; }
+.launch-card input, .launch-card select {
+  width: 100%;
+  margin-top: 4px;
+  border: 1px solid rgba(196, 158, 102, 0.32);
+  background: #1b120e;
+  color: #efe2c6;
+  padding: 6px 8px;
+}
+
 

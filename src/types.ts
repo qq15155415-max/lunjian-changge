@@ -237,4 +237,5 @@ export interface GameState {
   screen: Screen;
   formationId: string;
   formationLevel: number;
+  launch?: import('./launchEvents').LaunchEventState;
 }

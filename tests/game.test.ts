@@ -63,6 +63,18 @@ import {
   wulinCounts,
 } from '../src/data/wulinDatabase';
 import { ALL_STATUS_IDS, resolveStatus } from '../src/status';
+import {
+  claimFirstLogin,
+  claimSignIn,
+  ensureLaunchState,
+  freeTenPull,
+  launchDay,
+  launchPhase,
+  purpleChoices,
+  realmIngotsTotal,
+  redeemLaunchCode,
+  unclaimedLaunchCount,
+} from '../src/launchEvents';
 import { WULIN_COMBAT_FORMULAS } from '../src/data/wulinDatabase';
 import {
   APPEARANCE_SPRITE_ARCHETYPE,
@@ -807,5 +819,43 @@ describe('論劍長歌 core rules', () => {
     expect(result.formation?.ours).toBeTruthy();
     expect(result.rounds.length).toBeGreaterThan(0);
     expect(meleeSpriteFrameAt(400)).toBeGreaterThanOrEqual(5);
+  });
+
+  it('runs the launch festival clock, sign-in, ten-pull pity, and gift codes', () => {
+    const start = Date.UTC(2026, 11, 1);
+    let state = ensureLaunchState({ ...createInitialState(), created: true }, start);
+    expect(state.launch?.startAt).toBe(start);
+    expect(launchDay(state.launch!, start)).toBe(1);
+    expect(launchPhase(state.launch!, start + 8 * 86400000)).toBe('grace');
+    expect(launchPhase(state.launch!, start + 15 * 86400000)).toBe('ended');
+    expect(unclaimedLaunchCount(state, start)).toBeGreaterThan(0);
+
+    const before = state.ingots;
+    const signed = claimSignIn(state, 1, purpleChoices()[0]?.id, start);
+    expect(signed.state.ingots).toBe(before + 300);
+    expect(signed.state.launch?.signClaimed).toContain(1);
+    expect(signed.state.library.some((skill) => skill.rarity === 'purple')).toBe(true);
+    state = signed.state;
+
+    const pulled = freeTenPull(state, start);
+    expect(pulled.state.launch?.pullCount).toBe(1);
+    expect(pulled.state.launch?.pullPoints).toBe(10);
+    expect(pulled.state.launch?.pity).toBeGreaterThanOrEqual(0);
+    expect(pulled.state.library.length).toBeGreaterThan(state.library.length - 1);
+    state = pulled.state;
+    expect(freeTenPull(state, start).message).toContain('已用');
+
+    const coded = redeemLaunchCode(state, 'lunjian888', start);
+    expect(coded.state.ingots).toBe(state.ingots + 888);
+    expect(coded.state.launch?.codes).toContain('LUNJIAN888');
+    expect(redeemLaunchCode(coded.state, 'WULIN2026', start).state.launch?.codes).toEqual(expect.arrayContaining(['LUNJIAN888', 'WULIN2026']));
+    expect(redeemLaunchCode(state, 'NOPE', start).message).toContain('無效');
+
+    const login = claimFirstLogin(coded.state, start);
+    expect(login.state.launch?.firstLoginClaimed).toBe(true);
+    expect(login.state.ingots).toBeGreaterThan(coded.state.ingots);
+    expect(realmIngotsTotal()).toBe(8888);
+    expect(mainSrc).toContain('開服慶典・江湖告示牌');
+    expect(mainSrc).toContain('LUNJIAN888');
   });
 });
