@@ -43,6 +43,8 @@ import {
   combatPoseStyle,
   preloadFighterPoseImages,
 } from './data/fighterPoses';
+import { allSpriteSheetUrls, preloadSpriteSheets } from './data/fighterSprites';
+import { bindPaintedCombatSprites, tickPaintedCombatSprites } from './spriteSheetAnimator';
 import { drawCombatVfx, preloadCombatVfxTextures, type CombatVfxCue } from './combatCanvasVfx';
 import {
   CLASSIC_SECTS,
@@ -1361,6 +1363,8 @@ function startCombatLoop(): void {
     APPEARANCES[left.appearance].sprite,
     APPEARANCES[right.appearance].sprite,
   ]);
+  void preloadSpriteSheets(allSpriteSheetUrls());
+  bindPaintedCombatSprites(app!);
   const back = app!.querySelector<HTMLCanvasElement>('[data-combat-fx-back]');
   const front = app!.querySelector<HTMLCanvasElement>('[data-combat-fx-front]');
   const vfx = app!.querySelector<HTMLCanvasElement>('[data-combat-vfx]');
@@ -1405,6 +1409,20 @@ function startCombatLoop(): void {
       const drawNow = freeze ? combatActionStartedAt + (freeze === 'channel' ? 520 : freeze === 'melee' ? 300 : 360) : now;
       drawCombatVfx(vfxCtx, combatVfxCue, width, height, drawNow);
     }
+    const freeze = stage?.dataset.freeze ?? '';
+    const lastRound = currentCombatRound();
+    const channel = Boolean(lastRound && isChannelCast(roundSkill(lastRound)));
+    const drawNow = freeze ? combatActionStartedAt + (freeze === 'channel' ? 520 : freeze === 'melee' ? 420 : 360) : now;
+    const elapsedMs = combatActionStartedAt ? Math.max(0, drawNow - combatActionStartedAt) : 0;
+    const acting = Boolean(lastRound) && combatTrigger !== 'idle';
+    tickPaintedCombatSprites(app!, {
+      now,
+      elapsedMs,
+      actor: acting && lastRound ? lastRound.actor : null,
+      kind: !acting ? 'idle' : channel ? 'cast' : 'melee',
+      hold: Boolean(acting && lastRound?.combo && !channel),
+      freeze: Boolean(freeze),
+    });
     combatLoop = requestAnimationFrame(tick);
   };
   combatLoop = requestAnimationFrame(tick);
@@ -1611,6 +1629,7 @@ function startFight(foe: Fighter): void {
     APPEARANCES[self.appearance].sprite,
     APPEARANCES[foe.appearance].sprite,
   ]);
+  void preloadSpriteSheets(allSpriteSheetUrls());
   render();
   combatStrikeTimer = window.setTimeout(() => playCombatStep(foe, result), 780);
 }

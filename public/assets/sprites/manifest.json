@@ -1,0 +1,18 @@
+{
+  "version": "v15",
+  "description": "12-frame hand-painted Guofeng attack sprite sheets for 論劍長歌 combat. Horizontal strips, transparent lossless WebP, feet aligned.",
+  "frameCount": 12,
+  "frameWidth": 320,
+  "frameHeight": 426,
+  "sheetWidth": 3840,
+  "sheetHeight": 426,
+  "footBaselineY": 391,
+  "files": [
+    "fighter_sword_attack_sheet.webp",
+    "fighter_swordswoman_attack_sheet.webp",
+    "fighter_blade_attack_sheet.webp",
+    "fighter_fist_attack_sheet.webp",
+    "fighter_beggar_attack_sheet.webp",
+    "fighter_monk_attack_sheet.webp"
+  ]
+}

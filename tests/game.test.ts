@@ -49,6 +49,27 @@ import {
   resolveFighterPoses,
 } from '../src/data/fighterPoses';
 import { livingFighterHtml } from '../src/components/LivingFighter';
+import { assetUrl } from '../src/assetUrl';
+import {
+  APPEARANCE_SPRITE_ARCHETYPE,
+  CAST_FRAME_SEQUENCE,
+  SPRITE_FRAME_COUNT,
+  SPRITE_FRAME_HEIGHT,
+  SPRITE_FRAME_WIDTH,
+  SPRITE_SHEET_FILES,
+  SPRITE_SHEET_HEIGHT,
+  SPRITE_SHEET_WIDTH,
+  allSpriteSheetUrls,
+  castSpriteFrameAt,
+  meleeSpriteFrameAt,
+  spriteArchetypeForAppearance,
+  spriteDisplayMetrics,
+  spriteFrameAt,
+  spriteFrameSourceRect,
+  spriteSheetFileForAppearance,
+  spriteSheetMetadata,
+  spriteSheetUrlForAppearance,
+} from '../src/data/fighterSprites';
 import { resolveCombatVfxFamily } from '../src/combatCanvasVfx';
 import { ALL_BUFFS, ALL_DEBUFFS, SKILL_PROFILES, fighterGender, immunityFor, skillProfile } from '../src/status';
 import { voicePlaybackRate } from '../src/audio/voiceManifest';
@@ -517,7 +538,7 @@ describe('論劍長歌 core rules', () => {
     expect(actionPoseForPhase('melee', 'leap', false)).toBe('idle');
   });
 
-  it('pre-mounts intact combat pose layers instead of swapping a single image src', () => {
+  it('pre-mounts painted sprite-sheet canvases and keeps idle PNG fallback', () => {
     const html = livingFighterHtml({
       src: './assets/fighters/fighter_sword.png',
       facing: 'right',
@@ -528,14 +549,11 @@ describe('論劍長歌 core rules', () => {
       afterimagePose: 'attack',
     });
     expect(html).toContain('data-combat-poses="1"');
-    expect(html).toContain('data-pose-layer="idle"');
-    expect(html).toContain('data-pose-layer="attack"');
-    expect(html).toContain('data-pose-layer="cast"');
+    expect(html).toContain('data-sprite-combat="1"');
+    expect(html).toContain('sprite-sheet-canvas');
     expect(html).toContain('./assets/fighters/fighter_sword.png');
-    expect(html).toContain('./assets/fighters_poses/fighter_sword_attack.png');
-    expect(html).toContain('./assets/fighters_poses/fighter_sword_cast.png');
+    expect(html).toContain('fighter_sword_attack_sheet.webp');
     expect(html).toContain('afterimage a1');
-    expect(html).toContain('--pose-scale:1.06');
     expect(html).not.toMatch(/clip-path/);
     const fallback = livingFighterHtml({
       src: './assets/fighters/fighter_iron_palm.png',
@@ -545,13 +563,15 @@ describe('論劍長歌 core rules', () => {
       combatPoses: true,
       actionPose: 'cast',
     });
-    expect(fallback).toContain('./assets/fighters_poses/fighter_iron_palm_attack.png');
-    expect(fallback).not.toContain('fighter_iron_palm_cast.png');
+    expect(fallback).toContain('./assets/fighters/fighter_iron_palm.png');
+    expect(fallback).toContain('fighter_fist_attack_sheet.webp');
     const poseCss = readFileSync(resolve(fileURLToPath(new URL('.', import.meta.url)), '../src/styles.css'), 'utf8');
     expect(poseCss).toContain('transform-origin: bottom center');
     expect(poseCss).toContain('object-fit: contain');
     expect(poseCss).toContain('object-position: bottom center');
     expect(mainSrc).toContain('preloadFighterPoseImages');
+    expect(mainSrc).toContain('preloadSpriteSheets');
+    expect(mainSrc).toContain('tickPaintedCombatSprites');
     expect(mainSrc).toContain('setLivingFighterActionPose');
   });
 
@@ -660,5 +680,84 @@ describe('論劍長歌 core rules', () => {
     expect(mainSrc).toContain('playSwingWhoosh');
     expect(mainSrc).toContain('playChannelChime');
     expect(mainSrc).toContain('moveBannerLabel');
+  });
+
+  it('ships six 12-frame painted sprite sheets and maps every appearance onto an archetype', () => {
+    const spriteDir = resolve(fileURLToPath(new URL('.', import.meta.url)), '../public/assets/sprites');
+    const files = readdirSync(spriteDir).filter((file) => file.endsWith('.webp')).sort();
+    const meta = spriteSheetMetadata();
+    expect(meta.frameCount).toBe(12);
+    expect(meta.frameWidth).toBe(320);
+    expect(meta.frameHeight).toBe(426);
+    expect(meta.sheetWidth).toBe(3840);
+    expect(meta.sheetHeight).toBe(426);
+    expect(SPRITE_FRAME_COUNT).toBe(12);
+    expect(SPRITE_FRAME_WIDTH * SPRITE_FRAME_COUNT).toBe(SPRITE_SHEET_WIDTH);
+    expect(SPRITE_SHEET_HEIGHT).toBe(SPRITE_FRAME_HEIGHT);
+    expect(SPRITE_SHEET_FILES).toHaveLength(6);
+    expect(files).toEqual([...SPRITE_SHEET_FILES].sort());
+    expect(readdirSync(spriteDir)).toContain('manifest.json');
+    const manifest = JSON.parse(readFileSync(resolve(spriteDir, 'manifest.json'), 'utf8')) as {
+      frameCount: number;
+      frameWidth: number;
+      frameHeight: number;
+      files: string[];
+    };
+    expect(manifest.frameCount).toBe(12);
+    expect(manifest.frameWidth).toBe(320);
+    expect(manifest.frameHeight).toBe(426);
+    expect(manifest.files).toEqual([...SPRITE_SHEET_FILES]);
+
+    for (const appearance of APPEARANCE_ORDER) {
+      expect(APPEARANCE_SPRITE_ARCHETYPE[appearance]).toBeTruthy();
+      expect(SPRITE_SHEET_FILES).toContain(spriteSheetFileForAppearance(appearance));
+    }
+    expect(spriteArchetypeForAppearance('sword')).toBe('sword');
+    expect(spriteArchetypeForAppearance('heroine')).toBe('swordswoman');
+    expect(spriteArchetypeForAppearance('blade')).toBe('blade');
+    expect(spriteArchetypeForAppearance('iron_palm')).toBe('fist');
+    expect(spriteArchetypeForAppearance('beggar')).toBe('beggar');
+    expect(spriteArchetypeForAppearance('monk')).toBe('monk');
+    expect(spriteSheetUrlForAppearance('sword', './')).toBe('./assets/sprites/fighter_sword_attack_sheet.webp');
+    expect(spriteSheetUrlForAppearance('heroine', '/lunjian-changge/')).toBe('/lunjian-changge/assets/sprites/fighter_swordswoman_attack_sheet.webp');
+    expect(assetUrl('assets/sprites/fighter_monk_attack_sheet.webp', './')).toBe('./assets/sprites/fighter_monk_attack_sheet.webp');
+    expect(allSpriteSheetUrls('/lunjian-changge/')).toHaveLength(6);
+    expect(spriteFrameSourceRect(0)).toEqual({ sx: 0, sy: 0, sw: 320, sh: 426 });
+    expect(spriteFrameSourceRect(5)).toEqual({ sx: 1600, sy: 0, sw: 320, sh: 426 });
+    expect(spriteFrameSourceRect(11)).toEqual({ sx: 3520, sy: 0, sw: 320, sh: 426 });
+    expect(spriteFrameSourceRect(99).sx).toBe(3520);
+  });
+
+  it('advances melee and cast sprite frames in lockstep with V14 choreography', () => {
+    expect(meleeSpriteFrameAt(0)).toBe(0);
+    expect(meleeSpriteFrameAt(PHASE_IMPACT_MS - 1)).toBeLessThanOrEqual(3);
+    expect(meleeSpriteFrameAt(PHASE_IMPACT_MS)).toBe(4);
+    expect(meleeSpriteFrameAt(PHASE_IMPACT_MS + 40)).toBeGreaterThanOrEqual(5);
+    expect(meleeSpriteFrameAt(PHASE_IMPACT_MS + 40)).toBeLessThanOrEqual(7);
+    expect(meleeSpriteFrameAt((PHASE_IMPACT_MS + PHASE_RETURN_MS) / 2)).toBeGreaterThanOrEqual(5);
+    expect(meleeSpriteFrameAt((PHASE_IMPACT_MS + PHASE_RETURN_MS) / 2)).toBeLessThanOrEqual(7);
+    expect(meleeSpriteFrameAt(PHASE_RETURN_MS - 1)).toBe(8);
+    expect(meleeSpriteFrameAt(PHASE_RETURN_MS)).toBe(9);
+    expect(meleeSpriteFrameAt(MELEE_ACTION_MS - 20)).toBeGreaterThanOrEqual(9);
+    expect(meleeSpriteFrameAt(MELEE_ACTION_MS)).toBe(0);
+    expect(meleeSpriteFrameAt(200, true)).toBeLessThanOrEqual(3);
+    expect(castSpriteFrameAt(0)).toBe(0);
+    expect(CAST_FRAME_SEQUENCE).toEqual([0, 2, 4, 5, 3, 0]);
+    const castSeen = new Set<number>();
+    for (let t = 0; t <= 800; t += 20) castSeen.add(castSpriteFrameAt(t));
+    expect([...castSeen].sort((a, b) => a - b)).toEqual([0, 2, 3, 4, 5]);
+    expect(spriteFrameAt({ kind: 'idle', elapsedMs: 120 })).toBe(0);
+    expect(spriteFrameAt({ kind: 'hit', elapsedMs: 400 })).toBe(0);
+    expect(spriteFrameAt({ kind: 'melee', elapsedMs: 400 })).toBeGreaterThanOrEqual(5);
+    expect(spriteFrameAt({ kind: 'cast', elapsedMs: 400 })).toBe(5);
+    const metrics = spriteDisplayMetrics(292);
+    expect(metrics.drawHeight).toBe(292);
+    expect(metrics.viewportHeight).toBe(292);
+    expect(metrics.footY).toBeGreaterThan(metrics.destY);
+    expect(metrics.footY).toBeLessThanOrEqual(metrics.viewportHeight);
+    expect(mainSrc).toContain('requestAnimationFrame');
+    const v15css = readFileSync(resolve(fileURLToPath(new URL('.', import.meta.url)), '../src/styles.css'), 'utf8');
+    expect(v15css).toContain('sprite-sheet-viewport');
+    expect(v15css).toContain('scaleX(-1)');
   });
 });

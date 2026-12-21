@@ -2,6 +2,7 @@ import {
   resolveFighterPoses,
   type CombatActionPose,
 } from '../data/fighterPoses';
+import { spriteSheetUrlFromIdleSrc } from '../data/fighterSprites';
 
 export type FighterPose = 'idle' | 'attack' | 'hit' | 'walk';
 
@@ -18,14 +19,8 @@ export interface LivingFighterOptions {
   afterimagePose?: CombatActionPose;
 }
 
-function poseLayerHtml(
-  src: string,
-  pose: CombatActionPose,
-  scale: number,
-  active: boolean,
-  alt: string,
-): string {
-  return `<img class="sprite-intact pose-layer ${active ? 'body is-active' : ''}" data-pose-layer="${pose}" src="${src}" alt="${active ? alt : ''}" ${active ? '' : 'aria-hidden="true"'} style="--pose-scale:${scale}" />`;
+function spriteCanvasHtml(extraClass: string, sheet: string, hidden = false): string {
+  return `<canvas class="sprite-intact sprite-sheet-canvas ${extraClass}" data-painted-sprite="1" data-sprite-sheet="${sheet}" width="320" height="426" ${hidden ? 'aria-hidden="true"' : ''}></canvas>`;
 }
 
 export function livingFighterHtml(options: LivingFighterOptions): string {
@@ -34,24 +29,21 @@ export function livingFighterHtml(options: LivingFighterOptions): string {
   const scale = options.scale ?? 1;
   const filter = options.filter && options.filter !== 'none' ? `filter:${options.filter};` : '';
   const actionPose = options.actionPose ?? (pose === 'attack' ? 'attack' : 'idle');
-  const afterimagePose = options.afterimagePose ?? 'attack';
 
   if (options.combatPoses) {
     const poses = resolveFighterPoses(options.src);
-    const afterSrc = afterimagePose === 'cast' ? poses.cast : poses.attack;
-    const afterScale = afterimagePose === 'cast' ? poses.castScale : poses.attackScale;
+    const sheet = spriteSheetUrlFromIdleSrc(options.src);
     return `
-    <div class="living-fighter ${facingClass} pose-${pose} action-${actionPose} ${options.className ?? ''}" data-living-fighter="1" data-combat-poses="1" data-action-pose="${actionPose}" style="${filter}--fighter-scale:${scale}">
+    <div class="living-fighter ${facingClass} pose-${pose} action-${actionPose} sheet-fallback ${options.className ?? ''}" data-living-fighter="1" data-combat-poses="1" data-sprite-combat="1" data-action-pose="${actionPose}" data-sprite-sheet="${sheet}" data-sprite-frame="0" data-idle-src="${poses.idle}" style="${filter}--fighter-scale:${scale}">
       <span class="ground-shadow" aria-hidden="true"></span>
       <span class="qi-gather" aria-hidden="true"></span>
       <div class="sprite-flip">
-        <img class="sprite-intact afterimage a1" src="${afterSrc}" alt="" aria-hidden="true" style="--pose-scale:${afterScale}" />
-        <img class="sprite-intact afterimage a2" src="${afterSrc}" alt="" aria-hidden="true" style="--pose-scale:${afterScale}" />
-        <img class="sprite-intact afterimage a3" src="${afterSrc}" alt="" aria-hidden="true" style="--pose-scale:${afterScale}" />
-        <div class="pose-stack">
-          ${poseLayerHtml(poses.idle, 'idle', 1, actionPose === 'idle', options.alt)}
-          ${poseLayerHtml(poses.attack, 'attack', poses.attackScale, actionPose === 'attack', options.alt)}
-          ${poseLayerHtml(poses.cast, 'cast', poses.castScale, actionPose === 'cast', options.alt)}
+        ${spriteCanvasHtml('afterimage a1', sheet, true)}
+        ${spriteCanvasHtml('afterimage a2', sheet, true)}
+        ${spriteCanvasHtml('afterimage a3', sheet, true)}
+        <div class="sprite-sheet-viewport">
+          <img class="sprite-intact sprite-fallback body" src="${poses.idle}" alt="${options.alt}" />
+          ${spriteCanvasHtml('body', sheet)}
         </div>
       </div>
     </div>
