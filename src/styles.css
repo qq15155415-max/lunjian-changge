@@ -1519,6 +1519,7 @@ button:disabled { opacity: 0.45; }
 .combat-fx-back { z-index: 3; }
 .combat-fx-front { z-index: 9; }
 .combat-vfx { z-index: 7; }
+.combat-skeletal { z-index: 6; }
 .shop-panel { margin-top: 12px; }
 .shop-list { display: grid; gap: 8px; }
 .shop-item { display: grid; gap: 2px; text-align: left; }
@@ -2411,4 +2412,22 @@ button:disabled { opacity: 0.45; }
   transform: translateX(-50%);
 }
 .combat-arena .skip-btn { z-index: 14; }
+
+/* V15 skeletal combat rigs */
+.combat-arena .combat-skeletal {
+  z-index: 7;
+}
+.combat-arena .skeletal-anchor {
+  display: block;
+  width: 120px;
+  height: 188px;
+  margin: 0 auto;
+}
+.combat-arena .fighter-body {
+  min-height: 188px;
+}
+.combat-arena .fighter-body {
+  animation: none !important;
+}
+.combat-arena .living-fighter { display: none; }
 

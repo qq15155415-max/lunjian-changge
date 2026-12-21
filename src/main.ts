@@ -18,7 +18,7 @@ import {
   skillIcon,
 } from './data';
 import { currencyBadge, silverIcon } from './currency';
-import { drawMeleeSlashArc, isRangedVfx, resolveCombatVfxFamily } from './combatCanvasVfx';
+import { isRangedVfx, resolveCombatVfxFamily } from './combatCanvasVfx';
 import { STATUS_META, fighterGender, skillEffectSummary, statusColumnHtml, type StatusId } from './status';
 import { bindAudioUnlock, isAudioEnabled, playChannelChime, playCombatVoice, playImpactSfx, playSwingWhoosh, playVictoryGong, preloadFightVoices, toggleAudio } from './audio/wuxiaAudio';
 import {
@@ -33,16 +33,16 @@ import {
   isComboChain,
   isHeavyImpact,
   presentSidePopups,
-  slashPaletteFor,
 } from './combatChoreo';
 import { moveBannerLabel } from './data/subMoves';
 import { formationMatchup } from './formations';
-import { livingFighterHtml, setLivingFighterActionPose } from './components/LivingFighter';
+import { livingFighterHtml } from './components/LivingFighter';
 import {
-  actionPoseForPhase,
-  combatPoseStyle,
-  preloadFighterPoseImages,
-} from './data/fighterPoses';
+  drawCombatSkeletalArena,
+  resetSkeletalCombat,
+  type SkeletalDrawInput,
+} from './combat/skeletalCombat';
+import type { AnimClipId } from './combat/skeletalRig';
 import { drawCombatVfx, preloadCombatVfxTextures, type CombatVfxCue } from './combatCanvasVfx';
 import {
   CLASSIC_SECTS,
@@ -517,9 +517,6 @@ function fighterBlock(fighter: Fighter, side: 'left' | 'right'): string {
   const hold = melee && Boolean(last?.combo);
   const heavy = hit && last ? isHeavyImpact(last, fighter.stats.hp) : false;
   const flashHold = hit && (combatFreeze === 'melee' || combatFreeze === 'calligraphy');
-  const pose = attacking ? 'attack' : hit ? 'hit' : 'idle';
-  const style = skill ? combatPoseStyle(skill) : 'melee';
-  const actionPose = actionPoseForPhase(style, combatTrigger, Boolean(attacking));
   const showFx = Boolean(acting && last && (combatTrigger === 'impact' || combatTrigger === 'return' || combatFreeze === 'melee' || combatFreeze === 'calligraphy'));
   return `
     <div class="fighter ${side} ${melee ? `striking melee-dash phase-${combatTrigger}` : ''} ${channel ? `striking channeling phase-${combatTrigger}` : ''} ${chain ? 'combo-chain' : ''} ${hold ? 'combo-hold' : ''} ${hit ? 'recoil' : ''} ${heavy ? 'heavy' : ''} ${flashHold ? 'hit-flash-hold' : ''}" data-side="${side}" data-appearance="${fighter.appearance}">
@@ -527,17 +524,7 @@ function fighterBlock(fighter: Fighter, side: 'left' | 'right'): string {
       <div class="fighter-body">
         <span class="dust-puff" aria-hidden="true"></span>
         <span class="hit-burst" aria-hidden="true"></span>
-        ${livingFighterHtml({
-          src: APPEARANCES[fighter.appearance].sprite,
-          facing,
-          pose,
-          alt: fighter.name,
-          scale: 1,
-          filter: fighter.filter,
-          combatPoses: true,
-          actionPose: hit ? 'idle' : actionPose,
-          afterimagePose: style === 'cast' ? 'cast' : 'attack',
-        })}
+        <span class="skeletal-anchor" data-skeletal-fighter="${side}" data-facing="${facing}" aria-label="${fighter.name}"></span>
       </div>
       ${combatFxHtml(last, side, showFx)}
     </div>
@@ -613,6 +600,7 @@ function combatView(): string {
       </div>
       <div class="arena combat-arena ${ranged ? 'ranged-cast' : ''}" data-combat-phase="${combatTrigger}" data-freeze="${combatFreeze}" data-vfx-family="${family}" data-skill-name="${last && combatTrigger !== 'idle' ? last.skillName : ''}" data-crit="${last?.crit ? '1' : '0'}" data-trigger="${last?.combo ? 'combo' : last?.counter ? 'counter' : last?.dodge ? 'dodge' : last?.lifesteal ? 'lifesteal' : last?.immune?.length ? 'immune' : ''}" style="background-image:url('${chapter.map}')">
         <canvas class="combat-fx combat-fx-back" data-combat-fx-back></canvas>
+        <canvas class="combat-fx combat-skeletal" data-combat-skeletal></canvas>
         ${showFormation ? `<div class="formation-popup" style="animation-delay:-${combatFreeze === 'formation' ? 0 : formationElapsed}ms">
           <div class="formation-emblem"><img src="${left.portrait}" alt="" /></div>
           <div class="formation-title">陣法</div>
@@ -1355,12 +1343,6 @@ function startCombatLoop(): void {
   if (combatLoop) cancelAnimationFrame(combatLoop);
   if (state.screen !== 'combat') return;
   preloadCombatVfxTextures();
-  const left = state.lastCombat?.left ?? player();
-  const right = state.lastCombat?.right ?? currentFoe;
-  preloadFighterPoseImages([
-    APPEARANCES[left.appearance].sprite,
-    APPEARANCES[right.appearance].sprite,
-  ]);
   const back = app!.querySelector<HTMLCanvasElement>('[data-combat-fx-back]');
   const front = app!.querySelector<HTMLCanvasElement>('[data-combat-fx-front]');
   const vfx = app!.querySelector<HTMLCanvasElement>('[data-combat-vfx]');
@@ -1387,15 +1369,6 @@ function startCombatLoop(): void {
       front.height = height;
       frontCtx.clearRect(0, 0, width, height);
       drawAirMotes(frontCtx, combatMotes, 'front', width, height);
-      const freeze = stage?.dataset.freeze ?? '';
-      const last = currentCombatRound();
-      const channel = Boolean(last && isChannelCast(roundSkill(last)));
-      const drawNow = freeze ? combatActionStartedAt + (freeze === 'channel' ? 520 : freeze === 'melee' ? 300 : 360) : now;
-      drawMeleeSlashArc(frontCtx, combatVfxCue, width, height, drawNow, {
-        channel,
-        freeze: freeze === 'melee',
-        palette: last ? slashPaletteFor(roundSkill(last)) : 'gold',
-      });
     }
     if (vfx && vfxCtx) {
       vfx.width = width;
@@ -1405,6 +1378,7 @@ function startCombatLoop(): void {
       const drawNow = freeze ? combatActionStartedAt + (freeze === 'channel' ? 520 : freeze === 'melee' ? 300 : 360) : now;
       drawCombatVfx(vfxCtx, combatVfxCue, width, height, drawNow);
     }
+    drawCombatSkeletalFighters(now);
     combatLoop = requestAnimationFrame(tick);
   };
   combatLoop = requestAnimationFrame(tick);
@@ -1440,22 +1414,75 @@ function stopCombatPlayback(): void {
   combatVfxCue = null;
 }
 
-function syncCombatFighterPoses(phase: typeof combatTrigger): void {
+function freezeClipFor(side: 'left' | 'right'): { clip?: AnimClipId; time?: number } {
+  if (combatFreeze === 'channel') return side === 'left' ? { clip: 'cast', time: 420 } : { clip: 'idle', time: 0 };
+  if (combatFreeze === 'melee' || combatFreeze === 'calligraphy') {
+    return side === 'left' ? { clip: 'melee_slash_1', time: 230 } : { clip: 'hit', time: 90 };
+  }
+  return {};
+}
+
+function dashShift(side: 'left' | 'right', now: number, attacking: boolean, channel: boolean): number {
+  if (!attacking || channel) return 0;
+  if (combatFreeze === 'melee' || combatFreeze === 'calligraphy') return side === 'left' ? 92 : -92;
+  const elapsed = Math.max(0, now - combatActionStartedAt);
+  const dir = side === 'left' ? 1 : -1;
+  if (elapsed < 140) return dir * (elapsed / 140) * 68;
+  if (elapsed < 360) return dir * (68 + ((elapsed - 140) / 220) * 28);
+  if (elapsed < 540) return dir * 96;
+  if (elapsed < 760) return dir * 96 * (1 - (elapsed - 540) / 220);
+  return 0;
+}
+
+function skeletalInputFor(side: 'left' | 'right', now: number, width: number, height: number): SkeletalDrawInput {
+  const fighter = side === 'left' ? (state.lastCombat?.left ?? player()) : (state.lastCombat?.right ?? currentFoe);
   const last = currentCombatRound();
-  if (!last) return;
-  const actorFighter = last.actor === 'left' ? (state.lastCombat?.left ?? player()) : (state.lastCombat?.right ?? currentFoe);
-  const style = combatPoseStyle({ id: last.skillId, name: last.skillName, kind: skillKindForRound(last, actorFighter) });
-  (['left', 'right'] as const).forEach((side) => {
-    const host = app!.querySelector<HTMLElement>(`.fighter.${side}`);
-    if (!host) return;
-    const attacking = last.actor === side;
-    const hit = Boolean(last.damage > 0 && last.actor !== side && (phase === 'impact' || phase === 'return'));
-    const actionPose = hit ? 'idle' : actionPoseForPhase(style, phase, attacking);
-    setLivingFighterActionPose(host, actionPose, {
-      punch: attacking && phase === 'impact',
-      hit,
-    });
-  });
+  const acting = Boolean(last) && combatTrigger !== 'idle';
+  const attacking = Boolean(acting && last?.actor === side);
+  const skill = last ? roundSkill(last) : null;
+  const channel = Boolean(attacking && skill && isChannelCast(skill));
+  const hit = Boolean(acting && last && last.damage > 0 && last.actor !== side && (combatTrigger === 'impact' || combatTrigger === 'return' || combatFreeze === 'melee' || combatFreeze === 'calligraphy'));
+  const freeze = freezeClipFor(side);
+  const homeX = width * (side === 'left' ? 0.24 : 0.76);
+  const knock = hit ? (side === 'left' ? -12 : 12) : 0;
+  return {
+    appearance: fighter.appearance,
+    facing: side === 'left' ? 1 : -1,
+    now,
+    attacking,
+    channel,
+    hit,
+    heavy: Boolean(hit && last && isHeavyImpact(last, fighter.stats.hp)),
+    dodge: Boolean(acting && last && last.damage <= 0 && last.actor !== side),
+    combo: Boolean(last?.combo),
+    comboChain: Boolean(attacking && isComboChain(last, previousCombatRound())),
+    phase: combatFreeze ? 'impact' : combatTrigger,
+    skill,
+    freeze: Boolean(combatFreeze),
+    freezeClip: freeze.clip,
+    freezeTime: freeze.time,
+    originX: homeX + dashShift(side, now, attacking, channel) + knock,
+    originY: height * 0.90,
+  };
+}
+
+function drawCombatSkeletalFighters(now: number): void {
+  const canvas = app!.querySelector<HTMLCanvasElement>('[data-combat-skeletal]');
+  const stage = canvas?.parentElement;
+  if (!canvas || !stage) return;
+  const width = stage.clientWidth || 320;
+  const height = stage.clientHeight || 280;
+  drawCombatSkeletalArena(
+    canvas,
+    width,
+    height,
+    skeletalInputFor('left', now, width, height),
+    skeletalInputFor('right', now, width, height),
+  );
+}
+
+function syncCombatFighterPoses(_phase: typeof combatTrigger): void {
+  drawCombatSkeletalFighters(performance.now());
 }
 
 function setCombatPhase(phase: typeof combatTrigger): void {
@@ -1484,7 +1511,7 @@ function applyImpactFrame(round: CombatRound): void {
   if (foeEl && round.damage > 0) {
     foeEl.classList.add('recoil');
     if (heavy) foeEl.classList.add('heavy');
-    setLivingFighterActionPose(foeEl, 'idle', { hit: true });
+    drawCombatSkeletalFighters(performance.now());
   }
   if (heavy) {
     const arena = app!.querySelector<HTMLElement>('.combat-arena');
@@ -1597,6 +1624,7 @@ function startFight(foe: Fighter): void {
   combatTrigger = 'idle';
   combatVfxCue = null;
   combatFreeze = '';
+  resetSkeletalCombat();
   combatOpenedAt = performance.now();
   previewFoe = null;
   victoryOpen = false;
@@ -1607,10 +1635,6 @@ function startFight(foe: Fighter): void {
   persist();
   stopCombatPlayback();
   preloadFightVoices(self.build, foe.build);
-  preloadFighterPoseImages([
-    APPEARANCES[self.appearance].sprite,
-    APPEARANCES[foe.appearance].sprite,
-  ]);
   render();
   combatStrikeTimer = window.setTimeout(() => playCombatStep(foe, result), 780);
 }
@@ -2264,6 +2288,7 @@ function presentV14Frame(mode: 'formation' | 'melee' | 'calligraphy' | 'channel'
   result.rounds = [round, ...result.rounds];
   liveRound = 1;
   combatTrigger = 'impact';
+  resetSkeletalCombat();
   combatActionStartedAt = performance.now() - (mode === 'channel' ? 520 : 420);
   combatVfxCue = {
     family: resolveCombatVfxFamily(skill),
@@ -2282,6 +2307,39 @@ render();
 const v14shot = new URLSearchParams(location.search).get('v14shot');
 if (v14shot === 'formation' || v14shot === 'melee' || v14shot === 'calligraphy' || v14shot === 'channel') {
   presentV14Frame(v14shot);
+}
+
+function presentV15Frame(mode: 'melee' | 'cast' | 'swing' | 'live'): void {
+  presentV14Frame(mode === 'cast' ? 'channel' : 'melee');
+  if (mode === 'cast') return;
+  const last = state.lastCombat?.rounds[0];
+  if (!last || !state.lastCombat) return;
+  last.skillId = 'sk-02';
+  last.skillName = '劍法';
+  last.combo = mode === 'swing';
+  combatVfxCue = {
+    family: resolveCombatVfxFamily({ id: last.skillId, name: last.skillName }),
+    actor: 'left',
+    startedAt: combatActionStartedAt,
+    crit: last.crit,
+    hit: true,
+    skillName: last.skillName,
+  };
+  if (mode === 'live') {
+    combatFreeze = '';
+    combatTrigger = 'windup';
+    combatActionStartedAt = performance.now();
+    if (combatVfxCue) combatVfxCue.startedAt = combatActionStartedAt;
+  } else {
+    combatTrigger = mode === 'swing' ? 'leap' : 'impact';
+  }
+  resetSkeletalCombat();
+  render();
+}
+
+const v15shot = new URLSearchParams(location.search).get('v15shot');
+if (v15shot === 'melee' || v15shot === 'cast' || v15shot === 'swing' || v15shot === 'live') {
+  presentV15Frame(v15shot);
 }
 
 void combatTimer;

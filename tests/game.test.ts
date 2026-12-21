@@ -49,6 +49,20 @@ import {
   resolveFighterPoses,
 } from '../src/data/fighterPoses';
 import { livingFighterHtml } from '../src/components/LivingFighter';
+import {
+  BLEND_MS,
+  CLIPS,
+  blendPose,
+  clipForSkill,
+  clonePose,
+  createRigPose,
+  ease,
+  evaluateClip,
+  resolveArchetype,
+  solveSkeleton,
+  weaponLengthFor,
+} from '../src/combat/skeletalRig';
+import { skeletalClipFor } from '../src/combat/skeletalCombat';
 import { resolveCombatVfxFamily } from '../src/combatCanvasVfx';
 import { ALL_BUFFS, ALL_DEBUFFS, SKILL_PROFILES, fighterGender, immunityFor, skillProfile } from '../src/status';
 import { voicePlaybackRate } from '../src/audio/voiceManifest';
@@ -551,8 +565,9 @@ describe('論劍長歌 core rules', () => {
     expect(poseCss).toContain('transform-origin: bottom center');
     expect(poseCss).toContain('object-fit: contain');
     expect(poseCss).toContain('object-position: bottom center');
-    expect(mainSrc).toContain('preloadFighterPoseImages');
-    expect(mainSrc).toContain('setLivingFighterActionPose');
+    expect(mainSrc).toContain('data-skeletal-fighter');
+    expect(mainSrc).toContain('drawCombatSkeletalArena');
+    expect(mainSrc).toContain('livingFighterHtml');
   });
 
   it('maps every martial art onto rotating sub-move banner labels', () => {
@@ -660,5 +675,82 @@ describe('論劍長歌 core rules', () => {
     expect(mainSrc).toContain('playSwingWhoosh');
     expect(mainSrc).toContain('playChannelChime');
     expect(mainSrc).toContain('moveBannerLabel');
+  });
+
+  it('solves hierarchical skeletal bones, clips, weapon tips, and archetypes', () => {
+    const idle = evaluateClip(CLIPS.idle, 0);
+    const solved = solveSkeleton(idle, 1, { x: 120, y: 220 });
+    expect(solved.pelvis.y).toBeLessThan(solved.root.y);
+    expect(solved.head.tipY).toBeLessThan(solved.torso.y);
+    expect(solved.frontFoot.tipY).toBeGreaterThan(solved.frontThigh.y);
+    expect(solved.frontHand.y).toBeGreaterThan(solved.frontShoulder.y - 8);
+    const reach = Math.hypot(solved.frontHand.tipX - solved.frontShoulder.x, solved.frontHand.tipY - solved.frontShoulder.y);
+    expect(reach).toBeGreaterThan(20);
+
+    const raised = clonePose(idle);
+    raised.rot.frontUpperArm = -85;
+    raised.rot.frontForearm = -42;
+    const wound = solveSkeleton(raised, 1, { x: 120, y: 220 });
+    expect(wound.frontHand.tipY).toBeLessThan(solved.frontHand.tipY - 18);
+
+    const slash = evaluateClip(CLIPS.melee_slash_1, 235);
+    const swung = solveSkeleton(slash, 1, { x: 120, y: 220 });
+    expect(swung.frontUpperArm.rot).not.toBeCloseTo(solved.frontUpperArm.rot, 0);
+    const blended = blendPose(idle, slash, 60, BLEND_MS);
+    expect(blended.rot.frontUpperArm ?? 0).toBeGreaterThan(Math.min(idle.rot.frontUpperArm ?? 0, slash.rot.frontUpperArm ?? 0) - 1);
+    expect(ease('easeOutCubic', 0.5)).toBeGreaterThan(0.5);
+    expect(ease('snappy', 1)).toBe(1);
+
+    const rig = createRigPose('sword', 'melee_slash_1', 235, 1, { x: 120, y: 220 });
+    const tipDist = Math.hypot(rig.weapon.weaponTip.x - rig.weapon.weaponBase.x, rig.weapon.weaponTip.y - rig.weapon.weaponBase.y);
+    expect(tipDist).toBeCloseTo(weaponLengthFor('longsword'), 5);
+    const mirrored = createRigPose('sword', 'idle', 0, -1, { x: 120, y: 220 });
+    expect(mirrored.weapon.weaponTip.x).toBeLessThan(120);
+
+    expect(resolveArchetype('sword').weapon).toBe('longsword');
+    expect(resolveArchetype('blade').weapon).toBe('broadsword');
+    expect(resolveArchetype('beggar').weapon).toBe('bamboo');
+    expect(resolveArchetype('monk').hair).toBe('monk');
+    expect(resolveArchetype('heroine').female).toBe(true);
+    expect(resolveArchetype('daoist').hair).toBe('daoist');
+    expect(resolveArchetype('tang_assassin').weapon).toBe('twin');
+    expect(resolveArchetype('iron_palm').weapon).toBe('palm');
+    expect(resolveArchetype('emei').female).toBe(true);
+    expect(resolveArchetype('wudang').hair).toBe('daoist');
+    expect(resolveArchetype('mingjiao').weapon).toBe('broadsword');
+    expect(clipForSkill({ name: '降龍十八掌', kind: 'fist' })).toBe('palm_strike');
+    expect(clipForSkill({ name: '劍法', kind: 'sword' })).toBe('melee_slash_1');
+    expect(clipForSkill({ name: '劍法', kind: 'sword' }, 1)).toBe('melee_slash_2');
+    expect(skeletalClipFor({
+      appearance: 'sword',
+      facing: 1,
+      now: 0,
+      attacking: true,
+      channel: false,
+      hit: false,
+      heavy: false,
+      dodge: false,
+      combo: false,
+      comboChain: false,
+      phase: 'windup',
+      skill: { name: '劍法', kind: 'sword' },
+    })).toBe('dash');
+    expect(skeletalClipFor({
+      appearance: 'sword',
+      facing: 1,
+      now: 0,
+      attacking: false,
+      channel: false,
+      hit: true,
+      heavy: true,
+      dodge: false,
+      combo: false,
+      comboChain: false,
+      phase: 'impact',
+      skill: { name: '劍法', kind: 'sword' },
+    })).toBe('knockdown');
+    expect(mainSrc).toContain('data-combat-skeletal');
+    expect(readFileSync(resolve(fileURLToPath(new URL('.', import.meta.url)), '../src/styles.css'), 'utf8')).toContain('combat-skeletal');
+    expect(APPEARANCE_ORDER.every((id) => resolveArchetype(id).label.length > 0)).toBe(true);
   });
 });
