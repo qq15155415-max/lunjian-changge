@@ -27,6 +27,15 @@ export interface VoiceResolveInput {
   crit?: boolean;
   victory?: boolean;
   dodge?: boolean;
+  gender?: 'male' | 'female';
+}
+
+export function voicePlaybackRate(file: string, gender: 'male' | 'female' = 'male', manifest?: VoiceManifest): number {
+  const femaleClip = file === 'sk_16.mp3' || file === 'sk_23.mp3' || file === 'sk_24.mp3' || file === 'sk_40.mp3' || file === 'cry_dodge.mp3'
+    || Boolean(manifest && Object.values(manifest.skills).some((clip) => clip.file === file && /Xiaoxiao/i.test(clip.voice ?? '')));
+  if (gender === 'female' && !femaleClip) return 1.12;
+  if (gender === 'male' && femaleClip) return 0.9;
+  return 1;
 }
 
 export const VOICE_DIR = './assets/voices';

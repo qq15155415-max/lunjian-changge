@@ -3,6 +3,7 @@ import {
   type VoiceManifest,
   combatPreloadFiles,
   resolveVoiceFile,
+  voicePlaybackRate,
   voiceUrl,
   type VoiceResolveInput,
 } from './voiceManifest';
@@ -186,17 +187,18 @@ export function stopVoiceCallout(ctx: AudioContext | null): void {
   currentGain = null;
 }
 
-function playFallback(file: string): void {
+function playFallback(file: string, rate = 1): void {
   const audio = ensureFallback();
   if (!audio) return;
   stopFallback(0);
   audio.src = voiceUrl(file);
   audio.volume = VOICE_GAIN;
   audio.muted = false;
+  audio.playbackRate = rate;
   void audio.play().catch(() => undefined);
 }
 
-function playBuffer(ctx: AudioContext, buffer: AudioBuffer): void {
+function playBuffer(ctx: AudioContext, buffer: AudioBuffer, rate = 1): void {
   stopVoiceCallout(ctx);
   const bus = ensureVoiceBus(ctx);
   const gain = ctx.createGain();
@@ -205,6 +207,7 @@ function playBuffer(ctx: AudioContext, buffer: AudioBuffer): void {
   gain.gain.linearRampToValueAtTime(1, now + 0.012);
   const src = ctx.createBufferSource();
   src.buffer = buffer;
+  src.playbackRate.value = rate;
   src.connect(gain);
   gain.connect(bus);
   src.start(now + FADE_SEC * 0.35);
@@ -238,6 +241,7 @@ export async function playVoiceCallout(
         { skills: {}, extras: {}, cries: {}, byName: {} },
         input,
       );
+  const rate = voicePlaybackRate(file, input.gender ?? 'male', data ?? undefined);
   if (ctx) {
     if (ctx.state === 'suspended') {
       try {
@@ -248,11 +252,11 @@ export async function playVoiceCallout(
     }
     const buffer = await decodeFile(ctx, file);
     if (buffer) {
-      playBuffer(ctx, buffer);
+      playBuffer(ctx, buffer, rate);
       return file;
     }
   }
-  playFallback(file);
+  playFallback(file, rate);
   return file;
 }
 

@@ -22,6 +22,8 @@ import { MIN_SEPARATION, depthScale, spawnActors } from '../src/town25d';
 import { currencyBadge, ingotIcon, silverIcon } from '../src/currency';
 import { resolveSkillCue } from '../src/combatVfx';
 import { resolveCombatVfxFamily } from '../src/combatCanvasVfx';
+import { ALL_BUFFS, ALL_DEBUFFS, SKILL_PROFILES, fighterGender, immunityFor, skillProfile } from '../src/status';
+import { voicePlaybackRate } from '../src/audio/voiceManifest';
 import {
   ALL_VOICE_FILES,
   combatPreloadFiles,
@@ -271,9 +273,12 @@ describe('論劍長歌 core rules', () => {
     expect(SKILL_CATALOG).toHaveLength(40);
     const cues = SKILL_CATALOG.map((skill) => resolveSkillCue(skill));
     expect(cues.every((cue) => cue.sfx)).toBe(true);
-    expect(resolveCombatVfxFamily({ id: 'sk-13', name: '獨孤九劍', kind: 'sword' })).toBe('slash');
+    expect(resolveCombatVfxFamily({ id: 'sk-13', name: '獨孤九劍', kind: 'sword' })).toBe('sword_rain');
     expect(resolveCombatVfxFamily({ id: 'sk-18', name: '血刀大法', kind: 'blade' })).toBe('slash');
-    expect(resolveCombatVfxFamily({ id: 'sk-09', name: '降龍十八掌', kind: 'fist' })).toBe('palm');
+    expect(resolveCombatVfxFamily({ id: 'sk-09', name: '降龍十八掌', kind: 'fist' })).toBe('gold_ring');
+    expect(resolveCombatVfxFamily({ id: 'sk-21', name: '狂風刀法', kind: 'blade' })).toBe('whirlwind');
+    expect(resolveCombatVfxFamily({ id: 'sk-28', name: '北冥神功', kind: 'neigong' })).toBe('vortex');
+    expect(resolveCombatVfxFamily({ id: 'sk-40', name: '寒冰真氣', kind: 'ultimate' })).toBe('frost');
     expect(resolveCombatVfxFamily({ id: 'sk-10', name: '黯然銷魂掌', kind: 'fist' })).toBe('palm');
     expect(resolveCombatVfxFamily({ id: 'sk-20', name: '火焰刀', kind: 'blade' })).toBe('fire');
     expect(resolveCombatVfxFamily({ id: 'sk-22', name: '打狗棒法', kind: 'qimen' })).toBe('fire');
@@ -333,6 +338,63 @@ describe('論劍長歌 core rules', () => {
     expect(mainSrc).not.toContain('sig-vfx-host');
     expect(mainSrc).not.toContain('data-fighter-canvas');
     expect(mainSrc).not.toContain('data-town-canvas');
-    expect(cssSrc).not.toMatch(/arena-shake/);
+    const cssText = readFileSync(resolve(fileURLToPath(new URL('.', import.meta.url)), '../src/styles.css'), 'utf8');
+    expect(cssText).not.toMatch(/arena-shake/);
+    expect(cssText).toContain('writing-mode: horizontal-tb');
+    expect(cssText).toContain('.skip-btn::before');
+  });
+
+  it('assigns authentic status effects across all 40 skills and models 8 debuffs plus 6 buffs', () => {
+    expect(ALL_DEBUFFS).toHaveLength(8);
+    expect(ALL_BUFFS).toHaveLength(6);
+    expect(Object.keys(SKILL_PROFILES)).toHaveLength(40);
+    expect(skillProfile({ id: 'sk-24', name: '五毒神掌', kind: 'qimen' }).inflict.some((item) => item.id === 'poison')).toBe(true);
+    expect(skillProfile({ id: 'sk-26', name: '一陽指', kind: 'qimen' }).inflict.some((item) => item.id === 'seal')).toBe(true);
+    expect(skillProfile({ id: 'sk-38', name: '葵花寶典', kind: 'ultimate' }).inflict.some((item) => item.id === 'seal')).toBe(true);
+    expect(skillProfile({ id: 'sk-40', name: '寒冰真氣', kind: 'ultimate' }).inflict.some((item) => item.id === 'frost')).toBe(true);
+    expect(skillProfile({ id: 'sk-28', name: '北冥神功', kind: 'neigong' }).lifesteal).toBeGreaterThan(0);
+    expect(skillProfile({ id: 'sk-36', name: '鐵布衫', kind: 'guard' }).grant.map((item) => item.id)).toEqual(expect.arrayContaining(['dmg_reduce', 'immune_combo']));
+    expect(skillProfile({ id: 'sk-27', name: '九陽神功', kind: 'neigong' }).grant.map((item) => item.id)).toEqual(expect.arrayContaining(['immune_dot', 'immune_control', 'regen']));
+    expect(immunityFor('poison')).toBe('immune_dot');
+    expect(immunityFor('seal')).toBe('immune_control');
+    expect(fighterGender('heroine')).toBe('female');
+    expect(fighterGender('sword')).toBe('male');
+    expect(voicePlaybackRate('sk_09.mp3', 'female')).toBeGreaterThan(1);
+    expect(voicePlaybackRate('sk_16.mp3', 'male')).toBeLessThan(1);
+    expect(voicePlaybackRate('sk_09.mp3', 'male')).toBe(1);
+  });
+
+  it('simulates seal silence, immunity, combo, counter, and lifesteal triggers', () => {
+    const masters = createMasters();
+    const seen = {
+      seal: false,
+      basicAfterSeal: false,
+      immune: false,
+      combo: false,
+      counter: false,
+      lifesteal: false,
+      poison: false,
+      bleed: false,
+    };
+    for (let i = 0; i < 80; i += 1) {
+      const result = simulateCombat(masters[i % masters.length], masters[(i + 7) % masters.length], `status-${i}`);
+      for (let r = 0; r < result.rounds.length; r += 1) {
+        const round = result.rounds[r];
+        if (round.applied?.includes('seal') || round.leftStatuses?.some((s) => s.id === 'seal') || round.rightStatuses?.some((s) => s.id === 'seal')) seen.seal = true;
+        if (round.skillName === '普通攻擊' && round.sealed) seen.basicAfterSeal = true;
+        if (round.immune?.length || round.popups?.some((p) => p.text === '免疫')) seen.immune = true;
+        if (round.combo || round.popups?.some((p) => p.text === '連擊')) seen.combo = true;
+        if (round.counter || round.popups?.some((p) => p.text === '反擊')) seen.counter = true;
+        if ((round.lifesteal ?? 0) > 0 || round.popups?.some((p) => p.tone === 'lifesteal')) seen.lifesteal = true;
+        if (round.applied?.includes('poison') || round.popups?.some((p) => p.text.includes('中毒'))) seen.poison = true;
+        if (round.applied?.includes('bleed') || round.popups?.some((p) => p.text.includes('流血'))) seen.bleed = true;
+      }
+    }
+    expect(seen.seal).toBe(true);
+    expect(seen.basicAfterSeal).toBe(true);
+    expect(seen.combo).toBe(true);
+    expect(seen.counter).toBe(true);
+    expect(seen.poison || seen.bleed).toBe(true);
+    expect(seen.lifesteal || seen.immune).toBe(true);
   });
 });

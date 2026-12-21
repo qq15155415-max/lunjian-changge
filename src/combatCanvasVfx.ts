@@ -1,6 +1,6 @@
 import type { SkillKind } from './types';
 
-export type CombatVfxFamily = 'slash' | 'palm' | 'fire' | 'soft';
+export type CombatVfxFamily = 'slash' | 'palm' | 'fire' | 'soft' | 'sword_rain' | 'whirlwind' | 'vortex' | 'gold_ring' | 'frost';
 
 export interface CombatVfxCue {
   family: CombatVfxFamily;
@@ -9,6 +9,7 @@ export interface CombatVfxCue {
   crit: boolean;
   hit: boolean;
   skillName: string;
+  applied?: string[];
 }
 
 const FIRE_NAMES = /火焰刀|打狗棒|九陽神功|烈焰|火雲|陽剛|齊眉|棍/;
@@ -18,6 +19,11 @@ const SLASH_NAMES = /劍|刀|獨孤|辟邪|六脈|玉女|兩儀|血刀|胡家|�
 
 export function resolveCombatVfxFamily(skill: { id?: string; name: string; kind?: SkillKind | string }): CombatVfxFamily {
   const name = skill.name ?? '';
+  if (skill.id === 'sk-13' || /獨孤九劍/.test(name)) return 'sword_rain';
+  if (skill.id === 'sk-21' || /狂風刀法/.test(name)) return 'whirlwind';
+  if (skill.id === 'sk-28' || skill.id === 'sk-31' || /北冥神功|吸星大法/.test(name)) return 'vortex';
+  if (skill.id === 'sk-09' || /降龍十八掌|天罡伏魔/.test(name)) return 'gold_ring';
+  if (skill.id === 'sk-33' || skill.id === 'sk-40' || /踏雪無痕|寒冰真氣/.test(name)) return 'frost';
   if (FIRE_NAMES.test(name) || skill.id === 'sk-20' || skill.id === 'sk-22' || skill.id === 'sk-27') return 'fire';
   if (SOFT_NAMES.test(name) || skill.kind === 'qinggong' || skill.kind === 'guard') return 'soft';
   if (skill.kind === 'neigong' || skill.kind === 'qimen') return 'soft';
@@ -25,6 +31,10 @@ export function resolveCombatVfxFamily(skill: { id?: string; name: string; kind?
   if (PALM_NAMES.test(name) || skill.kind === 'fist') return 'palm';
   if (skill.kind === 'ultimate') return 'slash';
   return 'palm';
+}
+
+export function isRangedVfx(family: CombatVfxFamily): boolean {
+  return family === 'sword_rain' || family === 'vortex' || family === 'frost';
 }
 
 function clamp01(t: number): number {
@@ -63,16 +73,32 @@ function drawCrescent(
   color: string,
   alpha: number,
 ): void {
+  const steps = 32;
   ctx.save();
   ctx.translate(x, y);
   ctx.globalAlpha = alpha;
   ctx.beginPath();
-  ctx.arc(0, 0, radius, start, start + sweep, false);
-  ctx.arc(0, 0, Math.max(2, radius - width), start + sweep, start, true);
+  for (let i = 0; i <= steps; i += 1) {
+    const u = i / steps;
+    const ang = start + sweep * u;
+    const taper = Math.sin(u * Math.PI);
+    const outer = radius + (width * 0.5) * taper;
+    const px = Math.cos(ang) * outer;
+    const py = Math.sin(ang) * outer;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  for (let i = steps; i >= 0; i -= 1) {
+    const u = i / steps;
+    const ang = start + sweep * u;
+    const taper = Math.sin(u * Math.PI);
+    const inner = Math.max(2, radius - (width * 0.5) * taper);
+    ctx.lineTo(Math.cos(ang) * inner, Math.sin(ang) * inner);
+  }
   ctx.closePath();
   ctx.fillStyle = color;
   ctx.shadowColor = color;
-    ctx.shadowBlur = 22;
+  ctx.shadowBlur = 10;
   ctx.fill();
   ctx.restore();
 }
@@ -105,9 +131,9 @@ function drawSlash(ctx: CanvasRenderingContext2D, cue: CombatVfxCue, width: numb
   const sweep = easeOut(hit);
   const base = cue.actor === 'left' ? -0.9 : Math.PI + 0.9;
   const dir = cue.actor === 'left' ? 1 : -1;
-  drawCrescent(ctx, impact.x, impact.y - 8, 118, base, dir * 1.7 * sweep, 28, slashHue, 0.72 * fade);
-  drawCrescent(ctx, impact.x, impact.y - 8, 108, base, dir * 1.7 * sweep, 12, '#fffef6', 0.98 * fade);
-  drawCrescent(ctx, impact.x + dir * 6, impact.y - 4, 96, base + dir * 0.12, dir * 1.35 * sweep, 5, '#ffffff', fade);
+  drawCrescent(ctx, impact.x, impact.y - 8, 112, base, dir * 1.85 * sweep, 16, slashHue, 0.7 * fade);
+  drawCrescent(ctx, impact.x, impact.y - 8, 108, base, dir * 1.85 * sweep, 7, '#fffef6', 0.98 * fade);
+  drawCrescent(ctx, impact.x + dir * 4, impact.y - 4, 100, base + dir * 0.1, dir * 1.45 * sweep, 3, '#ffffff', fade);
 
   ctx.save();
   ctx.globalAlpha = 0.7 * fade * sweep;
@@ -403,6 +429,174 @@ function drawSoft(ctx: CanvasRenderingContext2D, cue: CombatVfxCue, width: numbe
   }
 }
 
+function drawSwordRain(ctx: CanvasRenderingContext2D, cue: CombatVfxCue, width: number, height: number, t: number): void {
+  const impact = impactPoint(cue.actor, width, height);
+  const hit = clamp01((t - 0.42) / 0.5);
+  if (hit <= 0) return;
+  for (let i = 0; i < 8; i += 1) {
+    const p = hash(i + 4.2);
+    const fall = clamp01((hit - i * 0.06) / 0.55);
+    if (fall <= 0) continue;
+    const x = impact.x + (p - 0.5) * 70;
+    const y = -20 + fall * (impact.y + 10 + p * 18);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(cue.actor === 'left' ? 0.7 : -0.7);
+    ctx.globalAlpha = 0.35 + fall * 0.6;
+    ctx.fillStyle = '#e0f7ff';
+    ctx.shadowColor = '#67e8f9';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.moveTo(0, -22);
+    ctx.lineTo(3.2, 10);
+    ctx.lineTo(0, 16);
+    ctx.lineTo(-3.2, 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    if (fall > 0.82) {
+      ctx.save();
+      ctx.globalAlpha = (1 - fall) * 1.4;
+      ctx.strokeStyle = '#fff';
+      ctx.beginPath();
+      ctx.ellipse(x, impact.y + 28, 10 + p * 8, 4, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+
+function drawWhirlwind(ctx: CanvasRenderingContext2D, cue: CombatVfxCue, width: number, height: number, t: number): void {
+  const impact = impactPoint(cue.actor, width, height);
+  const hit = clamp01((t - 0.5) / 0.45);
+  if (hit <= 0) return;
+  for (let i = 0; i < 5; i += 1) {
+    const spin = t * 10 + i * 0.9;
+    ctx.save();
+    ctx.translate(impact.x, impact.y + 8);
+    ctx.rotate(spin);
+    ctx.globalAlpha = (1 - hit * 0.35) * 0.8;
+    ctx.strokeStyle = i % 2 ? '#e5e7eb' : '#94a3b8';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 18 + i * 10 + hit * 16, 28 + i * 8, 0.4, 0, Math.PI * 1.6);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawVortex(ctx: CanvasRenderingContext2D, cue: CombatVfxCue, width: number, height: number, t: number): void {
+  const impact = impactPoint(cue.actor, width, height);
+  const home = attackerHome(cue.actor, width, height);
+  const hit = clamp01((t - 0.38) / 0.55);
+  if (hit <= 0) return;
+  ctx.save();
+  ctx.translate(impact.x, impact.y);
+  ctx.rotate(t * 6);
+  for (let i = 0; i < 4; i += 1) {
+    ctx.globalAlpha = 0.7 - i * 0.12;
+    ctx.strokeStyle = i % 2 ? '#c4b5fd' : '#7c3aed';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 16 + i * 12 + hit * 18, 16 + i * 12 + hit * 18, 0, 0, Math.PI * 1.7);
+    ctx.stroke();
+  }
+  ctx.restore();
+  for (let i = 0; i < 7; i += 1) {
+    const p = hash(i + 18.2);
+    const flow = (hit + p) % 1;
+    ctx.save();
+    ctx.globalAlpha = 0.75;
+    ctx.strokeStyle = '#a78bfa';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(impact.x, impact.y);
+    ctx.quadraticCurveTo((impact.x + home.x) / 2, impact.y - 30 - p * 20, home.x + (p - 0.5) * 12, home.y - 20);
+    ctx.stroke();
+    ctx.restore();
+    void flow;
+  }
+}
+
+function drawGoldRing(ctx: CanvasRenderingContext2D, cue: CombatVfxCue, width: number, height: number, t: number): void {
+  drawPalm(ctx, cue, width, height, t);
+  const impact = impactPoint(cue.actor, width, height);
+  const hit = clamp01((t - 0.52) / 0.4);
+  if (hit <= 0) return;
+  for (let i = 0; i < 3; i += 1) {
+    ctx.save();
+    ctx.globalAlpha = (1 - hit * 0.4) * 0.9;
+    ctx.strokeStyle = '#fde68a';
+    ctx.shadowColor = '#f59e0b';
+    ctx.shadowBlur = 14;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(impact.x, impact.y, 24 + hit * (36 + i * 16), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawFrost(ctx: CanvasRenderingContext2D, cue: CombatVfxCue, width: number, height: number, t: number): void {
+  const impact = impactPoint(cue.actor, width, height);
+  const home = attackerHome(cue.actor, width, height);
+  ctx.save();
+  ctx.globalAlpha = 0.28;
+  ctx.fillStyle = '#bae6fd';
+  ctx.beginPath();
+  ctx.arc(home.x, home.y - 40, 46, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  for (let i = 0; i < 16; i += 1) {
+    const p = hash(i + 27.7);
+    const drift = (t * 0.6 + p) % 1;
+    ctx.save();
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = '#f0f9ff';
+    ctx.beginPath();
+    ctx.arc(impact.x + (p - 0.5) * 90, 20 + drift * (height * 0.7), 1.6 + p * 2.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawStatusBurst(ctx: CanvasRenderingContext2D, cue: CombatVfxCue, width: number, height: number, t: number): void {
+  if (!cue.applied?.length || t < 0.52 || t > 1.15) return;
+  const impact = impactPoint(cue.actor, width, height);
+  const fade = 1 - clamp01((t - 0.52) / 0.6);
+  if (cue.applied.includes('poison')) {
+    ctx.save();
+    ctx.globalAlpha = 0.35 * fade;
+    ctx.fillStyle = '#7e22ce';
+    ctx.beginPath();
+    ctx.arc(impact.x, impact.y, 42, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  if (cue.applied.includes('bleed')) {
+    ctx.save();
+    ctx.globalAlpha = fade;
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.moveTo(impact.x + 18, impact.y - 28);
+    ctx.quadraticCurveTo(impact.x + 28, impact.y - 8, impact.x + 18, impact.y + 6);
+    ctx.quadraticCurveTo(impact.x + 8, impact.y - 8, impact.x + 18, impact.y - 28);
+    ctx.fill();
+    ctx.restore();
+  }
+  if (cue.applied.includes('seal')) {
+    ctx.save();
+    ctx.globalAlpha = fade;
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(impact.x - 14, impact.y - 54, 28, 28);
+    ctx.fillStyle = '#3a2410';
+    ctx.font = 'bold 16px serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('封', impact.x, impact.y - 34);
+    ctx.restore();
+  }
+}
+
 export function drawCombatVfx(
   ctx: CanvasRenderingContext2D,
   cue: CombatVfxCue | null,
@@ -443,7 +637,13 @@ export function drawCombatVfx(
   if (cue.family === 'slash') drawSlash(ctx, cue, width, height, t);
   else if (cue.family === 'palm') drawPalm(ctx, cue, width, height, t);
   else if (cue.family === 'fire') drawFire(ctx, cue, width, height, t);
+  else if (cue.family === 'sword_rain') drawSwordRain(ctx, cue, width, height, t);
+  else if (cue.family === 'whirlwind') drawWhirlwind(ctx, cue, width, height, t);
+  else if (cue.family === 'vortex') drawVortex(ctx, cue, width, height, t);
+  else if (cue.family === 'gold_ring') drawGoldRing(ctx, cue, width, height, t);
+  else if (cue.family === 'frost') drawFrost(ctx, cue, width, height, t);
   else drawSoft(ctx, cue, width, height, t);
+  drawStatusBurst(ctx, cue, width, height, t);
 
   if (cue.crit && t >= 0.52 && t < 1.05) {
     const impact = impactPoint(cue.actor, width, height);
