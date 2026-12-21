@@ -21,6 +21,17 @@ import { PORTRAIT_CHOICES, STORY_CHAPTERS } from '../src/story';
 import { MIN_SEPARATION, depthScale, spawnActors } from '../src/town25d';
 import { currencyBadge, ingotIcon, silverIcon } from '../src/currency';
 import { resolveSkillCue } from '../src/combatVfx';
+import {
+  CAST_FIGHTER_STEMS,
+  FIGHTER_POSE_STEMS,
+  POSE_SCALE,
+  actionPoseForPhase,
+  combatPosePreloadList,
+  combatPoseStyle,
+  poseScaleFor,
+  resolveFighterPoses,
+} from '../src/data/fighterPoses';
+import { livingFighterHtml } from '../src/components/LivingFighter';
 import { resolveCombatVfxFamily } from '../src/combatCanvasVfx';
 import { ALL_BUFFS, ALL_DEBUFFS, SKILL_PROFILES, fighterGender, immunityFor, skillProfile } from '../src/status';
 import { voicePlaybackRate } from '../src/audio/voiceManifest';
@@ -411,5 +422,119 @@ describe('論劍長歌 core rules', () => {
     expect(seen.counter).toBe(true);
     expect(seen.poison || seen.bleed).toBe(true);
     expect(seen.lifesteal || seen.immune).toBe(true);
+  });
+
+  it('resolves idle, attack, and cast poses with fallbacks and scale compensation for all 18 fighters', () => {
+    const poseDir = resolve(fileURLToPath(new URL('.', import.meta.url)), '../public/assets/fighters_poses');
+    const files = readdirSync(poseDir).filter((file) => file.endsWith('.png')).sort();
+    expect(FIGHTER_POSE_STEMS).toHaveLength(18);
+    expect(CAST_FIGHTER_STEMS).toHaveLength(6);
+    expect(files).toHaveLength(24);
+    expect(files).not.toContain('contact_poses.png');
+    expect(readdirSync(poseDir)).toContain('manifest.json');
+
+    for (const stem of FIGHTER_POSE_STEMS) {
+      const idle = `./assets/fighters/${stem}.png`;
+      const poses = resolveFighterPoses(idle);
+      expect(poses.idle).toBe(idle);
+      expect(poses.attack).toBe(`./assets/fighters_poses/${stem}_attack.png`);
+      expect(files).toContain(`${stem}_attack.png`);
+      if ((CAST_FIGHTER_STEMS as readonly string[]).includes(stem)) {
+        expect(poses.hasDedicatedCast).toBe(true);
+        expect(poses.cast).toBe(`./assets/fighters_poses/${stem}_cast.png`);
+        expect(files).toContain(`${stem}_cast.png`);
+      } else {
+        expect(poses.hasDedicatedCast).toBe(false);
+        expect(poses.cast).toBe(poses.attack);
+      }
+      expect(poseScaleFor(idle, 'idle')).toBe(1);
+      expect(poseScaleFor(idle, 'attack')).toBe(POSE_SCALE[`${stem.replace(/^fighter_/, '')}_attack`] ?? 1);
+      expect(poseScaleFor(idle, 'cast')).toBe(
+        poses.hasDedicatedCast
+          ? (POSE_SCALE[`${stem.replace(/^fighter_/, '')}_cast`] ?? 1)
+          : poseScaleFor(idle, 'attack'),
+      );
+    }
+
+    expect(resolveFighterPoses('./assets/fighters_v8/fighter_sword.png').idle).toBe('./assets/fighters_v8/fighter_sword.png');
+    expect(resolveFighterPoses('./assets/fighters_v8/fighter_sword.png').attack).toBe('./assets/fighters_poses/fighter_sword_attack.png');
+    expect(resolveFighterPoses('./assets/fighters_v8/fighter_sword.png').cast).toBe('./assets/fighters_poses/fighter_sword_cast.png');
+    expect(poseScaleFor('./assets/fighters/fighter_beggar_elder.png', 'attack')).toBe(1.12);
+    expect(poseScaleFor('./assets/fighters/fighter_beggar.png', 'attack')).toBe(1.08);
+    expect(poseScaleFor('./assets/fighters/fighter_monk.png', 'attack')).toBe(1.06);
+    expect(poseScaleFor('./assets/fighters/fighter_sword.png', 'cast')).toBe(1.06);
+    expect(poseScaleFor('./assets/fighters/fighter_arhat_monk.png', 'attack')).toBe(1.04);
+    expect(poseScaleFor('./assets/fighters/fighter_blade.png', 'attack')).toBe(1);
+    expect(combatPosePreloadList(['./assets/fighters/fighter_sword.png', './assets/fighters/fighter_monk.png'])).toEqual(expect.arrayContaining([
+      './assets/fighters/fighter_sword.png',
+      './assets/fighters_poses/fighter_sword_attack.png',
+      './assets/fighters_poses/fighter_sword_cast.png',
+      './assets/fighters/fighter_monk.png',
+      './assets/fighters_poses/fighter_monk_attack.png',
+      './assets/fighters_poses/fighter_monk_cast.png',
+    ]));
+  });
+
+  it('maps melee swings and cast stances onto combat choreography phases', () => {
+    expect(combatPoseStyle({ id: 'sk-02', name: '劍法', kind: 'sword' })).toBe('melee');
+    expect(combatPoseStyle({ id: 'sk-03', name: '刀法', kind: 'blade' })).toBe('melee');
+    expect(combatPoseStyle({ id: 'sk-22', name: '打狗棒法', kind: 'qimen' })).toBe('melee');
+    expect(combatPoseStyle({ id: 'sk-09', name: '降龍十八掌', kind: 'fist' })).toBe('melee');
+    expect(combatPoseStyle({ id: 'basic', name: '普通攻擊', kind: 'fist' })).toBe('melee');
+    expect(combatPoseStyle({ id: 'sk-14', name: '太極劍法', kind: 'sword' })).toBe('melee');
+    expect(combatPoseStyle({ id: 'sk-13', name: '獨孤九劍', kind: 'sword' })).toBe('cast');
+    expect(combatPoseStyle({ id: 'sk-28', name: '北冥神功', kind: 'neigong' })).toBe('cast');
+    expect(combatPoseStyle({ id: 'sk-29', name: '紫霞神功', kind: 'neigong' })).toBe('cast');
+    expect(combatPoseStyle({ id: 'sk-32', name: '凌波微步', kind: 'qinggong' })).toBe('cast');
+    expect(combatPoseStyle({ id: 'sk-33', name: '踏雪無痕', kind: 'qinggong' })).toBe('cast');
+    expect(combatPoseStyle({ id: 'sk-40', name: '寒冰真氣', kind: 'ultimate' })).toBe('cast');
+    expect(combatPoseStyle({ id: 'sk-36', name: '鐵布衫', kind: 'guard' })).toBe('cast');
+    expect(actionPoseForPhase('melee', 'windup', true)).toBe('idle');
+    expect(actionPoseForPhase('melee', 'leap', true)).toBe('attack');
+    expect(actionPoseForPhase('melee', 'impact', true)).toBe('attack');
+    expect(actionPoseForPhase('melee', 'return', true)).toBe('idle');
+    expect(actionPoseForPhase('cast', 'windup', true)).toBe('cast');
+    expect(actionPoseForPhase('cast', 'leap', true)).toBe('cast');
+    expect(actionPoseForPhase('cast', 'impact', true)).toBe('cast');
+    expect(actionPoseForPhase('cast', 'return', true)).toBe('idle');
+    expect(actionPoseForPhase('melee', 'leap', false)).toBe('idle');
+  });
+
+  it('pre-mounts intact combat pose layers instead of swapping a single image src', () => {
+    const html = livingFighterHtml({
+      src: './assets/fighters/fighter_sword.png',
+      facing: 'right',
+      pose: 'idle',
+      alt: '沈長歌',
+      combatPoses: true,
+      actionPose: 'attack',
+      afterimagePose: 'attack',
+    });
+    expect(html).toContain('data-combat-poses="1"');
+    expect(html).toContain('data-pose-layer="idle"');
+    expect(html).toContain('data-pose-layer="attack"');
+    expect(html).toContain('data-pose-layer="cast"');
+    expect(html).toContain('./assets/fighters/fighter_sword.png');
+    expect(html).toContain('./assets/fighters_poses/fighter_sword_attack.png');
+    expect(html).toContain('./assets/fighters_poses/fighter_sword_cast.png');
+    expect(html).toContain('afterimage a1');
+    expect(html).toContain('--pose-scale:1.06');
+    expect(html).not.toMatch(/clip-path/);
+    const fallback = livingFighterHtml({
+      src: './assets/fighters/fighter_iron_palm.png',
+      facing: 'left',
+      pose: 'attack',
+      alt: '鐵掌',
+      combatPoses: true,
+      actionPose: 'cast',
+    });
+    expect(fallback).toContain('./assets/fighters_poses/fighter_iron_palm_attack.png');
+    expect(fallback).not.toContain('fighter_iron_palm_cast.png');
+    const poseCss = readFileSync(resolve(fileURLToPath(new URL('.', import.meta.url)), '../src/styles.css'), 'utf8');
+    expect(poseCss).toContain('transform-origin: bottom center');
+    expect(poseCss).toContain('object-fit: contain');
+    expect(poseCss).toContain('object-position: bottom center');
+    expect(mainSrc).toContain('preloadFighterPoseImages');
+    expect(mainSrc).toContain('setLivingFighterActionPose');
   });
 });
