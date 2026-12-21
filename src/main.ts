@@ -36,7 +36,8 @@ import {
   slashPaletteFor,
 } from './combatChoreo';
 import { moveBannerLabel } from './data/subMoves';
-import { formationMatchup } from './formations';
+import { FORMATION_LIST, formationActiveBonus, formationMatchup } from './formations';
+import { WULIN_SYSTEMS } from './data/wulinDatabase';
 import { livingFighterHtml, setLivingFighterActionPose } from './components/LivingFighter';
 import {
   actionPoseForPhase,
@@ -117,6 +118,7 @@ let packPick: PackKind | null = null;
 let selectedSectFull = '華山派';
 let itemInspect: { type: 'pack'; kind: PackKind } | { type: 'gear'; slot: GearSlot; bagId?: string } | null = null;
 let packFilter: 'all' | 'consumable' | 'material' | 'gear' = 'all';
+let libraryRarity: 'all' | 'white' | 'green' | 'blue' | 'purple' | 'gold' | 'red' | 'mythic' = 'all';
 let bagNotice = '';
 
 let townHeroes = pickTownHeroes(masters);
@@ -349,6 +351,11 @@ function shopPanel(): string {
   `;
 }
 
+function filteredLibrary(): OwnedSkill[] {
+  if (libraryRarity === 'all') return state.library;
+  return state.library.filter((skill) => skill.rarity === libraryRarity);
+}
+
 function libraryView(): string {
   const p = player();
   return `
@@ -388,9 +395,17 @@ function libraryView(): string {
         <button class="primary" data-act="break150">突破至 150 級</button>
         <button class="primary" data-act="custom">自創功法</button>
       </div>
+      <h3>陣法</h3>
+      <div class="formation-switch" data-formation-switch>
+        ${FORMATION_LIST.map((item) => `<button class="${state.formationId === item.name ? 'primary' : 'ghost'}" data-formation="${item.name}">${item.name}</button>`).join('')}
+      </div>
+      <p class="muted">當前陣法：${state.formationId} ${state.formationLevel}級 · ${formationActiveBonus(state.formationId, state.formationLevel)}</p>
       <h3>武學庫</h3>
-      <div class="skill-grid">
-        ${state.library.map((skill) => skillHtml(skill)).join('')}
+      <div class="pack-tabs library-filters">
+        ${['all', 'white', 'green', 'blue', 'purple', 'gold', 'red', 'mythic'].map((rarity) => `<button class="${libraryRarity === rarity ? 'on' : ''}" data-library-rarity="${rarity}">${rarity === 'all' ? '全部' : RARITY_META[rarity as keyof typeof RARITY_META].label}</button>`).join('')}
+      </div>
+      <div class="skill-grid" data-library-grid>
+        ${filteredLibrary().map((skill) => skillHtml(skill)).join('')}
       </div>
     </section>
   `;
@@ -753,6 +768,8 @@ function meridiansPanel(): string {
         <span>聚氣 ${p.stats.qi}</span>
         <span>暴擊 ${p.stats.crit}</span>
       </div>
+      <p class="muted">奇針：${String(WULIN_SYSTEMS.meridians.needle_types_total ?? '')} · ${String(WULIN_SYSTEMS.meridians.needle_fusion ?? '')}</p>
+      <p class="muted">經脈穴位：${Array.isArray(WULIN_SYSTEMS.meridians.named_meridians_mentioned) ? (WULIN_SYSTEMS.meridians.named_meridians_mentioned as string[]).join('、') : ''}</p>
     </section>
   `;
 }
@@ -793,6 +810,11 @@ function gearPanel(): string {
         <span>防禦 ${p.stats.def}</span>
       </div>
       <div class="realm-bar"><i style="width:${realm.progress}%"></i><span>閱歷 ${state.realmExp} / ${realm.next}</span></div>
+      <div class="late-ref">
+        <h3>化宗 ${WULIN_SYSTEMS.huazong.realms} 階</h3>
+        <p class="muted">${WULIN_SYSTEMS.huazong.unlock}</p>
+        <div class="sect-arts">${WULIN_SYSTEMS.huazong.realm_stats.map((row) => `<span class="sect-art"><b>${row[0]}</b>${row[1]} ${row[2]} · ${row[3]} ${row[4]}</span>`).join('')}</div>
+      </div>
     </section>
   `;
 }
@@ -899,6 +921,7 @@ function backpackView(): string {
       </div>
       ${bagNotice ? `<div class="pack-toast" data-view="pack-toast">${bagNotice}</div>` : ''}
       <p class="muted currency-line">${currencyBadge('silver', state.silver)} · 玄鐵 ${packCount(state, 'iron')} · 點選格子查看詳情。</p>
+      <p class="muted">熔煉：${Array.isArray(WULIN_SYSTEMS.equipment.notes) ? (WULIN_SYSTEMS.equipment.notes as string[]).find((note) => note.includes('熔煉')) ?? '' : ''} 八卦：裝備可變卦淬煉，湊齊四象啟動組合。</p>
       ${showConsumable ? `<h3>寶箱與道具</h3>
       <div class="inv-grid">
         ${consumables.map((item) => `
@@ -946,7 +969,7 @@ function sectView(): string {
   const joinedHere = state.sectJoined && state.playerSect === preview.full;
   return `
     <section class="panel" data-view="sects">
-      ${panelHead('十二大門派', '派')}
+      ${panelHead('十六大門派', '派')}
       <div class="sect-showcase" style="background-image:linear-gradient(90deg, rgba(18,12,9,0.82), rgba(18,12,9,0.28) 46%, rgba(18,12,9,0.72)), url('${preview.backdrop}')">
         <div class="sect-showcase-copy">
           <strong>${preview.name}</strong>
@@ -957,6 +980,11 @@ function sectView(): string {
         <div class="sect-showcase-skills">
           ${preview.skills.map((src, i) => `<figure><img src="${src}" alt="${preview.skillNames[i]}" /><figcaption>${preview.skillNames[i]}</figcaption></figure>`).join('')}
         </div>
+      </div>
+      <p class="muted">${preview.description ?? preview.motto}</p>
+      <p class="muted">兵器傾向：${preview.specialty} · 鎮派絕學：${preview.ultimate ?? preview.skillNames[1] ?? ''}</p>
+      <div class="sect-arts" data-sect-arts="${preview.name}">
+        ${(preview.martialArts ?? []).map((art) => `<span class="sect-art"><b>${art.tier}</b>${art.name}</span>`).join('')}
       </div>
       <div class="sect-strip">
         ${CLASSIC_SECTS.map((sect) => `
@@ -2047,6 +2075,19 @@ function bind(): void {
     state = claimIdle(state);
     persist();
     render();
+  });
+  app!.querySelectorAll<HTMLElement>('[data-library-rarity]').forEach((el) => {
+    el.addEventListener('click', () => {
+      libraryRarity = (el.dataset.libraryRarity as typeof libraryRarity) || 'all';
+      render();
+    });
+  });
+  app!.querySelectorAll<HTMLElement>('[data-formation]').forEach((el) => {
+    el.addEventListener('click', () => {
+      state = { ...state, formationId: el.dataset.formation || state.formationId };
+      persist();
+      render();
+    });
   });
   app!.querySelectorAll<HTMLElement>('[data-preview-sect]').forEach((el) => {
     el.addEventListener('click', () => {

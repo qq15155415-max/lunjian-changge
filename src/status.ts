@@ -1,8 +1,9 @@
 import type { AppearanceId, OwnedSkill, SkillKind } from './types';
+import { WULIN_STATUS_EFFECTS, parseSkillStatuses, slugStatusName, statusShortBadge } from './data/wulinDatabase';
 
-export type DebuffId = 'bleed' | 'poison' | 'seal' | 'armor_break' | 'disperse_qi' | 'frost' | 'weaken' | 'dmg_amplify';
-export type BuffId = 'immune_combo' | 'immune_dot' | 'immune_control' | 'dmg_reduce' | 'regen' | 'qi_boost';
-export type StatusId = DebuffId | BuffId;
+export type DebuffId = string;
+export type BuffId = string;
+export type StatusId = string;
 
 export interface ActiveStatus {
   id: StatusId;
@@ -64,8 +65,43 @@ export const STATUS_META: Record<StatusId, StatusMeta> = {
   qi_boost: { id: 'qi_boost', name: '聚氣提升', short: '氣', kind: 'buff', color: '#facc15', desc: '聚氣速度提高三成。', icon: ICONS.qi_boost },
 };
 
-export const ALL_DEBUFFS: DebuffId[] = ['bleed', 'poison', 'seal', 'armor_break', 'disperse_qi', 'frost', 'weaken', 'dmg_amplify'];
-export const ALL_BUFFS: BuffId[] = ['immune_combo', 'immune_dot', 'immune_control', 'dmg_reduce', 'regen', 'qi_boost'];
+const BUFF_CATEGORIES = /強化|其他|後期/;
+
+function badgeIcon(short: string, color: string): string {
+  return `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.4" fill="${color}"/><text x="8" y="11.2" text-anchor="middle" font-size="8" font-weight="700" fill="#1a100c">${short}</text></svg>`;
+}
+
+for (const entry of WULIN_STATUS_EFFECTS) {
+  const id = slugStatusName(entry.name);
+  if (STATUS_META[id]) {
+    STATUS_META[id] = { ...STATUS_META[id], desc: entry.definition || STATUS_META[id].desc };
+    continue;
+  }
+  const buff = BUFF_CATEGORIES.test(entry.category) && !/負面/.test(entry.category);
+  const short = statusShortBadge(entry.name);
+  const color = buff ? '#34d399' : /傷害/.test(entry.category) ? '#ef4444' : '#c084fc';
+  STATUS_META[id] = {
+    id,
+    name: entry.name,
+    short,
+    kind: buff ? 'buff' : 'debuff',
+    color,
+    desc: entry.definition,
+    icon: badgeIcon(short, color),
+  };
+}
+
+export const ALL_STATUS_IDS: StatusId[] = Object.keys(STATUS_META);
+export const ALL_DEBUFFS: DebuffId[] = ALL_STATUS_IDS.filter((id) => STATUS_META[id]?.kind === 'debuff');
+export const ALL_BUFFS: BuffId[] = ALL_STATUS_IDS.filter((id) => STATUS_META[id]?.kind === 'buff');
+export const WULIN_STATUS_COUNT = WULIN_STATUS_EFFECTS.length;
+
+export function resolveStatus(idOrName: string): StatusMeta | undefined {
+  if (STATUS_META[idOrName]) return STATUS_META[idOrName];
+  const slug = slugStatusName(idOrName);
+  if (STATUS_META[slug]) return STATUS_META[slug];
+  return Object.values(STATUS_META).find((item) => item.name === idOrName);
+}
 
 const KIND_FALLBACK: Record<SkillKind, SkillCombatProfile> = {
   fist: { inflict: [{ id: 'weaken', turns: 2, chance: 0.35 }], grant: [], summary: '有機會造成虛弱。' },
@@ -121,8 +157,28 @@ export const SKILL_PROFILES: Record<string, SkillCombatProfile> = {
   'sk-40': { inflict: [{ id: 'frost', turns: 3, chance: 0.9 }], grant: [], ranged: true, summary: '寒冰真氣霜寒，降低敵人聚氣。' },
 };
 
-export function skillProfile(skill: Pick<OwnedSkill, 'id' | 'kind' | 'name'>): SkillCombatProfile {
-  return SKILL_PROFILES[skill.id] ?? KIND_FALLBACK[skill.kind] ?? KIND_FALLBACK.fist;
+export function skillProfile(skill: Pick<OwnedSkill, 'id' | 'kind' | 'name'> & { desc?: string }): SkillCombatProfile {
+  if (SKILL_PROFILES[skill.id]) return SKILL_PROFILES[skill.id];
+  const text = `${skill.name} ${skill.desc ?? ''}`;
+  const names = parseSkillStatuses(text);
+  const inflict: SkillCombatProfile['inflict'] = [];
+  const grant: SkillCombatProfile['grant'] = [];
+  for (const name of names) {
+    const meta = resolveStatus(name);
+    if (!meta) continue;
+    if (meta.kind === 'debuff') inflict.push({ id: meta.id, turns: 2, chance: 0.42 });
+    else grant.push({ id: meta.id, turns: 2 });
+  }
+  const fallback = KIND_FALLBACK[skill.kind] ?? KIND_FALLBACK.fist;
+  return {
+    inflict: inflict.length ? inflict.slice(0, 2) : fallback.inflict,
+    grant: grant.length ? grant.slice(0, 2) : fallback.grant,
+    combo: /連擊|三連|必連/.test(text) || fallback.combo,
+    lifesteal: /吸血|嗜血/.test(text) ? 0.22 : fallback.lifesteal,
+    dodgeBonus: /輕功|閃避/.test(text) ? 0.12 : fallback.dodgeBonus,
+    ranged: /劍氣|隔空|針|六脈/.test(text) || fallback.ranged,
+    summary: names.length ? `可引發${names.slice(0, 3).join('、')}。` : fallback.summary,
+  };
 }
 
 export function skillEffectSummary(skill: Pick<OwnedSkill, 'id' | 'kind' | 'name'>): string {
@@ -158,8 +214,9 @@ const GOLD_STATUS = new Set<StatusId>(['qi_boost', 'immune_control', 'dmg_reduce
 
 export function statusColumnHtml(list: ActiveStatus[], side: 'left' | 'right'): string {
   return `<div class="status-col ${side}" data-status-col="${side}">${list.map((item) => {
-    const meta = STATUS_META[item.id];
-    const hue = PURPLE_STATUS.has(item.id) ? 'purple' : GOLD_STATUS.has(item.id) ? 'gold' : '';
+    const meta = STATUS_META[item.id] ?? resolveStatus(item.id);
+    if (!meta) return '';
+    const hue = PURPLE_STATUS.has(item.id) ? 'purple' : GOLD_STATUS.has(item.id) ? 'gold' : meta.kind === 'buff' ? 'gold' : 'purple';
     return `<button type="button" class="status-orb ${meta.kind} ${hue}" data-status-pill="${item.id}" data-status-side="${side}" title="${meta.name}：${meta.desc}" style="--status:${meta.color}">
       <b>${meta.short}</b><em>${item.turns}</em>
     </button>`;
@@ -169,7 +226,8 @@ export function statusColumnHtml(list: ActiveStatus[], side: 'left' | 'right'): 
 export function statusPillsHtml(list: ActiveStatus[], side: 'left' | 'right'): string {
   if (!list.length) return `<div class="status-pills ${side}" data-status-side="${side}"></div>`;
   return `<div class="status-pills ${side}" data-status-side="${side}">${list.map((item) => {
-    const meta = STATUS_META[item.id];
+    const meta = STATUS_META[item.id] ?? resolveStatus(item.id);
+    if (!meta) return '';
     return `<button type="button" class="status-pill ${meta.kind}" data-status-pill="${item.id}" data-status-side="${side}" title="${meta.name}：${meta.desc}" style="--status:${meta.color}">
       <i>${meta.icon}</i><b>${meta.short}</b><em>${item.turns}</em>
     </button>`;

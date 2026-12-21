@@ -1,4 +1,4 @@
-export type Rarity = 'white' | 'green' | 'purple' | 'gold' | 'red' | 'mythic';
+export type Rarity = 'white' | 'green' | 'blue' | 'purple' | 'gold' | 'red' | 'mythic';
 export type SkillKind = 'fist' | 'sword' | 'blade' | 'qimen' | 'neigong' | 'qinggong' | 'guard' | 'ultimate';
 export type AppearanceId =
   | 'sword'
@@ -99,6 +99,8 @@ export interface Fighter {
   preBattle?: string;
   postBattle?: string;
   portraitId?: string;
+  formationId?: string;
+  formationLevel?: number;
 }
 
 export type CombatPopupTone = 'damage' | 'crit' | 'combo' | 'dodge' | 'counter' | 'lifesteal' | 'bleed' | 'poison' | 'heal' | 'qi' | 'status' | 'immune';
@@ -233,4 +235,6 @@ export interface GameState {
   lastCombat: CombatResult | null;
   pendingBet: { matchId: string; side: 'left' | 'right'; amount: number; odds: number } | null;
   screen: Screen;
+  formationId: string;
+  formationLevel: number;
 }

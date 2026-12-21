@@ -3,6 +3,16 @@ import { APPEARANCE_ORDER, STORY_CHAPTERS, appearanceForOpponent, chapterBackgro
 import { meridianBonus, sectBonus } from './systems';
 import skillManifest from './data/skill-manifest.json';
 import { skillEffectSummary } from './status';
+import {
+  WULIN_DROP_ARTS,
+  WULIN_SECT_ARTS,
+  WULIN_SELF_CREATED,
+  kindFromSectArt,
+  kindFromText,
+  rarityFromDrop,
+  rarityFromTier,
+  skillPowerFor,
+} from './data/wulinDatabase';
 
 export { APPEARANCE_ORDER };
 
@@ -78,6 +88,7 @@ export function sectCrest(sectIndex: number, sectName: string): string {
 export const RARITY_META: Record<Rarity, { label: string; color: string }> = {
   white: { label: '白·凡品', color: '#f5f5f4' },
   green: { label: '綠·精妙', color: '#4ade80' },
+  blue: { label: '藍·精奇', color: '#60a5fa' },
   purple: { label: '紫·上乘', color: '#c084fc' },
   gold: { label: '金·絕學', color: '#facc15' },
   red: { label: '紅·鎮派', color: '#f87171' },
@@ -103,7 +114,7 @@ const SKILL_RARITY: Rarity[] = [
   'green', 'purple', 'red', 'purple', 'gold', 'mythic', 'red', 'mythic',
 ];
 
-export const SKILL_CATALOG: SkillDef[] = skillManifest.icons.map((icon, index) => ({
+const LEGACY_SKILL_CATALOG: SkillDef[] = skillManifest.icons.map((icon, index) => ({
   id: `sk-${String(index + 1).padStart(2, '0')}`,
   name: icon.label,
   kind: icon.category as SkillKind,
@@ -113,9 +124,84 @@ export const SKILL_CATALOG: SkillDef[] = skillManifest.icons.map((icon, index) =
   icon: `./assets/skills/${icon.file}`,
 }));
 
-SKILL_CATALOG.forEach((skill) => {
+LEGACY_SKILL_CATALOG.forEach((skill) => {
   skill.desc = `${skill.name}。${skillEffectSummary(skill)}`;
 });
+
+const ICON_BY_KIND: Record<SkillKind, string[]> = {
+  fist: [],
+  sword: [],
+  blade: [],
+  qimen: [],
+  neigong: [],
+  qinggong: [],
+  guard: [],
+  ultimate: [],
+};
+for (const skill of LEGACY_SKILL_CATALOG) {
+  ICON_BY_KIND[skill.kind].push(skill.icon);
+}
+
+function iconForKind(kind: SkillKind, index: number): string {
+  const pool = ICON_BY_KIND[kind].length ? ICON_BY_KIND[kind] : LEGACY_SKILL_CATALOG.map((skill) => skill.icon);
+  return pool[index % pool.length] ?? './assets/skills/skill_01.jpg';
+}
+
+function describeSectArt(art: (typeof WULIN_SECT_ARTS)[number]): string {
+  return [
+    `${art.sect}·${art.tier}`,
+    art.permanent_stats && art.permanent_stats !== '/' ? `永久：${art.permanent_stats}` : '',
+    art.cast_effect && art.cast_effect !== '/' ? `出招：${art.cast_effect}` : '',
+    art.combo_effect && art.combo_effect !== '/' ? `組合：${art.combo_effect}` : '',
+    art.equipped_effect && art.equipped_effect !== '/' ? `上陣：${art.equipped_effect}` : '',
+    art.insight_moves && art.insight_moves !== '/' ? `領悟：${art.insight_moves}` : '',
+  ].filter(Boolean).join('。');
+}
+
+const WULIN_SKILL_CATALOG: SkillDef[] = [
+  ...WULIN_SECT_ARTS.map((art, index) => {
+    const kind = kindFromSectArt(art);
+    const rarity = rarityFromTier(art.tier);
+    return {
+      id: `wm-sect-${String(index + 1).padStart(3, '0')}`,
+      name: art.name,
+      kind,
+      rarity,
+      power: skillPowerFor(rarity, 1),
+      desc: describeSectArt(art),
+      icon: iconForKind(kind, index),
+    };
+  }),
+  ...WULIN_DROP_ARTS.map((art, index) => {
+    const kind = kindFromText(art.name);
+    const rarity = rarityFromDrop(art.rarity);
+    return {
+      id: `wm-drop-${String(index + 1).padStart(3, '0')}`,
+      name: art.name,
+      kind,
+      rarity,
+      power: skillPowerFor(rarity, 1),
+      desc: `江湖掉落·${art.rarity}。出處：${art.drop}`,
+      icon: iconForKind(kind, index + 17),
+    };
+  }),
+  ...WULIN_SELF_CREATED.map((art, index) => {
+    const kind = kindFromText(`${art.category} ${art.name}`);
+    return {
+      id: `wm-self-${String(index + 1).padStart(2, '0')}`,
+      name: art.name,
+      kind,
+      rarity: 'mythic' as const,
+      power: skillPowerFor('mythic', 1),
+      desc: `自創武學·${art.rarity}·${art.category}。${art.text.replace(/\s+/g, ' ').slice(0, 180)}`,
+      icon: iconForKind(kind, index + 3),
+    };
+  }),
+];
+
+export const SKILL_CATALOG: SkillDef[] = [...LEGACY_SKILL_CATALOG, ...WULIN_SKILL_CATALOG];
+export const LEGACY_SKILLS = LEGACY_SKILL_CATALOG;
+export const WULIN_SKILLS = WULIN_SKILL_CATALOG;
 
 
 
@@ -159,7 +245,7 @@ export function cloneSkill(def: SkillDef, level: number, custom = false): OwnedS
 
 export function defaultLibrary(): OwnedSkill[] {
   const levels = [72, 88, 96, 110, 124, 80, 102, 150, 118, 136, 142, 64, 150, 128, 140, 99, 132, 144, 120, 108, 90, 116, 134, 150, 126, 112, 138, 148, 150, 130, 104, 122, 86, 98, 136, 110, 128, 150, 142, 150];
-  return SKILL_CATALOG.map((skill, i) => cloneSkill(skill, levels[i] ?? 80));
+  return SKILL_CATALOG.map((skill, i) => cloneSkill(skill, i < levels.length ? levels[i] : Math.min(150, 48 + (i % 90))));
 }
 
 export function defaultBuild(library: OwnedSkill[]): OwnedSkill[] {
@@ -330,6 +416,8 @@ export function playerFighter(state: {
   gear?: Partial<Record<import('./types').GearSlot, import('./types').GearItem>>;
   meridians?: Record<MeridianId, number>;
   sectJoined?: boolean;
+  formationId?: string;
+  formationLevel?: number;
 }): Fighter {
   const look = APPEARANCES[state.appearance];
   const skillBonus = 1 + (state.skillPowerBonus ?? 0);
@@ -366,6 +454,8 @@ export function playerFighter(state: {
     build: state.build,
     friendship: 0,
     highTier: true,
+    formationId: state.formationId,
+    formationLevel: state.formationLevel,
     aura: look.aura,
     slash: look.slash,
     filter: 'sepia(0.1) saturate(0.9)',

@@ -52,6 +52,8 @@ export function createInitialState(): GameState {
     lastCombat: null,
     pendingBet: null,
     screen: 'town',
+    formationId: '絕情漁網陣',
+    formationLevel: 2,
   };
 }
 
@@ -110,6 +112,8 @@ export function loadState(): GameState {
       campaignCleared: parsed.campaignCleared ?? [],
       screen: parsed.created ? 'town' : 'studio',
       lastCombat: parsed.lastCombat ?? null,
+      formationId: parsed.formationId || fresh.formationId,
+      formationLevel: parsed.formationLevel ?? fresh.formationLevel,
     };
   } catch {
     return createInitialState();
